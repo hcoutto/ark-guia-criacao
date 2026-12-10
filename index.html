@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-ui="dx">
+<head>
+<!-- © 2026 ARK – Guia de Criação. Todos os direitos reservados. -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ARK – Guia de Criação</title>
+<meta name="description" content="Guia pessoal de criação de dinos do ARK: Survival Ascended.">
+<meta name="copyright" content="© 2026 ARK – Guia de Criação. Todos os direitos reservados.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ARK Criação">
+<meta name="theme-color" content="#0e1613" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="stylesheet" href="css/app.css">
+<script src="js/core.js"></script>
+</head>
+<body>
+<main>
+<div id="hd"><h1>ARK – Guia de Criação</h1><span style="display:flex;gap:8px;flex:none;align-items:center"><span id="rtb" title="Taxa dos servidores agora" style="font-size:.8rem;font-weight:800;border-radius:99px;padding:5px 10px;background:var(--bd);color:var(--tx);white-space:nowrap">Rate: –</span><button id="upall" class="hbtn" aria-label="Atualizar tudo" title="Atualizar tudo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button><button id="cfg" aria-label="Configurações" title="Configurações">⚙️</button><button id="som" aria-label="Som dos alertas" title="Som dos alertas">🔔</button></span></div>
+<div id="al"></div>
+<nav id="tabs" aria-label="Seções"></nav>
+<div id="vw" class="card"><label style="display:block;margin-bottom:8px;font-weight:700"><input type="checkbox" id="uidx" style="width:auto"> Visual escuro</label><b>Mostrar na tela</b> <small>(os timers e alarmes continuam rodando mesmo com o painel escondido)</small><div id="vwc" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><button id="vwall" type="button" class="vwall">☰ Ver todas as seções numa tela só</button></div>
+<div class="card" id="cmc">
+  <h2>Meus dinos: cores e status</h2>
+  <div class="imp"><label style="display:block;font-size:.78rem;color:var(--mut)">Atualizar o backup: importe sua biblioteca do Smart Breeding (arquivo .asb, na pasta Documentos)</label>
+  <input id="xfile" type="file" accept=".asb,.json" style="padding:8px">
+  <small id="xmsg" style="display:block;margin-top:4px"></small>
+  </div>
+  <small id="cminfo" style="display:block;margin-bottom:6px"></small>
+  <label style="font-size:.85rem;color:var(--mut)">Espécie</label>
+  <select id="cmsp" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select>
+  <h3 style="font-size:1rem;margin:14px 0 6px">Meus dinos desta espécie</h3>
+  <div id="cmflt" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
+  <small id="cmcnt" style="display:block;margin-bottom:4px"></small>
+  <div id="cmlist"></div>
+  <label style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:.9rem;font-weight:700"><input type="checkbox" id="cmrt" style="width:auto" checked> Mostrar as cores por região</label>
+  <div id="cmreg"></div>
+  <p class="note">Este é o backup dos seus dinos: vem da biblioteca do Smart Breeding e fica salvo na sua conta. Depois de pegar dinos novos, importe o arquivo .asb de novo no topo desta aba. Só entram dinos adultos com status. Ao domar um dino novo, escolha a cor numa região onde você ainda não tem ela.</p>
+</div>
+<div class="card" id="bib">
+  <h2>Biblioteca</h2>
+  <div id="bbw"><b>Última exportação</b> <small id="bbwp"></small><div id="bbwl" style="font-size:.8rem;opacity:.75;margin:2px 0 6px">Última leitura: nenhuma ainda</div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="bbult" class="pri" style="width:auto;min-height:0;padding:7px 12px">Última exportação</button><label style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem">Escolher arquivo exportado<input type="file" id="bbfile" accept=".json,.txt,.ini" style="display:none"></label></div>
+   <div id="bbsb" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="bbab" style="width:auto;min-height:0;padding:7px 12px;background:#e59d00;color:#111;border:0;font-weight:700">Abrir Smart Breeding</button><small id="bbsy">Sincronização com o .asb: aguardando o pacote do PC</small></div>
+   <div id="bbsl" style="font-size:.78rem;opacity:.8;margin-top:4px"></div>
+   <div id="bbsc" style="display:none;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="bbex" placeholder="Programa do Smart Breeding (.exe)" style="flex:1 1 220px"><input id="bbas" placeholder="Biblioteca (.asb)" style="flex:1 1 220px"><button id="bbsc2" style="width:auto;min-height:0;padding:7px 12px">Salvar caminhos</button></div></div>
+   <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.85rem"><input type="checkbox" id="bbsbo" style="width:auto"> <span><b>Biblioteca só pelo Smart Breeding</b> (o arquivo .asb atualiza os dinos que já existem e adiciona os novos; as exportações do jogo não mexem na biblioteca)</span></label>
+   <label style="display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.85rem"><input type="checkbox" id="bbauto" style="width:auto"> Adicionar automaticamente à biblioteca (ignora repetidos)</label>
+   <div id="bbcfg" style="display:none;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="bbpa" placeholder="Pasta onde o jogo salva as exportações" style="flex:1 1 220px"><button id="bbsv" style="width:auto;min-height:0;padding:7px 12px">Salvar pasta</button></div></div>
+  <div id="fsb" style="display:none;margin-top:8px;padding:8px;border:1px solid var(--bd);border-radius:10px">
+    <b style="font-size:.9rem">Smart Breeding neste computador</b>
+    <small style="display:block;margin:2px 0 6px">Escolha o arquivo .asb uma vez. Sempre que você abrir o site neste PC (e enquanto ele estiver aberto), o app lê o arquivo e atualiza a biblioteca inteira: nomes, níveis e cores. O que mudar no Smart Breeding muda aqui e nos seus outros aparelhos.</small>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="fsbc" style="width:auto;min-height:0;padding:6px 12px">Conectar arquivo .asb</button><button id="fsbr" style="width:auto;min-height:0;padding:6px 12px;display:none">Reautorizar</button><button id="fsbx" style="width:auto;min-height:0;padding:6px 12px;display:none">Desconectar</button></div>
+    <small id="fsbs" style="display:block;margin-top:6px"></small>
+  </div>
+  <div id="bbnv" hidden></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><input id="bbq" placeholder="Filtro (nome)" style="flex:1 1 140px"><select id="bbsp"></select><select id="bbsx"><option value="">Todos os sexos</option><option value="1">Machos</option><option value="2">Fêmeas</option></select><select id="bbcd"><option value="">Todos</option><option value="a">Disponíveis</option><option value="c">Em cooldown</option></select><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="bbgr" checked style="width:auto"> Agrupar</label></div>
+  <div id="bbtw"><table id="bbt"><thead id="bbth"></thead><tbody id="bbtb"></tbody></table></div>
+  <small id="bbcnt"></small>
+</div>
+<div class="card" id="hoje">
+  <h2>Hoje<button id="hjqb" type="button" class="ico" aria-label="Buscar em tudo" title="Buscar em tudo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></h2>
+  <div id="hja"></div>
+  <input id="hjq" hidden type="search" placeholder="Buscar em tudo (dino, base, loja, biblioteca)" autocomplete="off" style="width:100%;margin-bottom:6px"><div id="hjqr"></div>
+  <div id="hjp"></div>
+  <div id="hjn"></div>
+  <div id="hjl"></div>
+  <div id="hjx" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+  <small id="hjm" style="display:block;margin-top:4px"></small>
+</div>
+<div class="card">
+  <b>Buscar dino</b>
+  <input id="q" style="margin-top:8px" placeholder="Digite o nome do dino (ex.: Rex, Argentavis)" autocomplete="off">
+  <div id="list"></div>
+</div>
+<div class="card">
+  <h2>Taxas do servidor, fim de semana e eventos</h2>
+  <p class="note" id="stt" style="margin:0 0 10px"></p>
+  <b>Taxas normais</b> <small>(1 = oficial; mudam sozinhas em fim de semana e eventos)</small>
+  <div class="rates" style="margin-top:8px">
+    <div><label>Velocidade de maturação</label><input id="mat" type="number" value="1" min="0.01" step="any"></div>
+    <div><label>Velocidade de chocar/gestar</label><input id="hat" type="number" value="1" min="0.01" step="any"></div>
+    <div><label>Intervalo de imprint (1 = 8h)</label><input id="cud" type="number" value="1" min="0.01" step="any"></div>
+  </div>
+  <div id="pfl" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"></div>
+  <input id="pfn" placeholder="Nome do perfil (ex.: Evento 2x)" style="margin-top:8px">
+  <button class="pri" id="pfs">Salvar taxas atuais como perfil</button>
+  <label style="display:block;font-size:.9rem;margin-top:12px"><input type="checkbox" id="oon" style="width:auto" checked> <b>Ler as taxas oficiais automaticamente</b> <small>(direto da configuração oficial da Wildcard, a cada 10 min com o app aberto; se não der, usa o arkstatus.com. Se a taxa oficial mudar, o app cria o evento sozinho)</small></label>
+  <small id="ost" style="display:block;margin:2px 0 6px"></small>
+  <button id="ogo" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer;margin-bottom:6px">Verificar taxas agora</button>
+  <label style="display:block;font-size:.9rem;margin-top:12px"><input type="checkbox" id="wkon" style="width:auto"> <b>Fim de semana 2x automático</b> <small>(sexta, sábado e domingo: os campos acima mudam sozinhos para maturação 2x, chocar 2x e imprint a cada 5h, e voltam ao normal na segunda)</small></label>
+  <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0 12px">
+  <b style="display:block">Evento durante a semana</b>
+  <input id="en" placeholder="Nome do evento (opcional)" style="margin-top:8px">
+  <div class="g2">
+    <div><label>Começa</label><input id="es" type="datetime-local"></div>
+    <div><label>Termina</label><input id="ee" type="datetime-local"></div>
+  </div>
+  <div class="g3">
+    <div><label>Maturação (x)</label><input id="emat" type="number" step="any" min="0.01" value="1"></div>
+    <div><label>Chocar/gestar (x)</label><input id="ehat" type="number" step="any" min="0.01" value="1"></div>
+    <div><label>Imprint (h:mm)</label><input id="eiv" placeholder="5:00"></div>
+  </div>
+  <button class="pri" id="eadd">Adicionar evento</button>
+  <div id="evl"></div>
+  <p class="note">As taxas mudam sozinhas no início e no fim de cada período, e os dinos em criação passam a contar com a taxa nova. Evento da semana vale mais que o fim de semana. Se o evento só muda o imprint, deixe maturação e chocar em 1.</p>
+</div>
+<div class="card" style="display:none">
+  <h2>Adicionar dino novo</h2>
+  <input id="cn" placeholder="Nome do dino">
+  <div class="g3">
+    <div><label>Tipo</label><select id="ck" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="e">Ovo</option><option value="m">Gestação</option></select></div>
+    <div><label>Incubação (h:mm)</label><input id="ci" placeholder="4:59"></div>
+    <div><label>Maturação 1x</label><input id="ct" placeholder="3d20:35"></div>
+  </div>
+  <select id="cd" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="C">Carnívoro</option><option value="H">Herbívoro</option><option value="O">Onívoro</option><option value="?">Não sei</option></select>
+  <button class="pri" id="cadd">Salvar dino</button>
+  <p class="note">Pegue os tempos no HUD do jogo ou na wiki. Se o nome já existir, o seu valor substitui o da lista. Fica salvo neste navegador.</p>
+</div>
+<div id="out"></div>
+<div class="card">
+  <h2>Criação em andamento (imprint)</h2>
+  <div id="sbd" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px"></div>
+  <p class="note" id="stt2" style="margin:0 0 8px"></p>
+  <input id="rn" list="rdl" placeholder="Dino (ex.: Rex, Giganotosaurus)" autocomplete="off">
+  <datalist id="rdl"></datalist>
+  <div style="margin-top:8px"><small>Tempo até o próximo imprint (opcional): toque no relógio e digite o “Wants Care In” do jogo. Vazio = começa cheio (5h no 2x, 8h no 1x).</small>
+  <div id="clk" style="margin:4px 0"></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="clk5" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">5h (2x)</button><button type="button" id="clk8" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">8h (1x)</button><button type="button" id="clkx" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">Limpar</button></div></div>
+  <button class="pri" id="radd">Começar a criar (usa as taxas atuais)</button>
+  <div id="rls"></div>
+  <p class="note">Use “Guardar” quando colocar o filhote na cryopod: a maturação e o imprint ficam pausados e voltam de onde pararam. Se o jogo mostrar outro valor, acerte nos campos “Ajustar”. A conta do imprint é uma estimativa (tempo de maturação ÷ intervalo).</p>
+</div>
+<div class="card gone" aria-hidden="true">
+  <h2>Cruzamentos (status e cores)</h2>
+  <small id="xinfo" style="display:block;margin:2px 0 8px"></small>
+    <label style="display:block;margin-top:10px;font-size:.78rem;color:var(--mut)">Espécie</label>
+  <select id="xsp" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select>
+  <b style="display:block;margin-top:12px">Quais status importam</b>
+  <div id="xst" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+  <b style="display:block;margin-top:12px">Cor que você quer no filhote <small style="font-weight:400">(deixe “qualquer” nas regiões que não importam)</small></b>
+  <div id="xco" class="g3"></div>
+  <button class="pri" id="xgo">Sugerir os melhores casais</button>
+  <button id="xall" style="margin-top:6px">Melhor casal de cada espécie</button>
+  <div id="xres"></div>
+  <div id="xallr"></div>
+  <b style="display:block;margin-top:14px">Melhor de cada status</b>
+  <div id="xbest"></div>
+  <b style="display:block;margin-top:14px">Comparar dois dinos</b>
+  <div class="g2"><div><label>Macho</label><select id="xa" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select></div><div><label>Fêmea</label><select id="xb" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select></div></div>
+  <button class="pri" id="xcmp">Comparar</button>
+  <div id="xcres"></div>
+  <p class="note">Como o jogo herda: para cada status, o filhote tem 55% de chance de vir com o nível do pai que tem o maior valor e 45% de vir com o do outro. Cada região de cor vem de um dos pais, 50% para cada, e existe uma pequena chance de a cor mudar sozinha (mutação de cor). As porcentagens aqui ignoram mutações. Pais em cooldown aparecem marcados. Se mandar uma biblioteca nova (.asb), toque em “Escolher arquivo” de novo.</p>
+</div>
+<div class="card">
+  <h2>Minhas bases e decay</h2>
+  <div class="g2">
+    <div><label>Servidor</label><input id="bsv" list="dsl" placeholder="ex.: 5709"></div>
+    <div><label>Mapa</label><input id="bmp" list="mbl" placeholder="ex.: Aberration"></div>
+  </div>
+  <datalist id="dsl"></datalist>
+  <datalist id="mbl"><option value="The Island"><option value="Scorched Earth"><option value="The Center"><option value="Aberration"><option value="Extinction"><option value="Astraeos"><option value="Ragnarok"><option value="Valguero"><option value="Lost Colony"></datalist>
+  <div class="g2">
+    <div><label>Lat</label><input id="bla" type="number" step="any" placeholder="50.1"></div>
+    <div><label>Lon</label><input id="blo" type="number" step="any" placeholder="60.5"></div>
+  </div>
+  <input id="bnm" placeholder="Nome da base (opcional)" style="margin-top:8px">
+  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Material da base</label>
+  <select id="bmt" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="m">Metal (cai em 15 dias)</option><option value="t">Tek (cai em 20 dias)</option></select>
+  <button class="pri" id="badd">Salvar base (timer começa agora)</button>
+  <div id="bls"></div>
+  <p class="note">Escolha se a base é de metal (15 dias) ou tek (20 dias). Cada vez que visitar a base, toque em “Renovei o decay” e o timer volta ao tempo cheio. O timer segue contando com o app fechado e avisa com 24h, 6h, 1h e quando zerar (o aviso só toca com o app aberto).</p>
+</div>
+<div class="card">
+  <h2>Status dos servidores</h2>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="sson" style="width:auto"> <b>Vigiar servidores</b> <small>(verifica a cada 1 min com o app aberto e avisa quando cair e quando voltar)</small></label>
+  <div style="display:flex;gap:6px;margin-top:8px"><input id="ssk" type="password" placeholder="Chave da API do arkstatus.com (ark_...)" style="flex:1" autocomplete="off"><button id="sskb" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Salvar</button></div>
+  <small style="display:block;margin:4px 0">A chave é grátis: crie uma conta em arkstatus.com e gere em Configurações. Fica só neste navegador.</small>
+  <div style="display:flex;gap:6px;margin-top:6px"><input id="ssn" inputmode="numeric" placeholder="Nº do servidor (ex.: 5877)" style="flex:1"><button id="ssa" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Adicionar</button><button id="ssg" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Verificar</button></div>
+  <small id="ssst" style="display:block;margin:6px 0"></small>
+  <div id="ssl"></div>
+</div>
+<div class="card">
+  <h2>Notícias do ARK</h2>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="nwon" style="width:auto" checked> <b>Avisar notícia nova</b> <small>(verifica a cada 30 min com o app aberto)</small></label>
+  <div style="display:flex;gap:6px;margin-top:8px"><button id="nwgo" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Atualizar agora</button></div>
+  <small id="nwst" style="display:block;margin:6px 0"></small>
+  <div class="nwoff"><a href="https://survivetheark.com/index.php?/articles.html/" target="_blank" rel="noopener">Community Crunch no site oficial</a><a href="https://survivetheark.com/index.php?/forums/forum/5-changelog-patch-notes/" target="_blank" rel="noopener">Patch notes no site oficial</a></div>
+  <b style="display:block;margin-top:8px">Próximos lançamentos (mapas e dinos)</b>
+  <div id="nwlc"></div>
+  <div id="nwf" style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px"></div>
+  <div id="nwl"></div>
+  <p class="note">Fonte: fórum oficial (survivetheark.com), página de notícias e patch notes. A etiqueta "precisa atualizar na Steam" ou "só servidor" é uma leitura automática do texto do anúncio (palpite); confira no link se for importante. As datas de eventos também são tiradas do texto.</p>
+</div>
+<div class="card">
+  <h2>Lojas: dinos novos e estoque</h2>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="ldon" style="width:auto"> <b>Lojas acompanhadas</b> <small>(StreamElements, verificadas a cada 3 min com o app aberto)</small></label>
+  <small id="ldst" style="display:block;margin:4px 0 8px"></small>
+  <button id="ldgo" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Verificar agora</button>
+  <b style="display:block;margin-top:14px">Adicionar outra loja</b>
+  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lnl" placeholder="Cole o link da loja (streamelements.com/…/store)" autocomplete="off" style="flex:1 1 220px"><button id="lna" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Adicionar</button></div>
+  <small id="lnm" style="display:block;margin:4px 0"></small><div id="lnlist"></div>
+  <b style="display:block;margin-top:14px">Cores dos dinos da loja</b>
+  <select id="lcs" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="Doon">Loja do Doon</option><option value="Torres">Loja do Torres</option></select>
+  <label style="display:block;font-size:.85rem;margin-top:4px"><input type="checkbox" id="lcst" style="width:auto" checked> Só os que estão em estoque</label>
+  <input id="lcq" type="search" placeholder="Pesquisar dino (ex.: Rex, Beelzebufo)" autocomplete="off" style="width:100%;margin-top:6px">
+  <small id="lcinfo" style="display:block;margin:4px 0"></small>
+  <div id="lcor"></div>
+  <b style="display:block;margin-top:14px">Dinos que quero vigiar</b>
+  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lwn" placeholder="Nome do dino (ex.: Rex, Yutyrannus)" style="flex:1 1 180px"><input id="lwc" list="lwcl" placeholder="Cor (opcional: 245 ou Gold)" autocomplete="off" style="flex:1 1 150px"><datalist id="lwcl"></datalist><button id="lwa" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Vigiar</button></div>
+  <small id="lwm" style="display:block;margin-top:4px"></small>
+  <label style="display:block;font-size:.85rem;margin-top:6px"><input type="checkbox" id="lonly" style="width:auto"> Avisar só os dinos vigiados</label>
+  <div id="lwl"></div>
+  <b style="display:block;margin-top:14px">Últimas novidades</b>
+  <div id="lhist"></div>
+  <p class="note">O alerta mostra o nome da loja e o dino: dino novo ou estoque que voltou (de zero ou aumentou). O app guarda o último estado da loja e o horário do último reabastecimento de cada dino; ao abrir, ele avisa o que mudou desde a última vez (só o resultado final: um dino que entrou e esgotou enquanto o app estava fechado não aparece). Se o navegador bloquear o acesso à loja, o status avisa; nesse caso o bot do Discord (comando /loja_canal) confere a loja por você, mesmo com tudo fechado.</p>
+</div>
+<div class="card">
+  <h2>Save dos servidores</h2>
+  <input id="ssv" list="dsl" placeholder="Servidor ou mapa (ex.: Official 1234 – Ragnarok)">
+  <div class="rates" style="margin-top:8px;grid-template-columns:1fr 1fr">
+    <div><label>Save a cada (min)</label><input id="si" type="number" min="1" value="15"></div>
+    <div><label>Último save foi há (min)</label><input id="sa" type="number" min="0" value="0"></div>
+  </div>
+  <button class="pri" id="sadd">Sincronizar e adicionar</button>
+  <label style="display:block;margin-top:10px;font-size:.9rem"><input type="checkbox" id="sal" style="width:auto"> Avisar quando o save acontecer (com a página aberta)</label>
+  <div id="sls"></div>
+  <p class="note">O app não consegue consultar o servidor. Ele conta a partir do último save que você viu no jogo. Depois de reinício ou lag, toque em “Salvou agora” para ressincronizar.</p>
+</div>
+<div class="card">
+  <h2>Sincronização entre aparelhos</h2>
+  <small style="display:block;margin-bottom:6px">Mantém iPhone, PC e site com os mesmos dados. Vale o dado alterado por último, item por item. O primeiro aparelho a sincronizar envia o que tem; os outros recebem.</small>
+  <label class="adm" style="display:block;font-size:.9rem"><input type="checkbox" id="sbon" style="width:auto"> <b>Base do Claude</b> <small>(só quando o app é aberto pelo Claude)</small></label>
+  <small id="sbst" class="adm" style="display:block;margin:2px 0 10px"></small>
+  <label class="adm" style="display:block;font-size:.9rem"><input type="checkbox" id="spon" style="width:auto"> <b>Supabase</b> <small>(funciona em qualquer aparelho)</small></label>
+  <input id="spu" class="adm" placeholder="Project URL (https://xxxx.supabase.co)" autocomplete="off" style="width:100%;margin-top:6px">
+  <input id="spk" class="adm" placeholder="Chave anon public" autocomplete="off" style="width:100%;margin-top:6px">
+  <input id="spl" placeholder="Login (e-mail ou nome de usuário)" autocomplete="username" autocapitalize="none" style="width:100%;margin-top:6px">
+  <div style="display:flex;gap:6px;margin-top:6px"><input id="spp" type="password" placeholder="Senha (mínimo 8 caracteres)" autocomplete="current-password" style="flex:1"><button id="spv" type="button" style="width:auto;padding:0 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;cursor:pointer">Ver</button></div>
+  <small style="display:block;margin-top:4px">Entre com o mesmo login e senha em qualquer aparelho e tudo aparece: bases, biblioteca, lojas, alarmes. Seus dados são criptografados com a sua senha antes de sair do aparelho; <b>não existe recuperação de senha</b>, então anote.</small>
+  <small id="spst" style="display:block;margin:4px 0"></small>
+  <button class="pri" id="spn" style="margin-top:6px">Sincronizar agora</button>
+  <button id="lgx" style="margin-top:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:8px 14px;cursor:pointer">Sair da conta</button>
+  <details class="adm" style="margin-top:8px"><summary>Preparar o Supabase (uma vez)</summary>
+  <ol style="font-size:.85rem;padding-left:18px;margin:6px 0">
+  <li>Crie uma conta grátis em supabase.com e um projeto novo.</li>
+  <li>Abra SQL Editor, cole o texto abaixo e toque em Run.</li>
+  <li>Em Project Settings › API, copie a Project URL e a chave anon public e cole aqui.</li>
+  <li>Em cada aparelho, use as mesmas três informações.</li></ol>
+  <textarea id="spsql" readonly rows="9" style="width:100%;font-family:monospace;font-size:.75rem;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)">create table if not exists ark_sync(id text primary key, data text not null, updated bigint not null default 0);
+alter table ark_sync enable row level security;
+create or replace function ark_get(p_id text) returns text language sql security definer set search_path=public as $$ select data from ark_sync where id=p_id $$;
+create or replace function ark_put(p_id text, p_data text) returns void language sql security definer set search_path=public as $$ insert into ark_sync(id,data,updated) values(p_id,p_data,(extract(epoch from now())*1000)::bigint) on conflict(id) do update set data=excluded.data, updated=excluded.updated $$;
+grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
+  <small>Os dados são criptografados no aparelho com o seu código antes de irem para o Supabase. Quem não tem o código não consegue ler.</small></details>
+</div>
+<div class="card">
+  <h2>Aviso no Discord</h2>
+  <input id="dcu" placeholder="Cole o link do webhook do canal (discord.com/api/webhooks/…)" autocomplete="off" style="width:100%">
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="dcon" style="width:auto"> Enviar para o Discord os avisos do app</label>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="dccl" style="width:auto"> Avisar no Discord <b>mesmo com o app fechado</b> <small>(imprint, decay e novidades das lojas; precisa do Supabase ligado)</small></label>
+  <small id="dccs" style="display:block;margin:2px 0"></small>
+  <button class="pri" id="dct" style="margin-top:6px">Enviar mensagem de teste</button>
+  <button class="pri" id="dcl" style="margin-top:6px">Enviar os links do app para o Discord</button>
+  <small id="dcm" style="display:block;margin-top:4px"></small>
+  <p class="note">No Discord: Configurações do canal › Integrações › Webhooks › Novo webhook › Copiar URL. Os avisos só são enviados enquanto o app está aberto em algum aparelho. O link fica salvo só neste aparelho e não entra no backup.</p>
+</div>
+<div class="card adm" id="usc">
+  <h2>Usuários (admin)</h2>
+  <small style="display:block;margin-bottom:6px">Contas que já entraram com login e senha. Os dados de cada uma continuam criptografados.</small>
+  <button id="usb" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Atualizar lista</button>
+  <div id="usl" style="margin-top:8px;font-size:.9rem"></div>
+</div>
+<div class="card">
+  <h2>Backup</h2>
+  <textarea id="bk" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)" placeholder="O backup aparece aqui"></textarea>
+  <button class="pri" id="bkg">Gerar backup</button>
+  <button class="pri" id="bkr" style="margin-top:6px">Restaurar backup colado acima</button>
+  <p class="note">Serve para levar seus timers, dinos e perfis de um navegador ou aparelho para outro.</p>
+</div>
+<p class="note">Dados de tempo da ARK Wiki (taxa 1x). A página da wiki avisa que ainda precisa de atualização para o ASA, então confira no jogo: o HUD do filhote mostra o tempo real. Dinos que não aparecem na lista não estavam na parte da tabela que consegui ler.</p>
+<div class="card" id="rsc">
+  <h2>Meus resgates (últimos 10)</h2>
+  <a class="rsgo" href="https://streamelements.com/dashboard/account/redemptions?limit=100" target="_blank" rel="noopener">Abrir meus resgates no StreamElements</a>
+  <small style="display:block;margin-bottom:6px">Abra <b>streamelements.com/dashboard/account/redemptions</b>, selecione tudo (Ctrl+A), copie (Ctrl+C) e cole aqui. O app separa o dino e a data e guarda os 15 mais recentes.</small>
+  <textarea id="rst" rows="4" placeholder="Cole aqui o texto da página de resgates" style="width:100%"></textarea>
+  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button class="pri" id="rsa" style="flex:1">Adicionar ao histórico</button><button id="rsc2" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Limpar tudo</button></div>
+  <small id="rsm" style="display:block;margin:6px 0"></small>
+  <b id="rsh" style="display:block;font-size:.9rem;margin-bottom:2px"></b>
+  <div id="rsl"></div>
+</div>
+</main>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* App instalável e funcionando sem internet (só no site https) */
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
