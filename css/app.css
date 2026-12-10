@@ -183,3 +183,19 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 :root[data-ui="std"] #hd{background:#003da5;color:#fff}
 :root[data-ui="std"] #hd #cfg,:root[data-ui="std"] #hd #som,:root[data-ui="std"] #hd #upall,:root[data-ui="std"] #hd #rtb{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.35);color:#fff!important}
 :root[data-ui="std"] #hd{border-bottom-color:#fff}
+
+/* ficha do dino */
+.fcov{position:fixed;inset:0;background:#0009;z-index:9999;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:12px}
+.fcbx{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;padding:14px;max-width:760px;width:100%;margin:auto 0;box-shadow:0 8px 30px #0006}
+.fchd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}.fchd b{font-size:1.15rem;color:var(--ac);display:block}.fchd small{opacity:.8}
+.fccl{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:999px;width:34px;height:34px;cursor:pointer;font-size:1rem;flex:none}
+.fcg{display:grid;grid-template-columns:1fr 190px;gap:12px;align-items:start}@media (max-width:620px){.fcg{grid-template-columns:1fr}.fcrad{max-width:220px;margin:0 auto;display:block}}
+.fctb,.fcctb{width:100%;border-collapse:collapse;font-size:.85rem}.fctb th,.fcctb th{font-size:.72rem;font-weight:600;text-align:right;padding:3px 5px;border-bottom:1px solid var(--bd);opacity:.8}
+.fctb td,.fcctb td{text-align:right;padding:3px 5px;border-bottom:1px solid var(--bd)}.fctb .l,.fcctb .l,.fctb th:first-child,.fcctb th{text-align:left}
+.fctb td.fctop{background:#00c85a;color:#000;font-weight:700}
+.fcnote{display:block;opacity:.7;font-size:.75rem;margin-top:6px}
+.fcinf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:12px 0}.fcinf div{border:1px solid var(--bd);border-radius:8px;padding:5px 8px}.fcinf small{display:block;opacity:.7;font-size:.7rem}.fcinf span{font-size:.88rem;word-break:break-word}
+.fcan{border-radius:10px;padding:8px 10px;margin-bottom:12px;font-size:.88rem}.fcan.ok{background:#00c85a22;border:1px solid #00c85a}.fcan.no{background:#e59d0022;border:1px solid #e59d00}.fcan small{opacity:.75}
+.fccol{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}@media (max-width:620px){.fccol{grid-template-columns:1fr}}
+.fcpic{background:linear-gradient(#dfe8f5,#f7f9fc);border-radius:12px;padding:6px}.fcpic svg{width:100%;height:auto;display:block}
+.fcsw{display:inline-block;min-width:30px;text-align:center;border-radius:5px;padding:1px 5px;font-weight:700;font-size:.78rem;border:1px solid #0003}

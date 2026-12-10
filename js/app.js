@@ -941,13 +941,20 @@ g("xsp").onchange=xspecies;
 Array.prototype.forEach.call(document.querySelectorAll("#xst input"),function(){});
 g("xcmp").onclick=function(){var el=g("xcres");el.innerHTML="";var m=AS.lib[+g("xa").value],f=AS.lib[+g("xb").value];if(!m||!f){el.appendChild(mk("small","Escolha um macho e uma fêmea."));return}
   var L=xspList();el.appendChild(xcard(m,f,xeval(m,f,xsel(),xgoals(),xregs(L))))};
-function asbLoad(text,name,merge){var d=JSON.parse(String(text).replace(/^﻿/,"")),sp=[],ix={},lib=[];
+function asbX(c,gn){var x={},nz=function(a){return Array.isArray(a)&&a.some(function(v){return v>0})};
+  if(nz(c.levelsDom))x.d=c.levelsDom;if(nz(c.levelsMutated))x.u=c.levelsMutated;if(c.owner)x.o=c.owner;if(c.tribe)x.r=c.tribe;
+  var mm=(c.mutationsMaternal||0)+(c.mutationsMaternalNew||0),mp=(c.mutationsPaternal||0)+(c.mutationsPaternalNew||0);if(mm)x.mm=mm;if(mp)x.mp=mp;
+  if(c.isBred){x.b=1;if(c.imprintingBonus)x.ib=Math.round(c.imprintingBonus*1e4)/1e4}else if(c.tamingEff!=null&&c.tamingEff>=0)x.te=Math.round(c.tamingEff*1e4)/1e4;
+  if(c.generation)x.g=c.generation;var z="00000000-0000-0000-0000-000000000000";if(c.motherGuid&&c.motherGuid!==z&&gn[c.motherGuid])x.ma=gn[c.motherGuid];if(c.fatherGuid&&c.fatherGuid!==z&&gn[c.fatherGuid])x.pa=gn[c.fatherGuid];
+  if(c.ArkId)x.id=String(c.ArkId);return x}
+function asbLoad(text,name,merge){var d=JSON.parse(String(text).replace(/^﻿/,"").replace(/"ArkId"\s*:\s*(\d+)/g,'"ArkId":"$1"')),sp=[],ix={},lib=[],bp=[],gn={};
+  (d.creatures||[]).forEach(function(c){if(c.guid)gn[c.guid]=c.name||"(sem nome)"});
   (d.creatures||[]).forEach(function(c){if(!c.levelsWild||c.growingUntil)return;var key=String(c.speciesBlueprint||"").split("/").pop().split(".")[0],nm=ASB_SPN[key]||key.replace(/_Character_BP.*|_Char_BP.*|_BP.*/,"").replace(/_/g," ");
-    if(!(nm in ix)){ix[nm]=sp.length;sp.push(nm)}
-    lib.push([ix[nm],c.name||"",c.sex,c.levelsWild,c.colors||[0,0,0,0,0,0],c.cooldownUntil?(Date.parse(c.cooldownUntil)||0):0])});
+    if(!(nm in ix)){ix[nm]=sp.length;sp.push(nm);bp.push(key)}
+    lib.push([ix[nm],c.name||"",c.sex,c.levelsWild,c.colors||[0,0,0,0,0,0],c.cooldownUntil?(Date.parse(c.cooldownUntil)||0):0,0,asbX(c,gn)])});
   if(!lib.length)throw new Error("não achei dinos com status nesse arquivo");
-  var keep=0;if(merge&&AS&&AS.lib){AS.lib.forEach(function(e){if(!e[6])return;var nm=AS.sp[e[0]];if(lib.some(function(x){return sp[x[0]]===nm&&x[1]===e[1]&&x[2]===e[2]}))return;if(!(nm in ix)){ix[nm]=sp.length;sp.push(nm)}lib.push([ix[nm],e[1],e[2],e[3],e[4],e[5],e[6]]);keep++})}
-  AS={t:"importada de "+name+" em "+ldt(Date.now()),sp:sp,lib:lib};
+  var keep=0;if(merge&&AS&&AS.lib){AS.lib.forEach(function(e){if(!e[6])return;var nm=AS.sp[e[0]];if(lib.some(function(x){return sp[x[0]]===nm&&x[1]===e[1]&&x[2]===e[2]}))return;if(!(nm in ix)){ix[nm]=sp.length;sp.push(nm)}if(!(ix[nm]<bp.length))bp[ix[nm]]=(AS.bp&&AS.bp[e[0]])||"";lib.push([ix[nm],e[1],e[2],e[3],e[4],e[5],e[6]]);keep++})}
+  AS={t:"importada de "+name+" em "+ldt(Date.now()),sp:sp,lib:lib,bp:bp};var sm=d.serverMultipliers;if(sm&&(sm.statMultipliers||sm.BabyImprintingStatScaleMultiplier)){AS.m={};if(sm.statMultipliers)AS.m.s=sm.statMultipliers;if(sm.BabyImprintingStatScaleMultiplier&&sm.BabyImprintingStatScaleMultiplier!==1)AS.m.ib=sm.BabyImprintingStatScaleMultiplier}
   try{localStorage.setItem("arkAsb",JSON.stringify(AS))}catch(e){}
   return{n:lib.length,keep:keep}}
 g("xfile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
@@ -1165,7 +1172,7 @@ rsRender();
   var HD=[["Nome","n","l"],["S","sx"]].concat(SH.map(function(i){return[SN[i],i]})).concat([["To",2],["Cooldown","cd"],["Status","cd"],["C0"],["C1"],["C2"],["C3"],["C4"],["C5"],["Espécie","sp","l"]]);
   function val(c,k){if(k==="n")return(c[1]||"").toLowerCase();if(k==="sx")return c[2];if(k==="cd")return c[5]||0;if(k==="sp")return AS.sp[c[0]];return c[3][k]||0}
   function filt(){var s=q.value.toLowerCase();return AS.lib.filter(function(c){if(sel>=0&&c[0]!==sel)return false;if(sx.value&&String(c[2])!==sx.value)return false;if(cdf.value==="a"&&cd(c))return false;if(cdf.value==="c"&&!cd(c))return false;if(s&&(c[1]||"").toLowerCase().indexOf(s)<0&&AS.sp[c[0]].toLowerCase().indexOf(s)<0)return false;return true})}
-  function row(c,M){var tr=mk("tr",null,"bbd"+(fresh===c?" bbfr":""));var n=mk("td",c[1]||"(sem nome)","bbnm");tr.appendChild(n);tr.appendChild(mk("td",c[2]===1?"♂":"♀"));
+  function row(c,M){var tr=mk("tr",null,"bbd"+(fresh===c?" bbfr":""));var n=mk("td",c[1]||"(sem nome)","bbnm");n.title="Abrir ficha";tr.appendChild(n);tr.style.cursor="pointer";tr.onclick=function(){if(window.dinoFicha)window.dinoFicha(c)};tr.appendChild(mk("td",c[2]===1?"♂":"♀"));
     SH.forEach(function(i,j){var v=c[3][i],m=M[c[0]][j],t=mk("td",v?v:"");if(v)t.style.background=v===m?"#00d800":"hsl(120,70%,"+(92-40*v/m)+"%)";tr.appendChild(t)});
     tr.appendChild(mk("td",c[3][2]));tr.appendChild(mk("td",cd(c)?new Date(c[5]).toLocaleDateString("pt-BR"):"-"));tr.appendChild(mk("td",cd(c)?"Cooldown":"Available"));
     for(var r=0;r<6;r++){var id=c[4][r],t=mk("td",id>0?id:"","bbc");if(id>0){var x=ASB_COL[id]||["#"+id,"#888"];t.style.background=x[1];t.style.color=tc(x[1]);t.title=x[0]}tr.appendChild(t)}
@@ -1174,7 +1181,7 @@ rsRender();
   function draw(){head();var L=filt(),M=maxes();tb.innerHTML="";var cmp=function(a,b){var x=val(a,sk),y=val(b,sk);return(x<y?-1:x>y?1:0)*sd};
     if(grp.checked){var by={};L.forEach(function(c){(by[c[0]]=by[c[0]]||[]).push(c)});Object.keys(by).sort(function(a,b){return AS.sp[a]<AS.sp[b]?-1:1}).forEach(function(k){var tr=mk("tr",null,"bbg"),td=mk("td",AS.sp[k]+" ("+by[k].length+")");td.colSpan=HD.length;tr.appendChild(td);tb.appendChild(tr);by[k].sort(cmp).forEach(function(c){tb.appendChild(row(c,M))})})}
     else L.sort(cmp).forEach(function(c){tb.appendChild(row(c,M))});
-    cnt.textContent=L.length+" de "+AS.lib.length+" criaturas · verde = melhor nível da espécie · níveis zerados ficam em branco"}
+    cnt.textContent=L.length+" de "+AS.lib.length+" criaturas · verde = melhor nível da espécie · níveis zerados ficam em branco · toque num dino para abrir a ficha"}
   function spl(){var n={};AS.lib.forEach(function(c){n[c[0]]=(n[c[0]]||0)+1});spS.innerHTML="";var o=mk("option","Todas as espécies ("+AS.lib.length+")");o.value=-1;spS.appendChild(o);
     Object.keys(n).sort(function(a,b){return AS.sp[a]<AS.sp[b]?-1:1}).forEach(function(k){var x=mk("option",AS.sp[k]+" ("+n[k]+")");x.value=k;spS.appendChild(x)});spS.value=sel}
   [q,sx,cdf,grp].forEach(function(e){e.oninput=e.onchange=draw});spS.onchange=function(){sel=+spS.value;draw()};
