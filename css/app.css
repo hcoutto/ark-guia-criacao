@@ -172,3 +172,14 @@ h2 .ico:hover{color:var(--ac);border-color:var(--ac)}
 .nwoff a{display:inline-block;padding:7px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--ac);text-decoration:none;font-size:.85rem;font-weight:600}
 .rsgo{display:inline-block;margin:0 0 8px;padding:7px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--ac);text-decoration:none;font-size:.85rem;font-weight:600}
 #upall{flex:none;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--tx);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}#upall.spin svg{animation:upspin .9s linear infinite}@keyframes upspin{to{transform:rotate(360deg)}}
+
+/* ===== Cores do Cruzeiro: azul e branco ===== */
+:root[data-ui="std"]{--bg:#f2f5fb;--card:#ffffff;--tx:#0b1b3a;--mut:#51607d;--ac:#003da5;--bd:#dbe3f1;--acx:#ffffff;--hd:rgba(242,245,251,.85);--nav:rgba(255,255,255,.94)}
+:root[data-ui="dx"]{--bg:#061229;--card:#0c1d3f;--tx:#f2f6ff;--mut:#a8b8d8;--ac:#4d8dff;--bd:#1b2f5c;--acx:#ffffff;--hd:rgba(6,18,41,.82);--nav:rgba(8,22,50,.94)}
+:root[data-ui="dx"] body{background:radial-gradient(1200px 600px at 50% -200px,#0a3a9c 0,transparent 70%),var(--bg) fixed}
+:root[data-ui="dx"] input,:root[data-ui="dx"] select,:root[data-ui="dx"] textarea{background:#04102a}
+h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
+#hd{border-bottom:3px solid var(--ac)}
+:root[data-ui="std"] #hd{background:#003da5;color:#fff}
+:root[data-ui="std"] #hd #cfg,:root[data-ui="std"] #hd #som,:root[data-ui="std"] #hd #upall,:root[data-ui="std"] #hd #rtb{background:rgba(255,255,255,.14)!important;border-color:rgba(255,255,255,.35);color:#fff!important}
+:root[data-ui="std"] #hd{border-bottom-color:#fff}
