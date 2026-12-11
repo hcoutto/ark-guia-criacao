@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.10">
-<script src="js/core.js?v=2.1.10"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.11">
+<script src="js/core.js?v=2.1.11"></script>
 </head>
 <body>
 <main>
@@ -229,8 +229,8 @@
   <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="ldon" style="width:auto"> <b>Lojas acompanhadas</b> <small>(StreamElements, verificadas a cada 3 min com o app aberto)</small></label>
   <small id="ldst" style="display:block;margin:4px 0 8px"></small>
   <button id="ldgo" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Verificar agora</button>
-  <b style="display:block;margin-top:14px">Adicionar outra loja</b>
-  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lnl" placeholder="Cole o link da loja (streamelements.com/…/store)" autocomplete="off" style="flex:1 1 220px"><button id="lna" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Adicionar</button></div>
+  <button id="lnt" title="Adicionar outra loja" aria-label="Adicionar outra loja" aria-expanded="false" style="display:block;margin-top:12px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;line-height:1;cursor:pointer">＋</button>
+  <div id="lnb" style="display:none;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lnl" placeholder="Cole o link da loja (streamelements.com/…/store)" autocomplete="off" style="flex:1 1 220px"><button id="lna" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Adicionar</button></div>
   <small id="lnm" style="display:block;margin:4px 0"></small><div id="lnlist"></div>
   <b style="display:block;margin-top:14px">Cores dos dinos da loja</b>
   <select id="lcs" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="Doon">Loja do Doon</option><option value="Torres">Loja do Torres</option></select>
@@ -323,9 +323,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.10"></script>
-<script src="js/app.js?v=2.1.10"></script>
-<script src="js/ficha.js?v=2.1.10"></script>
+<script src="js/data.js?v=2.1.11"></script>
+<script src="js/app.js?v=2.1.11"></script>
+<script src="js/ficha.js?v=2.1.11"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

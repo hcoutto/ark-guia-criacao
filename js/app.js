@@ -665,6 +665,7 @@ var LBASE=[],LCUS={};
 function ljStores(){return LBASE.concat((LJ.custom||[]).map(function(c){return LCUS[c.k]||(LCUS[c.k]={k:c.k,ch:c.ch,id:c.id})}))}
 function ljSel(){var sel=g("lcs"),cur=sel.value,L=ljStores();if(sel.options.length===L.length&&L.every(function(x,i){return sel.options[i].value===x.k}))return;sel.innerHTML="";L.forEach(function(x){var o=document.createElement("option");o.value=x.k;o.textContent="Loja do "+x.k;sel.appendChild(o)});if(L.some(function(x){return x.k===cur}))sel.value=cur}
 function ljCus(){var el=g("lnlist");if(!el)return;el.innerHTML="";(LJ.custom||[]).forEach(function(c){var row=mk("div",null,"hr");row.appendChild(mk("span","Loja "+c.k+(c.ch?" ("+c.ch+")":"")));var x=mk("button","Remover");x.style.cssText="width:auto;min-height:0;padding:4px 10px";x.onclick=function(){LJ.custom=LJ.custom.filter(function(y){return y.ch!==c.ch});[].concat(Object.keys(LJ.cs||{})).forEach(function(id){if(LJ.cs[id].s===c.k){delete LJ.cs[id];delete LJ.st[id]}});slj();ljCus();ljSel();ljRender()};row.appendChild(x);el.appendChild(row)})}
+g("lnt").onclick=function(){var b=g("lnb"),o=b.style.display==="none";b.style.display=o?"flex":"none";this.setAttribute("aria-expanded",o);this.textContent=o?"×":"＋";this.title=o?"Fechar":"Adicionar outra loja";if(o)g("lnl").focus()};
 g("lna").onclick=function(){var v=g("lnl").value.trim(),m=g("lnm"),ch="";
   var u=v.match(/streamelements\.com\/([^\/?#\s]+)/i);ch=u?u[1]:(/^[\w.-]+$/.test(v)?v:"");ch=ch.toLowerCase();
   if(!ch||ch==="dashboard"||ch==="overlay"){m.textContent="Não achei o canal nesse link. Use o endereço da loja, por exemplo streamelements.com/nomedocanal/store.";return}
@@ -672,7 +673,7 @@ g("lna").onclick=function(){var v=g("lnl").value.trim(),m=g("lnm"),ch="";
   m.textContent="Procurando a loja…";var st={k:ch.charAt(0).toUpperCase()+ch.slice(1),ch:ch};
   lsId(st).then(function(){return lsJ("https://api.streamelements.com/kappa/v2/store/"+st.id+"/items")}).then(function(it){
     if(ljStores().some(function(x){return x.k===st.k}))st.k=st.k+" 2";
-    LJ.custom=(LJ.custom||[]).concat([{k:st.k,ch:ch}]);slj();g("lnl").value="";m.textContent="Loja "+st.k+" adicionada ("+it.length+" itens). Os novos dinos dela aparecem a partir da próxima verificação.";ljCus();ljSel();ljCheck(true)
+    LJ.custom=(LJ.custom||[]).concat([{k:st.k,ch:ch}]);slj();g("lnl").value="";g("lnb").style.display="none";g("lnt").textContent="＋";g("lnt").title="Adicionar outra loja";g("lnt").setAttribute("aria-expanded",false);m.textContent="Loja "+st.k+" adicionada ("+it.length+" itens). Os novos dinos dela aparecem a partir da próxima verificação.";ljCus();ljSel();ljCheck(true)
   },function(e){m.textContent="Não consegui abrir essa loja ("+(e&&e.message||"erro")+"). Confira o link."})};
 var LSTORES=LBASE;
 function lsJ(u){return fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})}
@@ -1443,7 +1444,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.10",MAX=20,DBP=null;
+  var APPV="2.1.11",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
