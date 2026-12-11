@@ -762,8 +762,8 @@ function ljBase(n){var w=String(n||"").replace(/[^\wÀ-ÿ\s-]/g," ").split(/\s+/
   while(i<w.length&&/^(clone|clones|casal|casaj|casais|par|kit|de|do|da|dos|das)$/i.test(w[i]))i++;
   for(;i<w.length;i++){if(/\d/.test(w[i])||/^(f|m|femea|fêmea|macho|level|lvl|lv|nivel|nível|solido|sólido|solid|hp|st|dm|com|e|x)$/i.test(w[i]))break;o.push(w[i])}
   return o.join(" ").toLowerCase().replace(/(^|\s)\S/g,function(m){return m.toUpperCase()})}
-/* Dragões de ARK: Dragontopia (10/12/2026), confirmados nos Community Crunch 526-535 de survivetheark.com */
-var LJNEW=["Umbra","Lumina","Gargantar","Xeranox","Khoron","Zuffin","Silvanor","Vitryon"];
+/* Dragões de ARK: Dragontopia, conforme as notas oficiais da versão v101.8 (lançamento em 10/12/2026, survivetheark.com) */
+var LJNEW=["Umbra","Lumina","Gargantar","Xeranox","Khoron","Zuffin","Silvanor","Vitryon","Nanuqo","Pyraxus","Qilin","Drathorak"];
 (function(){var q=g("lcq");if(!q)return;q.removeAttribute("list");
   function names(){var seen={},o=[];L.map(function(d){return d.n}).concat(typeof AS!=="undefined"&&AS&&AS.sp?AS.sp:[]).concat(LJNEW).forEach(function(n){var k=ljNorm(n);if(!n||seen[k])return;seen[k]=1;o.push(n)});return o}
   window.ljSuggest=function(t){var k=ljNorm(t);if(k.length<2)return "";var c=names().filter(function(n){return ljNorm(n).indexOf(k)===0});c.sort(function(a,b){return a.length-b.length||(a<b?-1:1)});return c[0]||""};
@@ -1506,7 +1506,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.32",MAX=20,DBP=null;
+  var APPV="2.1.33",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
