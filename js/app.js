@@ -585,7 +585,10 @@ function ljColors(){
     var w=mk("div");w.style.marginTop="4px";
     r.st.forEach(function(x){var ch=mk("span");ch.style.cssText="display:inline-flex;align-items:center;gap:4px;border:1px solid "+(x.have?"var(--bd)":"var(--ac)")+";border-radius:99px;padding:2px 8px 2px 4px;margin:2px 4px 2px 0;font-size:.8rem;background:"+(x.have?"var(--bg)":"var(--ac)")+";color:"+(x.have?"var(--tx)":"#fff");
       ch.appendChild(xsw(x.n));ch.appendChild(document.createTextNode(x.n+" "+xcol(x.n)[0]+" · "+(x.have?"já tenho essa cor":"cor nova")));w.appendChild(ch)});
-    box.appendChild(w);box.appendChild(ljBox(r.J));el.appendChild(box)})
+    box.appendChild(w);box.appendChild(ljBox(r.J));
+    var stS=ljStores().filter(function(x){return x.k===(r.c.s||"Doon")})[0];if(stS&&stS.ch){var a=document.createElement("a");a.href="https://streamelements.com/"+encodeURIComponent(stS.ch)+"/store";a.target="_blank";a.rel="noopener";a.textContent="Abrir na loja "+stS.k+" ↗";a.title="Abre a loja; procure “"+r.c.n+"” e resgate com a sua conta";a.style.cssText="display:inline-block;margin-top:6px;padding:6px 12px;border-radius:8px;background:var(--ac);color:var(--bg);font-weight:600;text-decoration:none;font-size:.85rem";
+      a.onclick=function(){try{navigator.clipboard&&navigator.clipboard.writeText(r.c.n)}catch(e){}};box.appendChild(a);box.appendChild(mk("small"," o nome do dino é copiado para você colar na busca da loja")).style.opacity=".7"}
+    el.appendChild(box)})
 }
 try{var ls0=localStorage.getItem("arkLcs");if(ls0)g("lcs").value=ls0}catch(e){}
 g("lcs").onchange=function(){try{localStorage.setItem("arkLcs",g("lcs").value)}catch(e){}ljColors()};if(g("lck"))g("lck").oninput=function(){var o=g("lckr");o.innerHTML="";var t=g("lck").value.trim();if(!t||typeof AS==="undefined"||!AS||!AS.lib)return;o.appendChild(ljBox(ljJudge(t,"")))};g("lcst").onchange=ljColors;g("lcq").oninput=ljColors;
