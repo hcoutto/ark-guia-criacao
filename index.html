@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.6">
-<script src="js/core.js?v=2.1.6"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.7">
+<script src="js/core.js?v=2.1.7"></script>
 </head>
 <body>
 <main>
@@ -176,6 +176,25 @@
   <div id="bls"></div>
   <p class="note">Escolha se a base é de metal (15 dias) ou tek (20 dias). Cada vez que visitar a base, toque em “Renovei o decay” e o timer volta ao tempo cheio. O timer segue contando com o app fechado e avisa com 24h, 6h, 1h e quando zerar (o aviso só toca com o app aberto).</p>
 </div>
+<div class="card" id="vgc">
+  <h2>Vigia de bases</h2>
+  <small style="display:block;margin-bottom:6px;color:var(--mut)">Bases de outros que você viu caindo pelo mapa. O app conta o tempo e avisa quando faltar pouco.</small>
+  <div class="g2">
+    <div><label>Mapa</label><input id="vgm" list="mbl" placeholder="ex.: The Island"></div>
+    <div><label>Servidor (opcional)</label><input id="vgs" list="dsl" placeholder="ex.: 5709"></div>
+  </div>
+  <div class="g2">
+    <div><label>Lat</label><input id="vgla" type="number" step="any" placeholder="50.1"></div>
+    <div><label>Lon</label><input id="vglo" type="number" step="any" placeholder="60.5"></div>
+  </div>
+  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Material</label>
+  <select id="vgmt" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="p">Palha (4 dias)</option><option value="w">Madeira (8 dias)</option><option value="a">Adobe (8 dias)</option><option value="s">Pedra (12 dias)</option><option value="m" selected>Metal (16 dias)</option><option value="t">Tek (20 dias)</option><option value="d">Dinos soltos (8 dias)</option></select>
+  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Quanto falta, se o jogo mostrar (deixe vazio para contar o tempo cheio a partir de agora)</label>
+  <div class="g2" style="grid-template-columns:repeat(3,1fr)"><input id="vgd" type="number" min="0" placeholder="dias"><input id="vgh" type="number" min="0" placeholder="horas"><input id="vgmi" type="number" min="0" placeholder="min"></div>
+  <input id="vgn" placeholder="Nota (tribo, o que tem, por onde entrar…)" style="margin-top:8px">
+  <button class="pri" id="vgadd">Vigiar esta base</button>
+  <div id="vgl"></div>
+</div>
 <div class="card">
   <h2>Status dos servidores</h2>
   <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="sson" style="width:auto"> <b>Vigiar servidores</b> <small>(verifica a cada 1 min com o app aberto e avisa quando cair e quando voltar)</small></label>
@@ -296,9 +315,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.6"></script>
-<script src="js/app.js?v=2.1.6"></script>
-<script src="js/ficha.js?v=2.1.6"></script>
+<script src="js/data.js?v=2.1.7"></script>
+<script src="js/app.js?v=2.1.7"></script>
+<script src="js/ficha.js?v=2.1.7"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

@@ -116,6 +116,32 @@ document.getElementById("badd").onclick=function(){
   ["bla","blo","bnm"].forEach(function(i){V(i).value=""});
   sbs();BSD=true;rd();
 };
+/* Vigia de bases: bases de outros vistas em decay no mapa */
+var VG=[];try{VG=JSON.parse(localStorage.getItem("arkVigia")||"[]")||[]}catch(e){VG=[]}
+var VGM={p:["Palha",4],w:["Madeira",8],a:["Adobe",8],s:["Pedra",12],m:["Metal",16],t:["Tek",20],d:["Dinos soltos",8]},VGR={},VGD=true;
+function svg2(){try{localStorage.setItem("arkVigia",JSON.stringify(VG))}catch(e){}VGD=true}
+function vgLbl(v){return (v.m||"Mapa?")+(v.s?" · "+v.s:"")+((v.la!==""&&v.la!=null)?" · "+v.la+"/"+v.lo:"")}
+function vgBuild(){var el=g("vgl");if(!el)return;el.innerHTML="";VGR={};VGD=false;
+  VG.slice().sort(function(a,b){return a.e-b.e}).forEach(function(v){var box=mk("div",null,"dl"),o={box:box};VGR[v.id]=o;
+    box.appendChild(mk("div",vgLbl(v)));var mt=VGM[v.mt]||["?",0];box.appendChild(mk("small",mt[0]+(v.n?" · "+v.n:""))).style.display="block";
+    o.t=mk("div");o.t.style.cssText="font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px";box.appendChild(o.t);
+    var a=mk("div",null,"a"),co=(v.la!==""&&v.la!=null&&v.lo!==""&&v.lo!=null)?v.la+" "+v.lo:"";
+    if(co){var cp=mk("button","Copiar coordenadas");cp.onclick=function(){try{navigator.clipboard.writeText(co);cp.textContent="Copiado"}catch(e){}};a.appendChild(cp)}
+    var rn=mk("button","Vi de novo (reiniciar)");rn.title="Alguém renovou: o tempo volta ao cheio a partir de agora";rn.onclick=function(){v.e=Date.now()+(VGM[v.mt]||[0,8])[1]*864e5;svg2();vgTick()};a.appendChild(rn);
+    var rm=mk("button","Remover");rm.onclick=function(){if(rm.dataset.s!=="1"){rm.dataset.s="1";rm.textContent="Tocar de novo para remover";return}VG=VG.filter(function(x){return x!==v});svg2();vgTick()};a.appendChild(rm);
+    box.appendChild(a);el.appendChild(box)});
+  if(!VG.length)el.appendChild(mk("small","Nenhuma base vigiada ainda."))}
+function vgTick(){if(VGD)vgBuild();VG.forEach(function(v){var o=VGR[v.id];if(!o)return;var ms=v.e-Date.now();
+  o.t.textContent=(ms<=0?"Já pode ter caído":"Cai em "+cd(ms))+" ("+new Date(v.e).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+")";
+  o.box.className="dl"+(ms<=0?" x":ms<36e5?" u":ms<216e5?" w":"");var L=vgLbl(v);
+  chk("vg"+v.id+":"+v.e+":6",ms<=216e5,"Vigia de bases","Base em "+L+" cai em menos de 6 horas");
+  chk("vg"+v.id+":"+v.e+":1",ms<=36e5,"Vigia de bases","Base em "+L+" cai em menos de 1 hora","Base vigiada vai cair");
+  chk("vg"+v.id+":"+v.e+":0",ms<=0,"Vigia de bases","Base em "+L+" já pode ter caído","Base vigiada caiu")})}
+window.addEventListener("storage",function(e){if(e.key==="arkVigia"){try{VG=JSON.parse(e.newValue||"[]")||[]}catch(x){}VGD=true}});
+if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){return g(i).value.trim()},mp=V("vgm");if(!mp&&!V("vgla")){ring("Vigia de bases","preencha o mapa ou as coordenadas",true);return}
+  var mt=g("vgmt").value,left=dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
+  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),e:e,a:now});["vgla","vglo","vgn","vgd","vgh","vgmi"].forEach(function(i){g(i).value=""});svg2();vgTick()};
+vgTick();setInterval(vgTick,1000);
 var SV=[];try{SV=JSON.parse(localStorage.getItem("arkSave")||"[]")}catch(e){}
 function ssv2(){try{localStorage.setItem("arkSave",JSON.stringify(SV))}catch(e){}}
 function p2(n){return(n<10?"0":"")+n}
@@ -991,7 +1017,7 @@ xinit();
 (function(){
   var cs=[].slice.call(document.querySelectorAll("main > .card")),F=function(t){return cs.filter(function(c){var h=c.querySelector(":scope > h2, :scope > b");return h&&h.textContent.trim().indexOf(t)===0})};
   var out=g("out");
-  var TB=[["dino","Breed",[g("hoje")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)}))],["srv","Bases",F("Minhas bases").concat(F("Save dos"))],["loja","Loja",F("Lojas")],["cfg","Config",F("Taxas do servidor").concat(F("Status dos servidores"),F("Mostrar na tela"),F("Sincronização"),F("Aviso no Discord"),F("Backup"))],["tudo","Tudo",null],["news","Notícias",F("Notícias do ARK")],["bib","Meus dinos",[g("cmc"),g("bib")]],["res","Resgates",F("Meus resgates")]];
+  var TB=[["dino","Breed",[g("hoje")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)}))],["srv","Bases",F("Minhas bases").concat(F("Save dos"))],["vig","🔭Vigia",F("Vigia de bases")],["loja","Loja",F("Lojas")],["cfg","Config",F("Taxas do servidor").concat(F("Status dos servidores"),F("Mostrar na tela"),F("Sincronização"),F("Aviso no Discord"),F("Backup"))],["tudo","Tudo",null],["news","Notícias",F("Notícias do ARK")],["bib","Meus dinos",[g("cmc"),g("bib")]],["res","Resgates",F("Meus resgates")]];
   var tab="dino";try{tab=localStorage.getItem("arkTab")||"dino"}catch(e){}if(tab==="cores")tab="bib";
   if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="dino";var prev=tab;
   var nav=g("tabs"),btn={};
@@ -1013,7 +1039,7 @@ xinit();
     c.appendChild(b)}
   new MutationObserver(addBtn).observe(out,{childList:true});addBtn();
 })();
-var BK=["arkTab","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb"];
+var BK=["arkTab","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb"];
 document.getElementById("bkg").onclick=function(){var o={};BK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});var t=document.getElementById("bk");t.value=JSON.stringify(o);t.select()};
 document.getElementById("bkr").onclick=function(){try{var o=JSON.parse(document.getElementById("bk").value);BK.forEach(function(k){if(typeof o[k]==="string")localStorage.setItem(k,o[k])});ring("Backup","restaurado. Recarregue a página (F5) para ver tudo.",true)}catch(e){ring("Backup","texto inválido, cole o backup completo.",true)}};
 try{var bs=JSON.parse(localStorage.getItem("arkBase")||"null");if(bs){g("mat").value=bs.m;g("hat").value=bs.h;g("cud").value=bs.c}}catch(e){}
@@ -1326,8 +1352,8 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.6",MAX=20,DBP=null;
-  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
+  var APPV="2.1.7",MAX=20,DBP=null;
+  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
   function snap(){var v={};keys().forEach(function(k){var x=localStorage.getItem(k);if(x!=null)v[k]=x});return v}
