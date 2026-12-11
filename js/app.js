@@ -572,13 +572,13 @@ function ljColors(){
     [].forEach.call(g("lcs").options,function(o){o.textContent="Loja do "+o.value+(any?" · "+(n[o.value]||0)+" dinos":"")})})();
   var only=g("lcst").checked,qs=g("lcq").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ids=Object.keys(LJ.cs||{}),rows=[];
   if(!ids.length){g("lcinfo").textContent="Verifique a loja primeiro (aba Loja, “Verificar agora”).";return}
-  ids.forEach(function(id){var c=LJ.cs[id];if((c.s||"Doon")!==g("lcs").value)return;if(only&&!(c.en&&c.c>0))return;if(qs&&c.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").indexOf(qs)<0)return;var J=ljJudge(c.n,c.d),nums=J.cols.map(function(x){return x.n});if(!nums.length&&!J.stats.length)return;
+  ids.forEach(function(id){var c=LJ.cs[id];if(only&&!(c.en&&c.c>0))return;if(qs&&c.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").indexOf(qs)<0)return;if(!qs)return;var J=ljJudge(c.n,c.d),nums=J.cols.map(function(x){return x.n});
     var sp=ljSpecies(c.n),own={};
     AS.lib.forEach(function(d){if(sp>=0&&d[0]!==sp)return;(d[4]||[]).forEach(function(x){if(x>0)own[x]=1})});
     var st=nums.map(function(n){return{n:n,have:!!own[n]}});
     rows.push({c:c,sp:sp,st:st,J:J,nw:st.filter(function(x){return !x.have}).length+J.stats.filter(function(x){return !x.have}).length})});
   rows.sort(function(a,b){return (b.nw>0)-(a.nw>0)||(b.c.c>0)-(a.c.c>0)||(a.c.n<b.c.n?-1:1)});
-  g("lcinfo").textContent=!ids.length?"Verifique a loja primeiro (aba Loja, “Verificar agora”).":rows.length?rows.length+" itens com cor ou status no nome ou na descrição.":(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
+  g("lcinfo").textContent=!qs&&ids.length?"Pesquise o dino que você quer comprar para ver só ele, com o aviso e o botão da loja.":!ids.length?"Verifique a loja primeiro (aba Loja, “Verificar agora”).":rows.length?rows.length+(rows.length>1?" dinos encontrados.":" dino encontrado."):(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
   rows.forEach(function(r){var box=mk("div",null,"dl");
     var h=mk("div",r.c.n);h.style.fontWeight="700";box.appendChild(h);
     box.appendChild(mk("small",(r.c.en&&r.c.c>0?"em estoque "+r.c.c+"/"+r.c.t:"sem estoque")+(r.sp>=0?" · comparando com seus "+AS.sp[r.sp]:" · espécie não reconhecida: comparando com todos os seus dinos"))).style.display="block";
