@@ -650,8 +650,12 @@ function ljColors(){
       ch.appendChild(xsw(x.n));ch.appendChild(document.createTextNode(x.n+" "+xcol(x.n)[0]+" · "+(x.have?"já tenho essa cor":"cor nova")));w.appendChild(ch)});
     box.appendChild(w);box.appendChild(ljBox(r.J));
     var stS=ljStores().filter(function(x){return x.k===(r.c.s||"Doon")})[0];if(stS&&stS.ch){var a=document.createElement("a");a.href="https://streamelements.com/"+encodeURIComponent(stS.ch)+"/store";a.target="_blank";a.rel="noopener";a.textContent="Abrir na loja "+stS.k+" ↗";a.title="Abre a loja; procure “"+r.c.n+"” e resgate com a sua conta";a.style.cssText="display:inline-block;margin-top:6px;padding:6px 12px;border-radius:8px;background:var(--ac);color:var(--bg);font-weight:600;text-decoration:none;font-size:.85rem";
-      a.onclick=function(){try{navigator.clipboard&&navigator.clipboard.writeText(r.c.n)}catch(e){}};box.appendChild(a);box.appendChild(mk("small"," o nome do dino é copiado para você colar na busca da loja")).style.opacity=".7"}
-    el.appendChild(box)})
+      a.onclick=function(){try{navigator.clipboard&&navigator.clipboard.writeText(r.c.n)}catch(e){}};a.textContent="🛒 Comprar na loja "+stS.k+" ↗";box.appendChild(a)}
+    var wnm=ljBase(r.c.n)||(r.sp>=0?AS.sp[r.sp]:r.c.n),ja=ljWatching(wnm),wb=mk("button",ja?"✓ Vigiando":"⭐ Vigiar");wb.style.cssText="display:inline-block;margin:6px 0 0 6px;padding:6px 12px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);font-weight:600;font-size:.85rem;width:auto;min-height:0;cursor:pointer";wb.disabled=ja;wb.title="Avisa quando "+wnm+" entrar ou voltar ao estoque";
+    wb.onclick=function(){ljWatchAdd(wnm);wb.textContent="✓ Vigiando";wb.disabled=true};box.appendChild(wb);
+    if(stS&&stS.ch)box.appendChild(mk("small","Comprar abre a loja e copia o nome do dino para colar na busca de lá. O resgate é você quem faz.")).style.cssText="display:block;opacity:.7;margin-top:4px";
+    el.appendChild(box)});
+  if(qs&&!rows.length){var raw=g("lcq").value.trim(),ja2=ljWatching(raw),wb2=mk("button",ja2?"✓ Já está vigiando “"+raw+"”":"⭐ Vigiar “"+raw+"” e avisar quando chegar");wb2.disabled=ja2;wb2.style.cssText="margin-top:6px;padding:8px 12px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);font-weight:600;width:auto;min-height:0;cursor:pointer";wb2.onclick=function(){ljWatchAdd(raw);wb2.textContent="✓ Vigiando “"+raw+"”";wb2.disabled=true};el.appendChild(wb2)}
 }
 try{var ls0=localStorage.getItem("arkLcs");if(ls0)g("lcs").value=ls0}catch(e){}
 g("lcs").onchange=function(){try{localStorage.setItem("arkLcs",g("lcs").value)}catch(e){}ljColors()};if(g("lck"))g("lck").oninput=function(){var o=g("lckr");o.innerHTML="";var t=g("lck").value.trim();if(!t||typeof AS==="undefined"||!AS||!AS.lib)return;o.appendChild(ljBox(ljJudge(t,"")))};g("lcst").onchange=ljColors;g("lcq").oninput=ljColors;
@@ -749,6 +753,13 @@ function lwCol(t){
   return f||-1
 }
 
+/* nome do dino dentro do nome do item da loja: "Clone De Bronto F Level 1 254" vira "Bronto" (o vigiar procura esse trecho no nome dos itens) */
+function ljBase(n){var w=String(n||"").replace(/[^\wÀ-ÿ\s-]/g," ").split(/\s+/).filter(Boolean),o=[],i=0;
+  while(i<w.length&&/^(clone|clones|casal|casaj|casais|par|kit|de|do|da|dos|das)$/i.test(w[i]))i++;
+  for(;i<w.length;i++){if(/\d/.test(w[i])||/^(f|m|femea|fêmea|macho|level|lvl|lv|nivel|nível|solido|sólido|solid|hp|st|dm|com|e|x)$/i.test(w[i]))break;o.push(w[i])}
+  return o.join(" ").toLowerCase().replace(/(^|\s)\S/g,function(m){return m.toUpperCase()})}
+function ljWatching(v){v=String(v||"").trim().toLowerCase();return !!v&&LJ.wl.some(function(y){return wn(y).toLowerCase()===v&&!wc(y)})}
+function ljWatchAdd(v){v=String(v||"").trim();if(!v||ljWatching(v))return;LJ.wl.push(v);slj();ljRender()}
 function lwadd(){
   var v=g("lwn").value.trim();if(!v)return;
   var c=lwCol(g("lwc").value);if(c<0){g("lwm").textContent="Não reconheci essa cor. Digite o número (ex.: 245) ou escolha na lista.";return}
@@ -1475,7 +1486,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.24",MAX=20,DBP=null;
+  var APPV="2.1.25",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
