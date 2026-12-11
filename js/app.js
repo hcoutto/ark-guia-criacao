@@ -1377,7 +1377,7 @@ rsRender();
   function maxes(){var m={};AS.lib.forEach(function(c){var k=c[0];m[k]=m[k]||[];SH.forEach(function(i,j){m[k][j]=Math.max(m[k][j]||0,c[3][i])})});return m}
   var HD=[["Nome","n","l"],["S","sx"]].concat(SH.map(function(i){return[SN[i],i]})).concat([["To",2],["Cooldown","cd"],["Status","cd"],["C0"],["C1"],["C2"],["C3"],["C4"],["C5"],["Espécie","sp","l"]]);
   function val(c,k){if(k==="n")return(c[1]||"").toLowerCase();if(k==="sx")return c[2];if(k==="cd")return c[5]||0;if(k==="sp")return AS.sp[c[0]];return c[3][k]||0}
-  function filt(){var s=q.value.toLowerCase();return AS.lib.filter(function(c){if(sel>=0&&c[0]!==sel)return false;if(sx.value&&String(c[2])!==sx.value)return false;if(cdf.value==="a"&&cd(c))return false;if(cdf.value==="c"&&!cd(c))return false;if(s&&(c[1]||"").toLowerCase().indexOf(s)<0&&AS.sp[c[0]].toLowerCase().indexOf(s)<0)return false;return true})}
+  function filt(){var s=q.value.toLowerCase(),cs=[];s=s.replace(/\bcor(?:es)?\s*:?\s*((?:\d{1,3}[\s,e]*)+)/g,function(m,n){n.split(/[^\d]+/).forEach(function(x){if(x)cs.push(+x)});return " "}).replace(/\s+/g," ").trim();return AS.lib.filter(function(c){if(cs.length&&!cs.every(function(n){return (c[4]||[]).indexOf(n)>=0}))return false;if(sel>=0&&c[0]!==sel)return false;if(sx.value&&String(c[2])!==sx.value)return false;if(cdf.value==="a"&&cd(c))return false;if(cdf.value==="c"&&!cd(c))return false;if(s&&(c[1]||"").toLowerCase().indexOf(s)<0&&AS.sp[c[0]].toLowerCase().indexOf(s)<0)return false;return true})}
   function row(c,M){var tr=mk("tr",null,"bbd"+(fresh===c?" bbfr":""));var n=mk("td",c[1]||"(sem nome)","bbnm");n.title="Abrir ficha";tr.appendChild(n);tr.style.cursor="pointer";tr.onclick=function(){if(window.dinoFicha)window.dinoFicha(c)};tr.appendChild(mk("td",c[2]===1?"♂":"♀"));
     SH.forEach(function(i,j){var v=c[3][i],m=M[c[0]][j],t=mk("td",v?v:"");if(v)t.style.background=v===m?"#00d800":"hsl(120,70%,"+(92-40*v/m)+"%)";tr.appendChild(t)});
     tr.appendChild(mk("td",c[3][2]));tr.appendChild(mk("td",cd(c)?new Date(c[5]).toLocaleDateString("pt-BR"):"-"));tr.appendChild(mk("td",cd(c)?"Cooldown":"Available"));
@@ -1506,7 +1506,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.34",MAX=20,DBP=null;
+  var APPV="2.1.35",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
