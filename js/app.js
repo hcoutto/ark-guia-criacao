@@ -152,20 +152,31 @@ if(g("vgdi"))g("vgdi").oninput=function(){var q=vgParse(this.value),p=g("vgdp");
 vgTick();setInterval(vgTick,1000);
 var SV=[];try{SV=JSON.parse(localStorage.getItem("arkSave")||"[]")}catch(e){}
 function ssv2(){try{localStorage.setItem("arkSave",JSON.stringify(SV))}catch(e){}}
+function svRe(n){return new RegExp("(^|\\D)"+n+"(\\D|$)")}
+/* servidor reiniciou: t = hora estimada (0 = reiniciou com o app fechado, não dá para saber a hora) */
+function svRestart(n,t,quiet){var re=svRe(n),ch=[];SV.forEach(function(v){if(!re.test(v.s))return;if(v.rz&&Math.abs((t||Date.now())-v.rz)<4*60000)return;if(t){v.a=Math.round(t);v.rz=v.a;v.u=0;v.est=1}else{v.u=1}ch.push(v.s)});
+  if(ch.length){ssv2();rs();if(!quiet&&t)ring("Save sincronizado",ch.join(", ")+": o servidor reiniciou às "+new Date(t).toLocaleTimeString("pt-BR").slice(0,5)+", o contador de save recomeçou daí.",true)}}
+/* cria sozinho o contador de save de cada servidor vigiado (uma vez; se você remover, não volta) */
+function svAuto(n){if(typeof SS==="undefined")return;SS.svOff=SS.svOff||[];if(SS.svOff.indexOf(n)>=0)return;var re=svRe(n);if(SV.some(function(v){return re.test(v.s)}))return;var e=SS.st[n]||{};
+  SV.push({s:(e.name||"Servidor "+n).replace(/\s*-\s*\(v[\d.]+\)\s*$/i,""),n:n,i:15,a:Date.now(),u:1,auto:1});ssv2();rs()}
 function p2(n){return(n<10?"0":"")+n}
 function rs(){
   var el=document.getElementById("sls");el.innerHTML="";
   SV.forEach(function(v){
-    var I=v.i*60000,now=Date.now(),nx=v.a+(Math.floor((now-v.a)/I)+1)*I,left=nx-now,s=Math.ceil(left/1000);var cy=Math.floor((now-v.a)/I),sk=v.s+v.a;if(SC[sk]===undefined){SC[sk]=cy}else if(SC[sk]!==cy){SC[sk]=cy;if(document.getElementById("sal").checked)svNote(v.s)}
+    var I=v.i*60000,now=Date.now(),nx=v.a+(Math.floor((now-v.a)/I)+1)*I,left=nx-now,s=Math.ceil(left/1000);var cy=Math.floor((now-v.a)/I),sk=v.s+v.a;if(SC[sk]===undefined){SC[sk]=cy}else if(SC[sk]!==cy){SC[sk]=cy;if(document.getElementById("sal").checked&&!v.u)svNote(v.s)}
     var box=mk("div",null,"dl"+(left<60000?" w":""));
     box.appendChild(mk("div",v.s));
-    box.appendChild(mk("div","Próximo save em "+p2(Math.floor(s/60))+":"+p2(s%60),"t"));
+    if(v.u){box.className="dl";box.appendChild(mk("div","Hora do save ainda não sincronizada","t"));var hu=mk("small","Toque em Salvou agora quando o jogo mostrar o save. Se o servidor reiniciar com o app aberto, o app acerta sozinho.");hu.style.display="block";box.appendChild(hu)}
+    else{box.appendChild(mk("div","Próximo save em "+p2(Math.floor(s/60))+":"+p2(s%60),"t"));
     box.appendChild(mk("small","Às "+new Date(nx).toLocaleTimeString("pt-BR")+" (a cada "+v.i+" min)"));
-    if(v.rz&&v.rz===v.a){var rzs=mk("small","↻ Reiniciado às "+new Date(v.rz).toLocaleTimeString("pt-BR")+" (servidor voltou)");rzs.style.cssText="display:block;color:#2e9e4f";box.appendChild(rzs)}
-    var a=mk("div",null,"a"),r=mk("button","Salvou agora"),x=mk("button","Remover");
-    r.onclick=function(){v.a=Date.now();ssv2();rs()};
-    x.onclick=function(){SV=SV.filter(function(y){return y!==v});ssv2();rs()};
-    a.appendChild(r);a.appendChild(x);box.appendChild(a);el.appendChild(box);
+    if(v.est){box.className="dl w";var es=mk("small","⚠ Estimado: o servidor caiu ou reiniciou às "+new Date(v.a).toLocaleTimeString("pt-BR").slice(0,5)+" e o contador recomeçou daí. Toque em Salvou agora no próximo save para acertar.");es.style.cssText="display:block;font-weight:700";box.appendChild(es)}}
+    var ca=mk("small",v.cal?"Última calibração (Salvou agora): há "+ssDur(now-v.cal)+(now-v.cal>6*36e5?". Pode estar fora; lag e quedas mudam o horário.":""):"Ainda não calibrado com Salvou agora.");ca.style.cssText="display:block;opacity:.75";box.appendChild(ca);
+    if(v.rz&&v.rz===v.a&&!v.est){var rzs=mk("small","↻ Reiniciado às "+new Date(v.rz).toLocaleTimeString("pt-BR")+" (servidor voltou)");rzs.style.cssText="display:block;color:#2e9e4f";box.appendChild(rzs)}
+    var a=mk("div",null,"a"),r=mk("button","Salvou agora"),iv=mk("button","Intervalo ("+v.i+" min)"),x=mk("button","Remover");
+    r.onclick=function(){v.a=Date.now();v.cal=v.a;v.u=0;v.est=0;v.rz=0;ssv2();rs()};
+    iv.onclick=function(){var q=prompt("O jogo salva a cada quantos minutos?",v.i);if(q==null)return;q=Math.round(+String(q).replace(",","."));if(q>=1&&q<=180){v.i=q;ssv2();rs()}};
+    x.onclick=function(){if(v.n&&typeof SS!=="undefined"){SS.svOff=SS.svOff||[];if(SS.svOff.indexOf(v.n)<0)SS.svOff.push(v.n);sss()}SV=SV.filter(function(y){return y!==v});ssv2();rs()};
+    a.appendChild(r);a.appendChild(iv);a.appendChild(x);box.appendChild(a);el.appendChild(box);
   });
 }
 document.getElementById("sadd").onclick=function(){
@@ -755,10 +766,12 @@ function ssRender(){
   var st=g("ssst");st.textContent=SSE?"Erro: "+SSE:(SST?"Última verificação: "+ssFmt(SST)+(SSSRC?" · fonte: "+SSSRC:"")+(SS.on?" · verifica a cada 2 min":" · vigia desligado"):(SS.on?"":"Vigia desligado"))
 }
 function ssApply(n,o,now,quiet){
-  var e=SS.st[n]||(SS.st[n]={on:null,since:now,name:"",ld:null}),on=o.on;try{shRec(n,on,o.pl,now)}catch(x){}if(o.name)e.name=o.name;e.pl=o.pl;if(o.mx)e.mx=o.mx;if(o.map)e.map=o.map;if(o.ver)e.ver=o.ver;if(o.sun!==undefined)e.sun=o.sun;e.ck=now;e.seen=on?now:(o.seen||e.seen||0);
+  var e=SS.st[n]||(SS.st[n]={on:null,since:now,name:"",ld:null}),on=o.on,pck=e.ck||0;
+  /* o SessionID da lista oficial muda quando o servidor reinicia: é aí que o ciclo de save de 15 min recomeça */
+  if(on&&o.sid){if(e.sid&&o.sid!==e.sid&&e.on!==false){var gap=now-pck;svRestart(n,gap<6*60000?pck+gap/2:0,quiet)}e.sid=o.sid;setTimeout(function(){svAuto(n)},0)}try{shRec(n,on,o.pl,now)}catch(x){}if(o.name)e.name=o.name;e.pl=o.pl;if(o.mx)e.mx=o.mx;if(o.map)e.map=o.map;if(o.ver)e.ver=o.ver;if(o.sun!==undefined)e.sun=o.sun;e.ck=now;e.seen=on?now:(o.seen||e.seen||0);
   if(e.on==null){e.on=on;e.since=on?now:(o.seen||now);return}
   if(e.on&&!on){e.on=false;e.since=now;e.down=now;if(!quiet)ring("Servidor caiu: "+(e.name||n),"Servidor "+n+" ficou fora do ar.",false,"Servidor "+n+" caiu",1)}
-  else if(!e.on&&on){var d=e.down||e.since;e.ld=[d,now];e.on=true;e.since=now;var re=new RegExp("(^|\\D)"+n+"(\\D|$)"),rz=[];SV.forEach(function(v){if(re.test(v.s)){v.a=now;v.rz=now;rz.push(v.s)}});if(rz.length){ssv2();rs();if(!quiet)setTimeout(function(){ring("Save reiniciado","Timer de save de "+rz.join(", ")+" voltou para o início (servidor voltou).",true)},1500)}if(!quiet)ring("Servidor voltou: "+(e.name||n),"Servidor "+n+" está online de novo (ficou fora "+ssDur(now-d)+").",false,"Servidor "+n+" voltou",1)}
+  else if(!e.on&&on){var d=e.down||e.since;e.ld=[d,now];e.on=true;e.since=now;var re=new RegExp("(^|\\D)"+n+"(\\D|$)"),rz=[];SV.forEach(function(v){if(re.test(v.s)){v.a=now;v.rz=now;v.u=0;v.est=1;rz.push(v.s)}});if(rz.length){ssv2();rs();if(!quiet)setTimeout(function(){ring("Save reiniciado","Timer de save de "+rz.join(", ")+" voltou para o início (servidor voltou).",true)},1500)}if(!quiet)ring("Servidor voltou: "+(e.name||n),"Servidor "+n+" está online de novo (ficou fora "+ssDur(now-d)+").",false,"Servidor "+n+" voltou",1)}
 }
 /* histórico dos servidores visto por este app (junta o que PC e celular viram pela sincronização) */
 var SH={};try{SH=JSON.parse(localStorage.getItem("arkSrvH")||"{}")||{}}catch(e){SH={}}
@@ -803,7 +816,7 @@ function ssCheck(manual){
   if(SSB||(!SS.on&&!manual))return;if(!manual&&document.hidden)return;
   var ns=ssNums();if(!ns.length)return;SSB=true;SSE="";var now=Date.now();
   ssOfficial().then(function(m){SSSRC="lista oficial do ASA";ns.forEach(function(n){var x=m[n];var on=!!x&&(!x.LastUpdated||now-x.LastUpdated<20*60000);
-      ssApply(n,on?{on:true,name:String(x.SessionName||x.Name).replace(/\s*-\s*\(v[\d.]+\)\s*$/i,""),pl:x.NumPlayers==null?null:x.NumPlayers,mx:x.MaxPlayers,map:String(x.MapName||"").replace(/_WP$/,"").replace(/([a-z])([A-Z])/g,"$1 $2"),ver:(x.BuildId?x.BuildId+"."+(x.MinorBuildId||0):""),sun:/sunset/i.test(String(x.Name)+" "+String(x.SessionName))}:{on:false,sun:!!x&&/sunset/i.test(String(x.Name)+" "+String(x.SessionName))},now,false)});sxAlert();SST=Date.now()},
+      ssApply(n,on?{on:true,name:String(x.SessionName||x.Name).replace(/\s*-\s*\(v[\d.]+\)\s*$/i,""),pl:x.NumPlayers==null?null:x.NumPlayers,mx:x.MaxPlayers,map:String(x.MapName||"").replace(/_WP$/,"").replace(/([a-z])([A-Z])/g,"$1 $2"),ver:(x.BuildId?x.BuildId+"."+(x.MinorBuildId||0):""),sun:/sunset/i.test(String(x.Name)+" "+String(x.SessionName)),sid:x.SessionID||""}:{on:false,sun:!!x&&/sunset/i.test(String(x.Name)+" "+String(x.SessionName))},now,false)});sxAlert();SST=Date.now()},
     function(e){if(!SS.key)throw new Error("não consegui ler a lista oficial ("+(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou":e.message)+"); cole a chave do arkstatus como reserva");SSSRC="arkstatus";return ssArk(ns,now).then(function(){SST=Date.now()})})
     .catch(function(e){SSE=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou o acesso ao arkstatus":e.message})
     .then(function(){sss();ssRender();return shXGet(ns)}).then(function(){ssRender();SSB=false},function(){SSB=false})
@@ -1444,7 +1457,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.12",MAX=20,DBP=null;
+  var APPV="2.1.13",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
