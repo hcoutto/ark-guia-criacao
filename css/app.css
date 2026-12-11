@@ -74,7 +74,7 @@ button.pri{width:100%;margin-top:8px;padding:11px;border:0;border-radius:10px;ba
 .sy{display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap}
 .sy input{width:84px;padding:6px}
 .sy button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:5px 9px;font-size:.8rem;cursor:pointer}
-body.lg-lock>*:not(#lgo){display:none!important}.adm{display:none!important}body.is-admin .adm{display:block!important}body.is-admin label.adm{display:block!important}body.is-admin details.adm{display:block!important}
+body.lg-lock>*:not(#lgo){display:none!important}.adm{display:none!important}body.is-admin .adm{display:block!important}body.is-admin label.adm{display:block!important}body.is-admin details.adm{display:block!important}body.is-admin .adm.th,body.is-admin .th .adm{display:none!important}
 
 /* ================================================================
    Visual 2.0 — moderno, pensado primeiro para o celular
