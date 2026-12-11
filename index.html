@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.11">
-<script src="js/core.js?v=2.1.11"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.12">
+<script src="js/core.js?v=2.1.12"></script>
 </head>
 <body>
 <main>
@@ -261,7 +261,7 @@
 </div>
 <div class="card">
   <h2>Sincronização entre aparelhos</h2>
-  <small style="display:block;margin-bottom:6px">Mantém iPhone, PC e site com os mesmos dados. Vale o dado alterado por último, item por item. O primeiro aparelho a sincronizar envia o que tem; os outros recebem.</small>
+  <small style="display:block;margin-bottom:6px"><b>Cada pessoa usa o próprio login.</b> Primeira vez: escolha um login e uma senha (8 ou mais caracteres) e a conta é criada sozinha; os dados ficam separados e criptografados. Mantém iPhone, PC e site com os mesmos dados. Vale o dado alterado por último, item por item. O primeiro aparelho a sincronizar envia o que tem; os outros recebem.</small>
   <label class="adm" style="display:block;font-size:.9rem"><input type="checkbox" id="sbon" style="width:auto"> <b>Base do Claude</b> <small>(só quando o app é aberto pelo Claude)</small></label>
   <small id="sbst" class="adm" style="display:block;margin:2px 0 10px"></small>
   <label class="adm" style="display:block;font-size:.9rem"><input type="checkbox" id="spon" style="width:auto"> <b>Supabase</b> <small>(funciona em qualquer aparelho)</small></label>
@@ -323,9 +323,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.11"></script>
-<script src="js/app.js?v=2.1.11"></script>
-<script src="js/ficha.js?v=2.1.11"></script>
+<script src="js/data.js?v=2.1.12"></script>
+<script src="js/app.js?v=2.1.12"></script>
+<script src="js/ficha.js?v=2.1.12"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
