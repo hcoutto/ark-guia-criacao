@@ -294,6 +294,7 @@ function nextAt(t,day,hour){var c=new Date(t);c.setHours(hour,0,0,0);for(var i=0
 function eff(t){
   if(!SCH)return base();
   for(var i=0;i<SCH.ev.length;i++){var e=SCH.ev[i];if(t>=e.s&&t<e.e)return{mat:e.mat,hat:e.hat,iv:e.iv,name:e.n||"Evento"}}
+  if(typeof OF!=="undefined"&&OF.on&&OF.v&&OF.t&&Date.now()-OF.t<3*36e5){var r=OF.v,hh=new Date(OF.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});return{mat:r.mat,hat:r.hat,iv:Math.abs(r.cud-0.6)<.02?300:480*r.cud,name:"Taxas oficiais"+(r.src==="arkstatus"?" (arkstatus)":"")+", lidas às "+hh}}
   if(SCH.wk.on&&inWk(t)){var b=base();return{mat:b.mat*WK.mat,hat:b.hat*WK.hat,iv:b.iv*WK.ivf,name:"Fim de semana 2x"}}
   return base();
 }
@@ -305,7 +306,7 @@ function stt(){
   var xr=Math.max(e.mat,e.hat),t="Agora: "+(+xr.toFixed(2))+"x · "+(e.name?e.name:"taxas normais")+" · maturação "+e.mat+"x · chocar "+e.hat+"x · imprint a cada "+fmt(e.iv);
   if(nb<Infinity&&!(e.name&&/^Taxas oficiais/.test(e.name)))t+=" · muda em "+cdx(nb-now)+" ("+fdt(nb)+")";
   g("stt").textContent=t;g("stt2").textContent=t;
-  var rb=g("rtb");if(rb){var rv=+xr.toFixed(2);rb.textContent="Rate: "+rv+"x";rb.style.background=rv>1.01?"var(--ac)":rv<.99?"#d33":"var(--bd)";rb.style.color=rv>1.01||rv<.99?"#fff":"var(--tx)";rb.classList.toggle("hi",rv>1.01)}
+  var rb=g("rtb");if(rb){var rv=+xr.toFixed(2);rb.textContent="Rate: "+rv+"x";rb.title="Maturação "+e.mat+"x · chocar "+e.hat+"x · fonte: "+(e.name||"taxas que você digitou");rb.style.background=rv>1.01?"var(--ac)":rv<.99?"#d33":"var(--bd)";rb.style.color=rv>1.01||rv<.99?"#fff":"var(--tx)";rb.classList.toggle("hi",rv>1.01)}
   var bd=g("sbd");if(bd){var x=Math.max(e.mat,e.hat),lab,col;
     if(x>1.01||e.iv<479){lab="SERVIDORES "+(+x.toFixed(2))+"x";col="#d89a00"}else if(x<.99){lab="TAXA REDUZIDA "+(+x.toFixed(2))+"x";col="#d33"}else{lab="SERVIDORES 1x (normal)";col="#2e9e4f"}
     var src=e.name?(/^Taxas oficiais/.test(e.name)?"taxa oficial":e.name):"taxas que você digitou";
@@ -1505,7 +1506,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.31",MAX=20,DBP=null;
+  var APPV="2.1.32",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}

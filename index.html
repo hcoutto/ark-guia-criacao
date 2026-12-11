@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.31">
-<script src="js/core.js?v=2.1.31"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.32">
+<script src="js/core.js?v=2.1.32"></script>
 </head>
 <body>
 <main>
@@ -97,7 +97,7 @@
   <label style="display:block;font-size:.9rem;margin-top:12px"><input type="checkbox" id="oon" style="width:auto" checked> <b>Ler as taxas oficiais automaticamente</b> <small>(direto da configuração oficial da Wildcard, a cada 10 min com o app aberto; se não der, usa o arkstatus.com. Se a taxa oficial mudar, o app cria o evento sozinho)</small></label>
   <small id="ost" style="display:block;margin:2px 0 6px"></small>
   <button id="ogo" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer;margin-bottom:6px">Verificar taxas agora</button>
-  <label style="display:block;font-size:.9rem;margin-top:12px"><input type="checkbox" id="wkon" style="width:auto"> <b>Fim de semana 2x automático</b> <small>(sexta, sábado e domingo: os campos acima mudam sozinhos para maturação 2x, chocar 2x e imprint a cada 5h, e voltam ao normal na segunda)</small></label>
+  <label style="display:block;font-size:.9rem;margin-top:12px"><input type="checkbox" id="wkon" style="width:auto"> <b>Fim de semana 2x automático</b> <small>(só vale quando o app não consegue ler as taxas oficiais; sexta, sábado e domingo: os campos acima mudam sozinhos para maturação 2x, chocar 2x e imprint a cada 5h, e voltam ao normal na segunda)</small></label>
   <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0 12px">
   <b style="display:block">Evento durante a semana</b>
   <input id="en" placeholder="Nome do evento (opcional)" style="margin-top:8px">
@@ -321,9 +321,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.31"></script>
-<script src="js/app.js?v=2.1.31"></script>
-<script src="js/ficha.js?v=2.1.31"></script>
+<script src="js/data.js?v=2.1.32"></script>
+<script src="js/app.js?v=2.1.32"></script>
+<script src="js/ficha.js?v=2.1.32"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
