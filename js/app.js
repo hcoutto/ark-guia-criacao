@@ -587,7 +587,9 @@ function slj(){try{localStorage.setItem("arkLoja",JSON.stringify(LJ))}catch(e){}
 var LBUSY=false,LFIRST=true;
 function wn(w){return typeof w==="string"?w:w.n}
 function wc(w){return typeof w==="string"?0:(w.c||0)}
-function wMatch(w,n,d){var nm=String(n||"").toLowerCase();if(nm.indexOf(wn(w).toLowerCase())<0)return false;var c=wc(w);return !c||ljNums(String(n||"")+" "+String(d||"")).indexOf(c)>=0}
+function ljNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
+function ljHas(item,q){q=ljNorm(q);if(!q)return false;var nm=ljNorm(item);if(nm.indexOf(q)>=0)return true;var b=ljNorm(typeof ljBase==="function"?ljBase(item):"");return b.length>=4&&q.indexOf(b)===0}
+function wMatch(w,n,d){if(!ljHas(n,wn(w)))return false;var c=wc(w);return !c||ljNums(String(n||"")+" "+String(d||"")).indexOf(c)>=0}
 function wHave(w){var c=wc(w);if(!c||typeof AS==="undefined"||!AS||!AS.lib)return false;var sp=ljSpecies(wn(w));if(sp<0)return false;
   return AS.lib.some(function(d){return d[0]===sp&&(d[4]||[]).indexOf(c)>=0})}
 function wLabel(w){var c=wc(w);return wn(w)+(c?" · cor "+c+" "+(typeof ASB_COL!=="undefined"&&ASB_COL[c]?ASB_COL[c][0]:""):"")}
@@ -635,7 +637,7 @@ function ljColors(){
     [].forEach.call(g("lcs").options,function(o){o.textContent="Loja do "+o.value+(any?" · "+(n[o.value]||0)+" dinos":"")})})();
   var only=g("lcst").checked,qs=g("lcq").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ids=Object.keys(LJ.cs||{}),rows=[];
   if(!ids.length){g("lcinfo").textContent="Toque em ↻ para verificar a loja primeiro.";return}
-  ids.forEach(function(id){var c=LJ.cs[id];if(only&&!(c.en&&c.c>0))return;if(qs&&c.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").indexOf(qs)<0)return;if(!qs)return;var J=ljJudge(c.n,c.d),nums=J.cols.map(function(x){return x.n});
+  ids.forEach(function(id){var c=LJ.cs[id];if(only&&!(c.en&&c.c>0))return;if(qs&&!ljHas(c.n,qs))return;if(!qs)return;var J=ljJudge(c.n,c.d),nums=J.cols.map(function(x){return x.n});
     var sp=ljSpecies(c.n),own={};
     AS.lib.forEach(function(d){if(sp>=0&&d[0]!==sp)return;(d[4]||[]).forEach(function(x){if(x>0)own[x]=1})});
     var st=nums.map(function(n){return{n:n,have:!!own[n]}});
@@ -758,6 +760,9 @@ function ljBase(n){var w=String(n||"").replace(/[^\wÀ-ÿ\s-]/g," ").split(/\s+/
   while(i<w.length&&/^(clone|clones|casal|casaj|casais|par|kit|de|do|da|dos|das)$/i.test(w[i]))i++;
   for(;i<w.length;i++){if(/\d/.test(w[i])||/^(f|m|femea|fêmea|macho|level|lvl|lv|nivel|nível|solido|sólido|solid|hp|st|dm|com|e|x)$/i.test(w[i]))break;o.push(w[i])}
   return o.join(" ").toLowerCase().replace(/(^|\s)\S/g,function(m){return m.toUpperCase()})}
+(function(){var q=g("lcq");if(!q)return;var dl=document.createElement("datalist");dl.id="lcql";var seen={};
+  L.map(function(d){return d.n}).concat(typeof AS!=="undefined"&&AS&&AS.sp?AS.sp:[]).forEach(function(n){var k=ljNorm(n);if(!n||seen[k])return;seen[k]=1;var o=document.createElement("option");o.value=n;dl.appendChild(o)});
+  document.body.appendChild(dl);q.setAttribute("list","lcql")})();
 function ljWatching(v){v=String(v||"").trim().toLowerCase();return !!v&&LJ.wl.some(function(y){return wn(y).toLowerCase()===v&&!wc(y)})}
 function ljWatchAdd(v){v=String(v||"").trim();if(!v||ljWatching(v))return;LJ.wl.push(v);slj();ljRender()}
 function lwadd(){
@@ -1486,7 +1491,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.25",MAX=20,DBP=null;
+  var APPV="2.1.26",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
