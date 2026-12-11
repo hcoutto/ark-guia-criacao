@@ -541,31 +541,54 @@ function ljNums(t){
 function ljSpecies(t){
   t=" "+String(t).toLowerCase()+" ";var best=-1,bl=0;
   AS.sp.forEach(function(n,i){var k=n.toLowerCase();if(t.indexOf(k)>=0&&k.length>bl){bl=k.length;best=i}});
+  if(best>=0)return best;
+  /* nomes curtos ou em português da loja (Bronto, Megalossauro, Quetzal…) */
+  var nz=function(x){return String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ss/g,"s").replace(/auro\b/g,"aurus").replace(/[^a-z0-9 ]/g," ")},tk=nz(t).split(/\s+/).filter(Boolean),bs=0;
+  AS.sp.forEach(function(n,i){var ws=nz(n).split(/\s+/).filter(Boolean),sc=0;if(!ws.length)return;
+    if(ws.every(function(w){return tk.some(function(x){return x===w||(x.length>=4&&w.indexOf(x)===0)||(w.length>=4&&x.indexOf(w)===0)})})){sc=ws.join("").length*10-ws.join("").length+ws.length;if(sc>bs){bs=sc;best=i}}});
   return best
 }
+var LJSN={0:"Vida",1:"Estamina",3:"Oxigênio",4:"Comida",7:"Peso",8:"Dano",9:"Velocidade"};
+function ljStats(t){var st={},sx=0,re=/(?<![A-Za-zÀ-ú])(hp|vida|health|stam|stamina|st|ox|oxy|oxig[eê]nio|food|fo|comida|weight|peso|we|dmg|dano|damage|dm|speed|sp|vel|h|s|w|d)\s*[:=]?\s*(\d{1,3})(?!\d)/gi,
+  map={hp:0,vida:0,health:0,h:0,stam:1,stamina:1,st:1,s:1,ox:3,oxy:3,"oxigênio":3,oxigenio:3,food:4,fo:4,comida:4,weight:7,peso:7,we:7,w:7,dmg:8,dano:8,damage:8,dm:8,d:8,speed:9,sp:9,vel:9};
+  var clean=String(t||"").replace(re,function(m,k,v){var i=map[k.toLowerCase()];if(i==null)return m;st[i]=Math.max(st[i]||0,+v);return" "});
+  if(/(?<![A-Za-zÀ-ú])(f|fêmea|femea|female)(?![A-Za-zÀ-ú])/i.test(clean))sx=2;else if(/(?<![A-Za-zÀ-ú])(m|macho|male)(?![A-Za-zÀ-ú])/i.test(clean))sx=1;if(/casal/i.test(clean))sx=0;
+  return{st:st,clean:clean,sx:sx}}
+/* compara um dino da loja com a biblioteca: cores (por espécie) e níveis (melhor que você já tem) */
+function ljJudge(name,desc){var txt=String(name||"")+" "+String(desc||""),P=ljStats(txt),sp=ljSpecies(name);if(sp<0)sp=ljSpecies(txt);var lib=sp<0?[]:AS.lib.filter(function(d){return d[0]===sp});
+  var nums=ljNums(P.clean),own={},ownSx={};lib.forEach(function(d){(d[4]||[]).forEach(function(x){if(x>0){own[x]=1;ownSx[x]=(ownSx[x]||0)|(d[2]===2?2:1)}})});
+  var cols=nums.map(function(n){return{n:n,have:!!own[n],other:own[n]&&P.sx&&!(ownSx[n]&P.sx)}});
+  var stats=Object.keys(P.st).map(function(i){i=+i;var best=0,bestSx=0;lib.forEach(function(d){var v=(d[3]||[])[i]||0;if(v>best)best=v;if((!P.sx||d[2]===P.sx)&&v>bestSx)bestSx=v});return{i:i,v:P.st[i],best:best,have:best>=P.st[i]}});
+  var newC=cols.filter(function(c){return !c.have}).length,newS=stats.filter(function(x){return !x.have}).length,any=cols.length+stats.length;
+  var v=sp<0?"Não reconheci a espécie na sua biblioteca: é um dino novo para você.":!any?"A loja não diz cor nem status deste dino.":(newC||newS)?"Tem novidade: "+[newC?newC+" cor"+(newC>1?"es":"")+" que você não tem":"",newS?newS+" status acima dos seus":""].filter(Boolean).join(" e ")+".":"Você já tem igual ou melhor"+(cols.length?" (cores":"")+(cols.length&&stats.length?" e status":stats.length?" (status":"")+").";
+  return{sp:sp,sx:P.sx,cols:cols,stats:stats,dup:sp>=0&&any>0&&!newC&&!newS,verdict:v}}
+window.ljJudge=ljJudge;
+function ljBox(j){var b=mk("div");b.style.cssText="margin-top:6px;padding:6px 8px;border-radius:8px;font-size:.85rem;border:1px solid "+(j.dup?"#d9534f":"var(--ac)")+";background:"+(j.dup?"#d9534f22":"transparent");
+  b.appendChild(mk("b",(j.dup?"⚠ ":"")+j.verdict));j.stats.forEach(function(x){var d=mk("div",(LJSN[x.i]||"Status "+x.i)+" "+x.v+": "+(x.have?"você já tem "+x.best:"melhor que o seu ("+x.best+")"));d.style.opacity=x.have?".8":"1";b.appendChild(d)});
+  j.cols.forEach(function(c){if(c.other)b.appendChild(mk("div","Cor "+c.n+": você só tem no outro sexo"))});return b}
 function ljColors(){
   var el=g("lcor");if(!el||typeof ASB_COL==="undefined"||typeof AS==="undefined"||!AS||!AS.lib)return;el.innerHTML="";
   (function(){var n={Doon:0,Torres:0},cs0=LJ.cs||{},any=0;Object.keys(cs0).forEach(function(i){var k=cs0[i].s||"Doon";n[k]=(n[k]||0)+1;any=1});
     [].forEach.call(g("lcs").options,function(o){o.textContent="Loja do "+o.value+(any?" · "+(n[o.value]||0)+" dinos":"")})})();
   var only=g("lcst").checked,qs=g("lcq").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ids=Object.keys(LJ.cs||{}),rows=[];
   if(!ids.length){g("lcinfo").textContent="Verifique a loja primeiro (aba Loja, “Verificar agora”).";return}
-  ids.forEach(function(id){var c=LJ.cs[id];if((c.s||"Doon")!==g("lcs").value)return;if(only&&!(c.en&&c.c>0))return;if(qs&&c.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").indexOf(qs)<0)return;var nums=ljNums(c.n+" "+(c.d||""));if(!nums.length)return;
+  ids.forEach(function(id){var c=LJ.cs[id];if((c.s||"Doon")!==g("lcs").value)return;if(only&&!(c.en&&c.c>0))return;if(qs&&c.n.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").indexOf(qs)<0)return;var J=ljJudge(c.n,c.d),nums=J.cols.map(function(x){return x.n});if(!nums.length&&!J.stats.length)return;
     var sp=ljSpecies(c.n),own={};
     AS.lib.forEach(function(d){if(sp>=0&&d[0]!==sp)return;(d[4]||[]).forEach(function(x){if(x>0)own[x]=1})});
     var st=nums.map(function(n){return{n:n,have:!!own[n]}});
-    rows.push({c:c,sp:sp,st:st,nw:st.filter(function(x){return !x.have}).length})});
+    rows.push({c:c,sp:sp,st:st,J:J,nw:st.filter(function(x){return !x.have}).length+J.stats.filter(function(x){return !x.have}).length})});
   rows.sort(function(a,b){return (b.nw>0)-(a.nw>0)||(b.c.c>0)-(a.c.c>0)||(a.c.n<b.c.n?-1:1)});
-  g("lcinfo").textContent=!ids.length?"Verifique a loja primeiro (aba Loja, “Verificar agora”).":rows.length?rows.length+" itens com número de cor no nome ou na descrição.":(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
+  g("lcinfo").textContent=!ids.length?"Verifique a loja primeiro (aba Loja, “Verificar agora”).":rows.length?rows.length+" itens com cor ou status no nome ou na descrição.":(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
   rows.forEach(function(r){var box=mk("div",null,"dl");
     var h=mk("div",r.c.n);h.style.fontWeight="700";box.appendChild(h);
     box.appendChild(mk("small",(r.c.en&&r.c.c>0?"em estoque "+r.c.c+"/"+r.c.t:"sem estoque")+(r.sp>=0?" · comparando com seus "+AS.sp[r.sp]:" · espécie não reconhecida: comparando com todos os seus dinos"))).style.display="block";
     var w=mk("div");w.style.marginTop="4px";
     r.st.forEach(function(x){var ch=mk("span");ch.style.cssText="display:inline-flex;align-items:center;gap:4px;border:1px solid "+(x.have?"var(--bd)":"var(--ac)")+";border-radius:99px;padding:2px 8px 2px 4px;margin:2px 4px 2px 0;font-size:.8rem;background:"+(x.have?"var(--bg)":"var(--ac)")+";color:"+(x.have?"var(--tx)":"#fff");
       ch.appendChild(xsw(x.n));ch.appendChild(document.createTextNode(x.n+" "+xcol(x.n)[0]+" · "+(x.have?"já tenho essa cor":"cor nova")));w.appendChild(ch)});
-    box.appendChild(w);el.appendChild(box)})
+    box.appendChild(w);box.appendChild(ljBox(r.J));el.appendChild(box)})
 }
 try{var ls0=localStorage.getItem("arkLcs");if(ls0)g("lcs").value=ls0}catch(e){}
-g("lcs").onchange=function(){try{localStorage.setItem("arkLcs",g("lcs").value)}catch(e){}ljColors()};g("lcst").onchange=ljColors;g("lcq").oninput=ljColors;
+g("lcs").onchange=function(){try{localStorage.setItem("arkLcs",g("lcs").value)}catch(e){}ljColors()};if(g("lck"))g("lck").oninput=function(){var o=g("lckr");o.innerHTML="";var t=g("lck").value.trim();if(!t||typeof AS==="undefined"||!AS||!AS.lib)return;o.appendChild(ljBox(ljJudge(t,"")))};g("lcst").onchange=ljColors;g("lcq").oninput=ljColors;
 function ljRender(){
   try{ljSel();ljCus();if(window.hjNews)window.hjNews()}catch(e){}
   ljColors();
