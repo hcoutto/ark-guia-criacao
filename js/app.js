@@ -635,6 +635,7 @@ function ljColors(){
   var el=g("lcor");if(!el||typeof ASB_COL==="undefined"||typeof AS==="undefined"||!AS||!AS.lib)return;el.innerHTML="";
   (function(){var n={Doon:0,Torres:0},cs0=LJ.cs||{},any=0;Object.keys(cs0).forEach(function(i){var k=cs0[i].s||"Doon";n[k]=(n[k]||0)+1;any=1});
     [].forEach.call(g("lcs").options,function(o){o.textContent="Loja do "+o.value+(any?" · "+(n[o.value]||0)+" dinos":"")})})();
+  (function(){var n={},cs0=LJ.cs||{};Object.keys(cs0).forEach(function(i){var k=cs0[i].s||"Doon";n[k]=(n[k]||0)+1});var e=g("lccnt");if(e)e.textContent=ljStores().map(function(x){return x.k+" "+(n[x.k]||0)}).join(" · ")+" itens · busca em todas as lojas"})();
   var only=g("lcst").checked,qs=g("lcq").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),ids=Object.keys(LJ.cs||{}),rows=[];
   if(!ids.length){g("lcinfo").textContent="Toque em ↻ para verificar a loja primeiro.";return}
   ids.forEach(function(id){var c=LJ.cs[id];if(only&&!(c.en&&c.c>0))return;if(qs&&!ljHas(c.n,qs))return;if(!qs)return;var J=ljJudge(c.n,c.d),nums=J.cols.map(function(x){return x.n});
@@ -646,7 +647,7 @@ function ljColors(){
   g("lcinfo").textContent=!qs&&ids.length?"Pesquise o dino que você quer comprar para ver só ele, com o aviso e o botão da loja.":!ids.length?"Toque em ↻ para verificar a loja primeiro.":rows.length?rows.length+(rows.length>1?" dinos encontrados.":" dino encontrado."):(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
   rows.forEach(function(r){var box=mk("div",null,"dl");
     var h=mk("div",r.c.n);h.style.fontWeight="700";box.appendChild(h);
-    box.appendChild(mk("small",(r.c.en&&r.c.c>0?"em estoque "+r.c.c+"/"+r.c.t:"sem estoque")+(r.sp>=0?" · comparando com seus "+AS.sp[r.sp]:" · espécie não reconhecida: comparando com todos os seus dinos"))).style.display="block";
+    box.appendChild(mk("small","Loja "+(r.c.s||"Doon")+" · "+(r.c.en&&r.c.c>0?"em estoque "+r.c.c+"/"+r.c.t:"sem estoque")+(r.sp>=0?" · comparando com seus "+AS.sp[r.sp]:" · espécie não reconhecida: comparando com todos os seus dinos"))).style.display="block";
     var w=mk("div");w.style.marginTop="4px";
     r.st.forEach(function(x){var ch=mk("span");ch.style.cssText="display:inline-flex;align-items:center;gap:4px;border:1px solid "+(x.have?"var(--bd)":"var(--ac)")+";border-radius:99px;padding:2px 8px 2px 4px;margin:2px 4px 2px 0;font-size:.8rem;background:"+(x.have?"var(--bg)":"var(--ac)")+";color:"+(x.have?"var(--tx)":"#fff");
       ch.appendChild(xsw(x.n));ch.appendChild(document.createTextNode(x.n+" "+xcol(x.n)[0]+" · "+(x.have?"já tenho essa cor":"cor nova")));w.appendChild(ch)});
@@ -1491,7 +1492,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.27",MAX=20,DBP=null;
+  var APPV="2.1.28",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
