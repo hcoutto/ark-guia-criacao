@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.7">
-<script src="js/core.js?v=2.1.7"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.8">
+<script src="js/core.js?v=2.1.8"></script>
 </head>
 <body>
 <main>
@@ -197,9 +197,9 @@
 </div>
 <div class="card">
   <h2>Status dos servidores</h2>
-  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="sson" style="width:auto"> <b>Vigiar servidores</b> <small>(verifica a cada 1 min com o app aberto e avisa quando cair e quando voltar)</small></label>
-  <div style="display:flex;gap:6px;margin-top:8px"><input id="ssk" type="password" placeholder="Chave da API do arkstatus.com (ark_...)" style="flex:1" autocomplete="off"><button id="sskb" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Salvar</button></div>
-  <small style="display:block;margin:4px 0">A chave é grátis: crie uma conta em arkstatus.com e gere em Configurações. Fica só neste navegador.</small>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="sson" style="width:auto"> <b>Vigiar servidores</b> <small>(usa a lista oficial de servidores do ASA, verifica a cada 2 min com o app aberto e avisa quando cair e quando voltar)</small></label>
+  <div style="display:flex;gap:6px;margin-top:8px"><input id="ssk" type="password" placeholder="Reserva (opcional): chave do arkstatus.com" style="flex:1" autocomplete="off"><button id="sskb" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Salvar</button></div>
+  <small style="display:block;margin:4px 0">Não precisa de chave. A chave do arkstatus só é usada se o navegador não conseguir ler a lista oficial.</small>
   <div style="display:flex;gap:6px;margin-top:6px"><input id="ssn" inputmode="numeric" placeholder="Nº do servidor (ex.: 5877)" style="flex:1"><button id="ssa" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Adicionar</button><button id="ssg" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Verificar</button></div>
   <small id="ssst" style="display:block;margin:6px 0"></small>
   <div id="ssl"></div>
@@ -315,9 +315,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.7"></script>
-<script src="js/app.js?v=2.1.7"></script>
-<script src="js/ficha.js?v=2.1.7"></script>
+<script src="js/data.js?v=2.1.8"></script>
+<script src="js/app.js?v=2.1.8"></script>
+<script src="js/ficha.js?v=2.1.8"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

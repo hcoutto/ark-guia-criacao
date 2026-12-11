@@ -721,49 +721,82 @@ function lwadd(){
 }
 g("lwa").onclick=lwadd;g("lwn").addEventListener("keydown",function(e){if(e.key==="Enter")lwadd()});
 ljRender();
-var SS={on:false,key:"",man:[],st:{}};try{var s0=JSON.parse(localStorage.getItem("arkSrvSt")||"null");if(s0)SS=Object.assign(SS,s0)}catch(e){}
+var SS={on:true,key:"",man:[],st:{}};try{var s0=JSON.parse(localStorage.getItem("arkSrvSt")||"null");if(s0)SS=Object.assign(SS,s0)}catch(e){}
 var SSB=false,SSE="",SST=0;
 function sss(){try{localStorage.setItem("arkSrvSt",JSON.stringify(SS))}catch(e){}}
 function ssNums(){var o={};(typeof BS!=="undefined"?BS:[]).forEach(function(b){var m=String(b.s||"").match(/\d{3,5}/);if(m)o[m[0]]=1});SS.man.forEach(function(n){o[n]=1});return Object.keys(o)}
 function ssDur(ms){var m=Math.max(0,Math.round(ms/60000));if(m<60)return m+" min";var h=Math.floor(m/60);if(h<48)return h+"h"+(m%60?" "+("0"+(m%60)).slice(-2)+"min":"");return Math.floor(h/24)+" dias "+(h%24)+"h"}
 function ssFmt(t){var d=new Date(t),n=new Date(),h=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);return d.toDateString()===n.toDateString()?"hoje "+h:("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+h}
+var SHSPAN=864e5;
 function ssRender(){
   var L=g("ssl");if(!L)return;L.innerHTML="";var ns=ssNums(),now=Date.now();
   if(!ns.length){L.innerHTML='<small>Adicione o número de um servidor (ou cadastre uma base com servidor).</small>'}
+  ns.sort(function(a,b){var x=SS.st[a],y=SS.st[b],ox=x&&x.on===false?0:1,oy=y&&y.on===false?0:1;return ox-oy||(+a)-(+b)});
   ns.forEach(function(n){var e=SS.st[n],r=mk("div");r.style.cssText="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--bd);font-size:.9rem";
     var dot='<span style="width:10px;height:10px;border-radius:50%;flex:none;background:'+(!e||e.on==null?"#999":e.on?"#2e9e4f":"#d33")+'"></span>';
     var t='<div style="flex:1;min-width:0"><b>'+arkEsc(e&&e.name?e.name:"Servidor "+n)+'</b>';
     if(!e||e.on==null)t+='<br><small>aguardando verificação</small>';
-    else{t+='<br><small>'+(e.on?"ON há "+ssDur(now-e.since)+(e.pl!=null?" · "+e.pl+" jogadores":""):"OFF há "+ssDur(now-e.since)+" ("+(e.seen?"visto ligado por último "+ssFmt(e.seen):"desde "+ssFmt(e.since))+")");
+    else{t+='<br><small>'+(e.on?"ON há "+ssDur(now-e.since)+(e.pl!=null?" · "+e.pl+(e.mx?"/"+e.mx:"")+" jogadores":"")+(e.map?" · "+arkEsc(e.map):"")+(e.ver?" · v"+arkEsc(e.ver):""):"OFF há "+ssDur(now-e.since)+" ("+(e.seen?"visto ligado por último "+ssFmt(e.seen):"desde "+ssFmt(e.since))+")");
       if(e.ld)t+='<br>Última queda: '+ssFmt(e.ld[0])+' · durou '+ssDur(e.ld[1]-e.ld[0])+'</small>';else t+='</small>'}
-    r.innerHTML=dot+t+'</div>';
+    r.innerHTML=dot+t+'</div>';r.style.flexWrap='wrap';var ch=shChart(n,SHSPAN),cw=mk('div');cw.style.cssText='flex:1 0 100%;margin:4px 0 2px';cw.innerHTML=ch.svg;var ct=mk('small',ch.txt);ct.style.cssText='display:block;opacity:.75;font-size:.72rem';cw.appendChild(ct);
     if(SS.man.indexOf(n)>=0){var x=mk("button");x.textContent="✕";x.title="Remover";x.style.cssText="border:0;background:none;color:var(--tx);cursor:pointer";x.onclick=function(){SS.man=SS.man.filter(function(m){return m!==n});delete SS.st[n];sss();ssRender()};r.appendChild(x)}
-    L.appendChild(r)});
-  var st=g("ssst");st.textContent=SSE?"Erro: "+SSE:(SS.on&&SST?"Última verificação: "+ssFmt(SST):(SS.on?"":"Desligado"))
+    r.appendChild(cw);L.appendChild(r)});
+  if(ns.length){var sw=mk('div');sw.style.cssText='display:flex;gap:6px;margin-top:6px;align-items:center;font-size:.8rem';sw.appendChild(mk('span','Gráfico:'));[['24 horas',864e5],['7 dias',7*864e5]].forEach(function(o){var b=mk('button',o[0]);b.style.cssText='width:auto;min-height:0;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);background:'+(SHSPAN===o[1]?'var(--ac)':'var(--bg)')+';color:'+(SHSPAN===o[1]?'var(--bg)':'var(--tx)');b.onclick=function(){SHSPAN=o[1];ssRender()};sw.appendChild(b)});var lg=mk('small','verde on · vermelho off · cinza sem dados'+(SS.key?' (histórico do arkstatus incluído)':' (sem a chave do arkstatus, só registra com o app aberto)')+' · linha azul jogadores');lg.style.opacity='.7';sw.appendChild(lg);L.appendChild(sw)}
+  var st=g("ssst");st.textContent=SSE?"Erro: "+SSE:(SST?"Última verificação: "+ssFmt(SST)+(SSSRC?" · fonte: "+SSSRC:"")+(SS.on?" · verifica a cada 2 min":" · vigia desligado"):(SS.on?"":"Vigia desligado"))
 }
 function ssApply(n,o,now,quiet){
-  var e=SS.st[n]||(SS.st[n]={on:null,since:now,name:"",ld:null}),on=o.on;if(o.name)e.name=o.name;e.pl=o.pl;e.seen=on?now:(o.seen||e.seen||0);
+  var e=SS.st[n]||(SS.st[n]={on:null,since:now,name:"",ld:null}),on=o.on;try{shRec(n,on,o.pl,now)}catch(x){}if(o.name)e.name=o.name;e.pl=o.pl;if(o.mx)e.mx=o.mx;if(o.map)e.map=o.map;if(o.ver)e.ver=o.ver;e.ck=now;e.seen=on?now:(o.seen||e.seen||0);
   if(e.on==null){e.on=on;e.since=on?now:(o.seen||now);return}
   if(e.on&&!on){e.on=false;e.since=now;e.down=now;if(!quiet)ring("Servidor caiu: "+(e.name||n),"Servidor "+n+" ficou fora do ar.",false,"Servidor "+n+" caiu",1)}
   else if(!e.on&&on){var d=e.down||e.since;e.ld=[d,now];e.on=true;e.since=now;var re=new RegExp("(^|\\D)"+n+"(\\D|$)"),rz=[];SV.forEach(function(v){if(re.test(v.s)){v.a=now;v.rz=now;rz.push(v.s)}});if(rz.length){ssv2();rs();if(!quiet)setTimeout(function(){ring("Save reiniciado","Timer de save de "+rz.join(", ")+" voltou para o início (servidor voltou).",true)},1500)}if(!quiet)ring("Servidor voltou: "+(e.name||n),"Servidor "+n+" está online de novo (ficou fora "+ssDur(now-d)+").",false,"Servidor "+n+" voltou",1)}
 }
-function ssCheck(manual){
-  var kv=g("ssk").value.trim();if(kv&&kv!==SS.key){SS.key=kv;sss()}
-  if(SSB||(!SS.on&&!manual))return;if(!SS.key){SSE="cole a chave da API do arkstatus";ssRender();return}
-  var ns=ssNums();if(!ns.length)return;SSB=true;SSE="";var now=Date.now();
-  var H={headers:{"X-API-Key":SS.key}};
-  Promise.all(ns.map(function(n){
+/* histórico dos servidores visto por este app (junta o que PC e celular viram pela sincronização) */
+var SH={};try{SH=JSON.parse(localStorage.getItem("arkSrvH")||"{}")||{}}catch(e){SH={}}
+function shRec(n,on,pl,now){var a=SH[n]||(SH[n]=[]),l=a[a.length-1];if(l&&l[1]===(on?1:0)&&now-l[0]<10*60000)return;a.push([Math.round(now/1000)*1000,on?1:0,pl==null?-1:pl]);
+  var lim=now-7*864e5;while(a.length&&a[0][0]<lim)a.shift();try{localStorage.setItem("arkSrvH",JSON.stringify(SH))}catch(e){}}
+/* histórico do arkstatus (quando há chave): cobre o tempo com o app fechado; fica só neste aparelho */
+var SHX={};try{SHX=JSON.parse(localStorage.getItem("ssHistX")||"{}")||{}}catch(e){SHX={}}
+function shMerged(n){var a=(SH[n]||[]).map(function(p){return[p[0],p[1],p[2],15*60000]}),x=(SHX[n]&&SHX[n].p)||[];
+  x.forEach(function(q){for(var i=0;i<a.length;i++)if(a[i][0]>=q[0]&&a[i][0]<q[0]+q[3])return;a.push(q)});return a.sort(function(p,q){return p[0]-q[0]})}
+function shXGet(ns){if(!SS.key)return Promise.resolve();var H={headers:{"X-API-Key":SS.key}},now=Date.now(),due=ns.filter(function(n){return !SHX[n]||now-SHX[n].t>30*60000}).slice(0,3);
+  var J=function(u){return fetch("https://arkstatus.com/api/v1"+u,H).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})};
+  return due.reduce(function(pr,n){return pr.then(function(){var e=SS.st[n]||{};
+    return(e.aid?Promise.resolve(e.aid):J("/servers?status=all&per_page=20&search="+encodeURIComponent(n)).then(function(j){var a=j.data;if(a&&!Array.isArray(a))a=a.servers||a.items||[a];var re=new RegExp("(^|\\D)"+n+"(\\D|$)"),m=(a||[]).filter(function(x){return re.test(x.name||x.server_name||"")});if(!m.length||m[0].id==null)throw new Error("sem id");if(SS.st[n]){SS.st[n].aid=m[0].id;sss()}return m[0].id}))
+    .then(function(id){return J("/servers/"+id+"/history?hours=168&resolution=15min")}).then(function(j){var d=(j.data&&j.data.data)||[],pts=d.map(function(q){var ts=String(q.timestamp||"");if(ts&&!/[zZ]|[+-]\d\d:?\d\d$/.test(ts))ts+="Z";var t=Date.parse(ts),u=q.uptime==null?(q.players?100:0):+q.uptime,pl=q.players&&typeof q.players==="object"?Math.round(q.players.average!=null?q.players.average:(q.players.peak||0)):(q.players==null?-1:+q.players);return[t,u>=50?1:0,u>=50?pl:-1]}).filter(function(q){return q[0]>0}).sort(function(p,q){return p[0]-q[0]});
+      var st=15*60000;if(pts.length>2){var ds=[];for(var i=1;i<pts.length;i++)ds.push(pts[i][0]-pts[i-1][0]);ds.sort(function(p,q){return p-q});st=ds[ds.length>>1]||st}
+      SHX[n]={t:Date.now(),p:pts.map(function(q){return[q[0],q[1],q[2],st]})};try{localStorage.setItem("ssHistX",JSON.stringify(SHX))}catch(e){}}).catch(function(){if(SHX[n])SHX[n].t=Date.now();else SHX[n]={t:Date.now(),p:[]}})})},Promise.resolve())}
+function shChart(n,span){var a=shMerged(n),now=Date.now(),t0=now-span,W=300,H=46,GAP=15*60000,x=function(t){return((t-t0)/span*W).toFixed(1)};
+  var seg=[],mx=0,downs=0,onT=0,obs=0;a.forEach(function(p){if(p[2]>mx)mx=p[2]});
+  for(var i=0;i<a.length;i++){var p=a[i],nx=a[i+1],end=nx?Math.min(nx[0],p[0]+(p[3]||GAP)):Math.min(now,p[0]+(p[3]||GAP));if(end<=t0)continue;var st=Math.max(p[0],t0);
+    seg.push('<rect x="'+x(st)+'" y="0" width="'+Math.max(.6,(end-st)/span*W).toFixed(1)+'" height="14" fill="'+(p[1]?"#2e9e4f":"#d33")+'"/>');obs+=end-st;if(p[1])onT+=end-st;
+    if(i&&!p[1]&&a[i-1][1]&&p[0]>=t0)downs++}
+  var pl=a.filter(function(p){return p[0]>=t0&&p[2]>=0&&p[1]}).map(function(p){return x(p[0])+","+(44-(mx?p[2]/mx*26:0)).toFixed(1)});
+  var ticks=[];var step=span>2*864e5?864e5:6*36e5;for(var t=Math.ceil(t0/step)*step;t<now;t+=step)ticks.push('<line x1="'+x(t)+'" y1="0" x2="'+x(t)+'" y2="46" stroke="currentColor" stroke-opacity=".15"/>');
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block;color:var(--tx)" role="img" aria-label="Histórico on e off"><rect x="0" y="0" width="'+W+'" height="14" fill="currentColor" fill-opacity=".12"/>'+ticks.join("")+seg.join("")+(pl.length>1?'<polyline points="'+pl.join(" ")+'" fill="none" stroke="#2f6fd8" stroke-width="1.5"/>':"")+'</svg>';
+  var cov=Math.round(obs/span*100),txt=obs?("online "+Math.round(onT/obs*100)+"% do tempo observado · "+downs+" queda"+(downs===1?"":"s")+" · dados de "+cov+"% do período"+(mx?" · até "+mx+" jogadores":"")):"sem dados neste período ainda";
+  return{svg:svg,txt:txt}}
+/* status: 1º a lista oficial de servidores do ASA (Wildcard, sem chave); se o navegador não conseguir ler, usa o arkstatus com a chave */
+var SSOFF="https://cdn2.arkdedicated.com/servers/asa/officialserverlist.json",SSSRC="";
+function ssOfficial(){return fetch(SSOFF,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("lista oficial respondeu "+r.status);return r.json()}).then(function(a){if(!Array.isArray(a)||a.length<50)throw new Error("lista oficial vazia");var m={};
+  a.forEach(function(x){var nm=String(x.Name||x.SessionName||""),k=nm.match(/(\d{3,5})\s*$/)||String(x.SessionName||"").match(/(\d{3,5})\s*-\s*\(/);if(k)m[k[1]]=x});return m})}
+function ssArk(ns,now){var H={headers:{"X-API-Key":SS.key}};
+  return Promise.all(ns.map(function(n){
     return fetch("https://arkstatus.com/api/v1/servers?status=all&search="+encodeURIComponent(n)+"&per_page=20",H).then(function(r){if(r.status===401||r.status===403)throw new Error("chave da API recusada");if(r.status===429)throw new Error("limite de consultas (aguarde 1 min)");if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
       var a=j.data;if(a&&!Array.isArray(a))a=a.servers||a.items||[a];a=a||[];
       var re=new RegExp("(^|\\D)"+n+"(\\D|$)"),m=a.filter(function(x){return re.test(x.name||x.server_name||"")});
       if(!m.length)throw new Error("servidor "+n+" não encontrado");
       var x=m[0],on=x.status==="online",ls=x.last_seen?Date.parse(x.last_seen):0;
-      ssApply(n,{on:on,name:x.name||x.server_name,pl:x.players==null?null:x.players,seen:ls||0},now,false)
-    })
-  }).map(function(p){return p.catch(function(e){return e})})).then(function(rs){
-    var er=rs.filter(function(x){return x instanceof Error});
-    if(er.length)SSE=/Failed to fetch|NetworkError|Load failed/i.test(er[0].message)?"o navegador bloqueou o acesso ao arkstatus":er[0].message;else SST=Date.now();
-    sss();ssRender()}).then(function(){SSB=false})
+      ssApply(n,{on:on,name:x.name||x.server_name,pl:x.players==null?null:x.players,seen:ls||0},now,false)})
+  }).map(function(p){return p.catch(function(e){return e})})).then(function(rs){var er=rs.filter(function(x){return x instanceof Error});if(er.length)throw er[0]})}
+function ssCheck(manual){
+  var kv=g("ssk").value.trim();if(kv!==SS.key&&kv){SS.key=kv;sss()}
+  if(SSB||(!SS.on&&!manual))return;if(!manual&&document.hidden)return;
+  var ns=ssNums();if(!ns.length)return;SSB=true;SSE="";var now=Date.now();
+  ssOfficial().then(function(m){SSSRC="lista oficial do ASA";ns.forEach(function(n){var x=m[n];var on=!!x&&(!x.LastUpdated||now-x.LastUpdated<20*60000);
+      ssApply(n,on?{on:true,name:String(x.SessionName||x.Name).replace(/\s*-\s*\(v[\d.]+\)\s*$/i,""),pl:x.NumPlayers==null?null:x.NumPlayers,mx:x.MaxPlayers,map:String(x.MapName||"").replace(/_WP$/,"").replace(/([a-z])([A-Z])/g,"$1 $2"),ver:(x.BuildId?x.BuildId+"."+(x.MinorBuildId||0):"")}:{on:false},now,false)});SST=Date.now()},
+    function(e){if(!SS.key)throw new Error("não consegui ler a lista oficial ("+(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou":e.message)+"); cole a chave do arkstatus como reserva");SSSRC="arkstatus";return ssArk(ns,now).then(function(){SST=Date.now()})})
+    .catch(function(e){SSE=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou o acesso ao arkstatus":e.message})
+    .then(function(){sss();ssRender();return shXGet(ns)}).then(function(){ssRender();SSB=false},function(){SSB=false})
 }
 g("sson").checked=SS.on;g("ssk").value=SS.key;
 g("sson").onchange=function(){SS.on=this.checked;sss();if(SS.on)ssCheck();ssRender()};
@@ -900,7 +933,7 @@ setInterval(function(){if(!document.hidden)nwRender()},60000);
 g("nwgo").onclick=function(){nwCheck(true)};
 nwRender();setTimeout(nwCheck,3500);setInterval(function(){nwCheck()},1800000);
 
-var SSTK=0;ssRender();setTimeout(ssCheck,2500);setInterval(function(){if(ssNums().length>8&&(++SSTK%2))return;ssCheck()},60000);setInterval(ssRender,60000);
+var SSTK=0;ssRender();setTimeout(ssCheck,2500);setInterval(function(){if(++SSTK%2)return;ssCheck()},60000);setInterval(ssRender,60000);
 
 var ASB_DEF={"t":"","sp":[],"lib":[]};
 var ASB_COL={"1":["Red","#ff0000"],"2":["Blue","#0000ff"],"3":["Green","#00ff00"],"4":["Yellow","#ffff00"],"5":["Cyan","#00ffff"],"6":["Magenta","#ff00ff"],"7":["Light Green","#bfffba"],"8":["Light Grey","#c7cac9"],"9":["Light Brown","#786759"],"10":["Light Orange","#ffb46c"],"11":["Light Yellow","#fff98a"],"12":["Light Red","#ff756c"],"13":["Dark Grey","#7b7b7b"],"14":["Black","#3b3b3b"],"15":["Brown","#5a3a2b"],"16":["Dark Green","#234a00"],"17":["Dark Red","#812118"],"18":["White","#ffffff"],"19":["Dino Light Red","#ffa8a8"],"20":["Dino Dark Red","#5a2b2b"],"21":["Dino Light Orange","#ffb694"],"22":["Dino Dark Orange","#885330"],"23":["Dino Light Yellow","#cacaa0"],"24":["Dino Dark Yellow","#94946c"],"25":["Dino Light Green","#e0ffe0"],"26":["Dino Medium Green","#799479"],"27":["Dino Dark Green","#234123"],"28":["Dino Light Blue","#d9e0ff"],"29":["Dino Dark Blue","#394363"],"30":["Dino Light Purple","#e4d9ff"],"31":["Dino Dark Purple","#41345a"],"32":["Dino Light Brown","#ffe0ba"],"33":["Dino Medium Brown","#948575"],"34":["Dino Dark Brown","#5a4f41"],"35":["Dino Darker Grey","#5a5a5a"],"36":["Dino Albino","#ffffff"],"37":["BigFoot0","#b79683"],"38":["BigFoot4","#eadad4"],"39":["BigFoot5","#cfa794"],"40":["WolfFur","#c3b39f"],"41":["DarkWolfFur","#887666"],"42":["DragonBase0","#a0664b"],"43":["DragonBase1","#cb7956"],"44":["DragonFire","#bc5000"],"45":["DragonGreen0","#79846c"],"46":["DragonGreen1","#909c79"],"47":["DragonGreen2","#a5a38b"],"48":["DragonGreen3","#74939c"],"49":["WyvernPurple0","#787496"],"50":["WyvernPurple1","#b0a2c0"],"51":["WyvernBlue0","#6281a7"],"52":["WyvernBlue1","#495c75"],"53":["Dino Medium Blue","#60a4ea"],"54":["Dino Deep Blue","#4568d4"],"55":["NearWhite","#ededed"],"56":["NearBlack","#515151"],"57":["DarkTurquoise","#184546"],"58":["MediumTurquoise","#007060"],"59":["Turquoise","#00c5ab"],"60":["GreenSlate","#40594c"],"61":["Sage","#3e4f40"],"62":["DarkWarmGray","#3c3938"],"63":["MediumWarmGray","#595554"],"64":["LightWarmGray","#9b9290"],"65":["DarkCement","#525b57"],"66":["LightCement","#8aa196"],"67":["LightPink","#e7b0ff"],"68":["DeepPink","#ff119a"],"69":["DarkViolet","#730047"],"70":["DarkMagenta","#b70042"],"71":["BurntSienna","#7e331e"],"72":["MediumAutumn","#a93100"],"73":["Vermillion","#ef3200"],"74":["Coral","#ff5934"],"75":["Orange","#ff7f00"],"76":["Peach","#ffa73b"],"77":["LightAutumn","#ae7000"],"78":["Mustard","#949428"],"79":["ActualBlack","#171717"],"80":["MidnightBlue","#191d36"],"81":["DarkBlue","#162b3a"],"82":["BlackSands","#312532"],"83":["LemonLime","#a8ff44"],"84":["Mint","#38e885"],"85":["Jade","#008840"],"86":["PineGreen","#10552e"],"87":["SpruceGreen","#005b45"],"88":["LeafGreen","#5b9725"],"89":["DarkLavender","#5e285f"],"90":["MediumLavender","#853587"],"91":["Lavender","#bd77be"],"92":["DarkTeal","#0e404a"],"93":["MediumTeal","#115563"],"94":["Teal","#14849c"],"95":["PowderBlue","#82a7ff"],"96":["Glacial","#ace9ff"],"97":["Cammo","#505118"],"98":["DryMoss","#766f3f"],"99":["Custard","#c0bd5e"],"100":["Cream","#f4ffc0"],"128":["Burn","#360000"],"129":["Scab","#660000"],"130":["Gore","#b20000"],"131":["Red","#ff0000"],"132":["Tulip","#ff7272"],"133":["Salmon","#ffbebe"],"134":["Incense","#d88c8c"],"135":["Edocha","#a55454"],"136":["Bronze","#361f00"],"137":["Terracotta","#663600"],"138":["Windsor","#b25900"],"139":["Orange","#ff7e00"],"140":["Cantaloupe","#ffb872"],"141":["Peach","#ffdebe"],"142":["Latte","#d8b28c"],"143":["Dirt","#a57b54"],"144":["Drab","#363600"],"145":["Olive","#666600"],"146":["Citron","#b1b200"],"147":["Yellow","#ffff00"],"148":["Canary","#ffff72"],"149":["Buttermilk","#ffffbe"],"150":["Khaki","#d8d88c"],"151":["Mold","#a5a554"],"152":["Swamp","#1f3600"],"153":["Avocado","#366600"],"154":["Orc","#59b200"],"155":["Chartreuse","#7fff00"],"156":["Menthol","#b8ff72"],"157":["Nyanza","#deffbe"],"158":["Putrescence","#b2d88c"],"159":["Filth","#7ba554"],"160":["Nori","#003600"],"161":["Hunter","#006600"],"162":["Emerald","#00b200"],"163":["Green","#00ff00"],"164":["Mint","#72ff72"],"165":["Pistachio","#beffbe"],"166":["Celadon","#8cd88c"],"167":["Chateau","#54a554"],"168":["Jungle","#003620"],"169":["Forest","#006636"],"170":["Lagoon","#00b259"],"171":["Spring","#00ff7f"],"172":["Aquamarine","#72ffb8"],"173":["Seafoam","#beffde"],"174":["Turquoise","#8cd8b2"],"175":["Shamrock","#54a57b"],"176":["Mariana","#003636"],"177":["Skobeloff","#006666"],"178":["Teal","#00b2b2"],"179":["Cyan","#00ffff"],"180":["Electricity","#72ffff"],"181":["Celeste","#beffff"],"182":["Crystal","#8cd8d8"],"183":["Ocean","#54a5a5"],"184":["Cetecean","#002036"],"185":["Prussian","#003666"],"186":["Sapphire","#0059b2"],"187":["Azure","#007eff"],"188":["Babyblue","#72b8ff"],"189":["Cornflower","#bedeff"],"190":["Overcast","#8bb1d8"],"191":["Moonstone","#547ba5"],"192":["Midnight","#000036"],"193":["Navy","#000066"],"194":["Cobalt","#0000b2"],"195":["Blue","#0000ff"],"196":["Denim","#7272ff"],"197":["Ice","#bebeff"],"198":["Frost","#8b8bd8"],"199":["Deepfreeze","#5454a5"],"200":["Twilight","#1f0036"],"201":["Eminence","#360066"],"202":["Indigo","#5900b2"],"203":["Violet","#7f00ff"],"204":["Lilac","#b872ff"],"205":["Lavender","#debeff"],"206":["Mauve","#b28cd8"],"207":["Royalty","#7b54a5"],"208":["Eggplant","#360036"],"209":["Plum","#660066"],"210":["Purple","#b100b2"],"211":["Magenta","#ff00ff"],"212":["Pink","#ff72ff"],"213":["Cottoncandy","#ffbeff"],"214":["Orchid","#d88cd8"],"215":["Bruise","#a554a5"],"216":["Raisin","#36001f"],"217":["Tyrian","#660036"],"218":["Lust","#b20059"],"219":["Fuschia","#ff007e"],"220":["Flamingo","#ff72b8"],"221":["Valentine","#ffbede"],"222":["Kobi","#d88cb2"],"223":["Rouge","#a5547b"],"224":["Black","#1f1f1f"],"225":["Shadow","#363636"],"226":["Charcoal","#4e4e4e"],"227":["Gunmetal","#666666"],"228":["Slate","#7f7f7f"],"229":["Steel","#989898"],"230":["Grey","#b2b2b2"],"231":["Silver","#cbcbcb"],"232":["Wisp","#e5e5e5"],"233":["White","#ffffff"],"234":["Mud","#423827"],"235":["Bark","#594929"],"236":["Brown","#7f6431"],"237":["Leather","#98813f"],"238":["Camel","#b29b59"],"239":["Tan","#cbb166"],"240":["Sand","#e5c872"],"241":["Parchment","#ffefbe"],"242":["Cream","#f5f5db"],"243":["Brick","#98452a"],"244":["Tangerine","#ffa329"],"245":["Gold","#ffbf00"],"246":["Mustard","#f0f035"],"247":["Craggy-Dew","#b2e819"],"248":["Grass","#277233"],"249":["Stream","#2ec5b5"],"250":["Marine","#007088"],"251":["Haze","#545971"],"252":["Dusk","#8e4fa4"],"253":["Thistle","#e5c2dc"],"254":["Bubblegum","#ffbece"]};
@@ -1039,7 +1072,7 @@ xinit();
     c.appendChild(b)}
   new MutationObserver(addBtn).observe(out,{childList:true});addBtn();
 })();
-var BK=["arkTab","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb"];
+var BK=["arkTab","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb"];
 document.getElementById("bkg").onclick=function(){var o={};BK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});var t=document.getElementById("bk");t.value=JSON.stringify(o);t.select()};
 document.getElementById("bkr").onclick=function(){try{var o=JSON.parse(document.getElementById("bk").value);BK.forEach(function(k){if(typeof o[k]==="string")localStorage.setItem(k,o[k])});ring("Backup","restaurado. Recarregue a página (F5) para ver tudo.",true)}catch(e){ring("Backup","texto inválido, cole o backup completo.",true)}};
 try{var bs=JSON.parse(localStorage.getItem("arkBase")||"null");if(bs){g("mat").value=bs.m;g("hat").value=bs.h;g("cud").value=bs.c}}catch(e){}
@@ -1352,8 +1385,8 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.7",MAX=20,DBP=null;
-  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
+  var APPV="2.1.8",MAX=20,DBP=null;
+  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
   function snap(){var v={};keys().forEach(function(k){var x=localStorage.getItem(k);if(x!=null)v[k]=x});return v}
@@ -1658,7 +1691,7 @@ function cmExtra(){try{
     run("lojas",function(){ljCheck(true)});
     run("notícias",function(){nwCheck(true)});
     run("taxas",function(){if(typeof ofCheck!=="function")return false;ofCheck(true)});
-    run("servidores",function(){if(typeof SS==="undefined"||!SS.key)return false;ssCheck(true)});
+    run("servidores",function(){if(typeof SS==="undefined"||!ssNums().length)return false;ssCheck(true)});
     if(!quiet)ring("🔄 Atualizando","Buscando: "+f.join(", ")+".",true,null,null,{key:"upall",auto:6000});
     setTimeout(function(){b.classList.remove("spin");try{window.bibRefresh&&window.bibRefresh()}catch(e){}try{cmInit()}catch(e){}},6000)}
   b.onclick=function(){all(false)};
