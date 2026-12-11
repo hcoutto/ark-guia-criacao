@@ -120,14 +120,20 @@ document.getElementById("badd").onclick=function(){
 var VG=[];try{VG=JSON.parse(localStorage.getItem("arkVigia")||"[]")||[]}catch(e){VG=[]}
 var VGM={p:["Palha",4],w:["Madeira",8],a:["Adobe",8],s:["Pedra",12],m:["Metal",16],t:["Tek",20],d:["Dinos soltos",8]},VGR={},VGD=true;
 function svg2(){try{localStorage.setItem("arkVigia",JSON.stringify(VG))}catch(e){}VGD=true}
-function vgLbl(v){return (v.m||"Mapa?")+(v.s?" · "+v.s:"")+((v.la!==""&&v.la!=null)?" · "+v.la+"/"+v.lo:"")}
+/* lê o "Demolish In: 05:12:09:46" do jogo (dias:horas:minutos:segundos; com 3 partes vira horas:minutos:segundos) e o resto da placa */
+function vgParse(t){t=String(t||"");var o={},m=t.match(/(?:demolish\s*in|demoli\w*\s*em)?\s*:?\s*(\d{1,3}(?:\s*:\s*\d{1,2}){1,3})/i);
+  if(m){var p=m[1].split(":").map(function(x){return+x.trim()});while(p.length<4)p.unshift(0);o.ms=((p[0]*24+p[1])*60+p[2])*60000+p[3]*1000}
+  var w=t.match(/owner\s*:\s*([^\n\r]+?)(?=\s*(demolish|health|offline|$))/i);if(w)o.ow=w[1].trim();
+  var s=t.match(/^\s*([^\n:]+?)\s*(\(locked\)|\(unlocked\))?\s*(\n|health)/i);if(s&&!/demolish|owner/i.test(s[1]))o.st=s[1].trim();return o}
+function vgLbl(v){return (v.st?v.st+" · ":"")+(v.m||"Mapa?")+(v.s?" · "+v.s:"")+((v.la!==""&&v.la!=null)?" · "+v.la+"/"+v.lo:"")}
 function vgBuild(){var el=g("vgl");if(!el)return;el.innerHTML="";VGR={};VGD=false;
   VG.slice().sort(function(a,b){return a.e-b.e}).forEach(function(v){var box=mk("div",null,"dl"),o={box:box};VGR[v.id]=o;
-    box.appendChild(mk("div",vgLbl(v)));var mt=VGM[v.mt]||["?",0];box.appendChild(mk("small",mt[0]+(v.n?" · "+v.n:""))).style.display="block";
+    box.appendChild(mk("div",vgLbl(v)));var mt=VGM[v.mt]||["?",0];box.appendChild(mk("small",mt[0]+(v.ow?" · dono: "+v.ow:"")+(v.n?" · "+v.n:""))).style.display="block";
     o.t=mk("div");o.t.style.cssText="font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px";box.appendChild(o.t);
     var a=mk("div",null,"a"),co=(v.la!==""&&v.la!=null&&v.lo!==""&&v.lo!=null)?v.la+" "+v.lo:"";
     if(co){var cp=mk("button","Copiar coordenadas");cp.onclick=function(){try{navigator.clipboard.writeText(co);cp.textContent="Copiado"}catch(e){}};a.appendChild(cp)}
     var rn=mk("button","Vi de novo (reiniciar)");rn.title="Alguém renovou: o tempo volta ao cheio a partir de agora";rn.onclick=function(){v.e=Date.now()+(VGM[v.mt]||[0,8])[1]*864e5;svg2();vgTick()};a.appendChild(rn);
+    var up=mk("button","Novo Demolish In");up.title="Cole o tempo que o jogo mostra agora";up.onclick=function(){var r=prompt("Cole o Demolish In que aparece agora (ex.: 05:12:09:46)");var q=vgParse(r);if(q.ms==null)return;v.e=Date.now()+q.ms;if(q.ow)v.ow=q.ow;svg2();vgTick()};a.appendChild(up);
     var rm=mk("button","Remover");rm.onclick=function(){if(rm.dataset.s!=="1"){rm.dataset.s="1";rm.textContent="Tocar de novo para remover";return}VG=VG.filter(function(x){return x!==v});svg2();vgTick()};a.appendChild(rm);
     box.appendChild(a);el.appendChild(box)});
   if(!VG.length)el.appendChild(mk("small","Nenhuma base vigiada ainda."))}
@@ -139,8 +145,10 @@ function vgTick(){if(VGD)vgBuild();VG.forEach(function(v){var o=VGR[v.id];if(!o)
   chk("vg"+v.id+":"+v.e+":0",ms<=0,"Vigia de bases","Base em "+L+" já pode ter caído","Base vigiada caiu")})}
 window.addEventListener("storage",function(e){if(e.key==="arkVigia"){try{VG=JSON.parse(e.newValue||"[]")||[]}catch(x){}VGD=true}});
 if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){return g(i).value.trim()},mp=V("vgm");if(!mp&&!V("vgla")){ring("Vigia de bases","preencha o mapa ou as coordenadas",true);return}
-  var mt=g("vgmt").value,left=dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
-  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),e:e,a:now});["vgla","vglo","vgn","vgd","vgh","vgmi"].forEach(function(i){g(i).value=""});svg2();vgTick()};
+  var mt=g("vgmt").value,q=vgParse(V("vgdi")),left=q.ms!=null?q.ms:dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
+  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),st:V("vgst")||q.st||"",ow:V("vgow")||q.ow||"",e:e,a:now});g("vgdp").textContent="";["vgla","vglo","vgn","vgd","vgh","vgmi","vgdi","vgst","vgow"].forEach(function(i){g(i).value=""});svg2();vgTick()};
+if(g("vgdi"))g("vgdi").oninput=function(){var q=vgParse(this.value),p=g("vgdp");if(q.st&&!g("vgst").value)g("vgst").value=q.st;if(q.ow&&!g("vgow").value)g("vgow").value=q.ow;
+  p.textContent=q.ms!=null?"Cai em "+cd(q.ms)+" · "+new Date(Date.now()+q.ms).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):(this.value.trim()?"Não entendi o tempo. Use dias:horas:minutos:segundos, ex.: 05:12:09:46":"")};
 vgTick();setInterval(vgTick,1000);
 var SV=[];try{SV=JSON.parse(localStorage.getItem("arkSave")||"[]")}catch(e){}
 function ssv2(){try{localStorage.setItem("arkSave",JSON.stringify(SV))}catch(e){}}
@@ -742,10 +750,11 @@ function ssRender(){
     if(SS.man.indexOf(n)>=0){var x=mk("button");x.textContent="✕";x.title="Remover";x.style.cssText="border:0;background:none;color:var(--tx);cursor:pointer";x.onclick=function(){SS.man=SS.man.filter(function(m){return m!==n});delete SS.st[n];sss();ssRender()};r.appendChild(x)}
     r.appendChild(cw);L.appendChild(r)});
   if(ns.length){var sw=mk('div');sw.style.cssText='display:flex;gap:6px;margin-top:6px;align-items:center;font-size:.8rem';sw.appendChild(mk('span','Gráfico:'));[['24 horas',864e5],['7 dias',7*864e5]].forEach(function(o){var b=mk('button',o[0]);b.style.cssText='width:auto;min-height:0;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);background:'+(SHSPAN===o[1]?'var(--ac)':'var(--bg)')+';color:'+(SHSPAN===o[1]?'var(--bg)':'var(--tx)');b.onclick=function(){SHSPAN=o[1];ssRender()};sw.appendChild(b)});var lg=mk('small','verde on · vermelho off · cinza sem dados'+(SS.key?' (histórico do arkstatus incluído)':' (sem a chave do arkstatus, só registra com o app aberto)')+' · linha azul jogadores');lg.style.opacity='.7';sw.appendChild(lg);L.appendChild(sw)}
+  var sr=mk("div");sr.style.cssText="margin-top:8px;font-size:.8rem;display:flex;gap:6px;align-items:center;flex-wrap:wrap";var hs=sxHits();sr.appendChild(mk("span","Lista de desligamento da Wildcard: "+(SXB?"conferindo…":SXE?"erro: "+SXE:SX.t?(hs.length?hs.length+" servidor(es) seu(s) na lista":"nenhum servidor seu nas listas")+" · conferido "+ssFmt(SX.t)+(SX.nt!=null?" ("+SX.nt+" comunicado(s))":""):"ainda não conferido")));var sb=mk("button","Conferir agora");sb.style.cssText="width:auto;min-height:0;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)";sb.onclick=function(){sxCheck(true);ssRender()};sr.appendChild(sb);if(ns.length)L.appendChild(sr);
   var st=g("ssst");st.textContent=SSE?"Erro: "+SSE:(SST?"Última verificação: "+ssFmt(SST)+(SSSRC?" · fonte: "+SSSRC:"")+(SS.on?" · verifica a cada 2 min":" · vigia desligado"):(SS.on?"":"Vigia desligado"))
 }
 function ssApply(n,o,now,quiet){
-  var e=SS.st[n]||(SS.st[n]={on:null,since:now,name:"",ld:null}),on=o.on;try{shRec(n,on,o.pl,now)}catch(x){}if(o.name)e.name=o.name;e.pl=o.pl;if(o.mx)e.mx=o.mx;if(o.map)e.map=o.map;if(o.ver)e.ver=o.ver;e.ck=now;e.seen=on?now:(o.seen||e.seen||0);
+  var e=SS.st[n]||(SS.st[n]={on:null,since:now,name:"",ld:null}),on=o.on;try{shRec(n,on,o.pl,now)}catch(x){}if(o.name)e.name=o.name;e.pl=o.pl;if(o.mx)e.mx=o.mx;if(o.map)e.map=o.map;if(o.ver)e.ver=o.ver;if(o.sun!==undefined)e.sun=o.sun;e.ck=now;e.seen=on?now:(o.seen||e.seen||0);
   if(e.on==null){e.on=on;e.since=on?now:(o.seen||now);return}
   if(e.on&&!on){e.on=false;e.since=now;e.down=now;if(!quiet)ring("Servidor caiu: "+(e.name||n),"Servidor "+n+" ficou fora do ar.",false,"Servidor "+n+" caiu",1)}
   else if(!e.on&&on){var d=e.down||e.since;e.ld=[d,now];e.on=true;e.since=now;var re=new RegExp("(^|\\D)"+n+"(\\D|$)"),rz=[];SV.forEach(function(v){if(re.test(v.s)){v.a=now;v.rz=now;rz.push(v.s)}});if(rz.length){ssv2();rs();if(!quiet)setTimeout(function(){ring("Save reiniciado","Timer de save de "+rz.join(", ")+" voltou para o início (servidor voltou).",true)},1500)}if(!quiet)ring("Servidor voltou: "+(e.name||n),"Servidor "+n+" está online de novo (ficou fora "+ssDur(now-d)+").",false,"Servidor "+n+" voltou",1)}
@@ -793,7 +802,7 @@ function ssCheck(manual){
   if(SSB||(!SS.on&&!manual))return;if(!manual&&document.hidden)return;
   var ns=ssNums();if(!ns.length)return;SSB=true;SSE="";var now=Date.now();
   ssOfficial().then(function(m){SSSRC="lista oficial do ASA";ns.forEach(function(n){var x=m[n];var on=!!x&&(!x.LastUpdated||now-x.LastUpdated<20*60000);
-      ssApply(n,on?{on:true,name:String(x.SessionName||x.Name).replace(/\s*-\s*\(v[\d.]+\)\s*$/i,""),pl:x.NumPlayers==null?null:x.NumPlayers,mx:x.MaxPlayers,map:String(x.MapName||"").replace(/_WP$/,"").replace(/([a-z])([A-Z])/g,"$1 $2"),ver:(x.BuildId?x.BuildId+"."+(x.MinorBuildId||0):"")}:{on:false},now,false)});SST=Date.now()},
+      ssApply(n,on?{on:true,name:String(x.SessionName||x.Name).replace(/\s*-\s*\(v[\d.]+\)\s*$/i,""),pl:x.NumPlayers==null?null:x.NumPlayers,mx:x.MaxPlayers,map:String(x.MapName||"").replace(/_WP$/,"").replace(/([a-z])([A-Z])/g,"$1 $2"),ver:(x.BuildId?x.BuildId+"."+(x.MinorBuildId||0):""),sun:/sunset/i.test(String(x.Name)+" "+String(x.SessionName))}:{on:false,sun:!!x&&/sunset/i.test(String(x.Name)+" "+String(x.SessionName))},now,false)});sxAlert();SST=Date.now()},
     function(e){if(!SS.key)throw new Error("não consegui ler a lista oficial ("+(/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou":e.message)+"); cole a chave do arkstatus como reserva");SSSRC="arkstatus";return ssArk(ns,now).then(function(){SST=Date.now()})})
     .catch(function(e){SSE=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou o acesso ao arkstatus":e.message})
     .then(function(){sss();ssRender();return shXGet(ns)}).then(function(){ssRender();SSB=false},function(){SSB=false})
@@ -803,6 +812,49 @@ g("sson").onchange=function(){SS.on=this.checked;sss();if(SS.on)ssCheck();ssRend
 g("sskb").onclick=function(){SS.key=g("ssk").value.trim();sss();ssCheck(true)};
 g("ssa").onclick=g("ssn").onkeydown=function(e){if(e&&e.type==="keydown"&&e.key!=="Enter")return;var v=g("ssn").value.trim().match(/\d{3,5}/);if(!v)return;if(SS.man.indexOf(v[0])<0)SS.man.push(v[0]);g("ssn").value="";sss();ssRender();if(SS.on)ssCheck()};
 g("ssg").onclick=function(){ssCheck(true)};
+/* lista de desligamento da Wildcard: confere os comunicados oficiais (fórum Anúncios e Community Crunch) e o prefixo SUNSET na lista oficial */
+var SX={t:0,top:{},al:[]},SXB=false,SXE="";try{var x0=JSON.parse(localStorage.getItem("ssSunset")||"null");if(x0)SX=Object.assign(SX,x0)}catch(e){}
+function sxs(){try{localStorage.setItem("ssSunset",JSON.stringify(SX))}catch(e){}}
+var SXT=/sunset|phase[- ]?out|server (removal|merge|shutdown|retire)|inactive (official )?servers?|decommission|low[- ]pop|servers? (being )?removed|legacy server/i;
+function sxText(h){return String(h||"").replace(/<(br|\/p|\/div|\/li|\/blockquote|p|li)[^>]*>/gi,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#0?39;|&rsquo;|&#8217;/g,"'")}
+function sxParse(txt,title){
+  var re=/(?:^|[^A-Za-z])((?:SUNSET[- ]?)?(?:NA|EU|Asia|OC|OCE|SA|AS|JP|LA)[A-Za-z]*-PV[PE]-[A-Za-z0-9-]*?)(\d{2,5})(?!\d)/gi,m,mk=[],out={},
+    safe=/removed from the sunset list|no longer (be )?(sunset|removed|shut)|will (remain|stay) (online|up|active)|(have been|were) spared|not be (sunset|removed|shut)/gi,
+    doom=/(we['’]?ll|we will|will) be sunsetting|will be sunset|sunsetting these|the following servers will|will be (removed|taken offline|shut ?down|decommissioned|deleted|retired)|to be (removed|sunset|deleted)|phase[- ]?out list|shutting down the following/gi;
+  while(m=safe.exec(txt))mk.push([m.index,0]);while(m=doom.exec(txt))mk.push([m.index,1]);mk.sort(function(a,b){return a[0]-b[0]});
+  var dflt=SXT.test(title||"")?1:0,dd=[];
+  while(m=re.exec(txt)){var p=m.index,k=dflt,kp=-1;mk.forEach(function(x){if(x[0]<p){k=x[1];kp=x[0]}});var n=m[2],nm=(m[1]+m[2]).replace(/^SUNSET[- ]?/i,"");
+    if(!out[n])out[n]=[];if(!out[n].some(function(o){return o.nm===nm&&o.k===k}))out[n].push({nm:nm,k:k,kp:kp})}
+  var dt={};mk.filter(function(x){return x[1]}).forEach(function(x){var d=nwDates(txt.slice(Math.max(0,x[0]-120),x[0]+260),Date.now());if(d[0])dt[x[0]]=d[0]});
+  var td=nwDates(title||"",Date.now())[0]||0;Object.keys(out).forEach(function(n){out[n].forEach(function(o){o.d=dt[o.kp]||td})});
+  return out}
+function sxHits(){var ns=ssNums(),hits=[];Object.keys(SX.top).forEach(function(u){var tp=SX.top[u];if(!tp.s)return;
+    ns.forEach(function(n){var L=tp.s[n];if(!L)return;var e=SS.st[n]||{},full=String(e.name||"").replace(/^SUNSET[- ]?/i,"").replace(/\s.*$/,"");
+      var c=L.filter(function(o){return !full||!/-PV[PE]-/i.test(full)||o.nm.toLowerCase()===full.toLowerCase()});if(!c.length)return;
+      var dm=c.filter(function(o){return o.k});if(!dm.length)return;var dd=dm[0].d||tp.d;if(dd&&Date.now()>dd+2*864e5&&e.on&&!e.sun&&Date.now()-(e.ck||0)<36e5)return;var sp=c.filter(function(o){return !o.k});
+      hits.push({n:n,u:u,t:tp.ti,d:dm[0].d||tp.d,nm:dm[0].nm,ex:!(full&&/-PV[PE]-/i.test(full)),sv:sp.length>0})})});
+  ns.forEach(function(n){var e=SS.st[n];if(e&&e.sun&&!hits.some(function(h){return h.n===n}))hits.push({n:n,u:"",t:"Nome do servidor com SUNSET na lista oficial",d:0,nm:e.name})});
+  return hits.sort(function(a,b){return(a.d||9e15)-(b.d||9e15)})}
+function sxCheck(manual){
+  if(SXB)return;if(!manual&&Date.now()-SX.t<6*36e5)return;SXB=true;SXE="";
+  nwTxt("https://survivetheark.com/index.php?/forums/forum/6-announcements/").then(function(h){
+    var L=nwList(h).filter(function(x){return /\/topic\//.test(x.u)&&SXT.test(x.t)});
+    (typeof NW!=="undefined"?NW.items:[]).forEach(function(i){if(SXT.test(i.t)&&!L.some(function(x){return x.u===i.u}))L.push({u:i.u,t:i.t,d:i.d})});
+    L.sort(function(a,b){return(b.d||0)-(a.d||0)});L=L.slice(0,6);
+    return L.reduce(function(pr,x){return pr.then(function(){var o=SX.top[x.u];if(o&&o.s&&Date.now()-o.c<864e5)return;
+      return nwTxt(x.u).then(function(hh){var d=nwDoc(hh),e=d.querySelector('[data-role="commentContent"]')||d.querySelector(".ipsType_richText");
+        var tx=e?sxText(e.innerHTML):sxText(hh);SX.top[x.u]={ti:x.t,d:(x.d||0)*1000,c:Date.now(),s:sxParse(tx,x.t)}}).catch(function(){})})},Promise.resolve()).then(function(){return L.length})
+  }).then(function(n){SX.t=Date.now();var ks=Object.keys(SX.top);if(ks.length>12)ks.sort(function(a,b){return SX.top[a].c-SX.top[b].c}).slice(0,ks.length-12).forEach(function(k){delete SX.top[k]});SX.nt=n;sxs()})
+  .catch(function(e){SXE=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"não consegui ler o fórum oficial":e.message})
+  .then(function(){SXB=false;sxAlert();ssRender()})}
+function sxFd(t){var d=new Date(t);return("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear()}
+function sxAlert(){var hs=sxHits(),b=g("sxb");
+  hs.forEach(function(h){var k=h.n+"|"+(h.u||"sun");if(SX.al.indexOf(k)<0){SX.al.push(k);SX.al=SX.al.slice(-100);sxs();ring("⚠ Servidor na lista de desligamento","Servidor "+h.n+(h.d?(Date.now()>h.d+864e5?" foi desligado em ":" será desligado em ")+sxFd(h.d):" está na lista de desligamento da Wildcard")+".",false,"Atenção, servidor "+h.n+" está na lista de desligamento",2)}});
+  if(!b)return;b.innerHTML="";b.style.display=hs.length?"block":"none";
+  hs.forEach(function(h){var r=mk("div");var past=h.d&&Date.now()>h.d+864e5;
+    r.innerHTML='<b>⚠ Servidor '+arkEsc(h.n)+(past?' foi desligado em '+sxFd(h.d):h.d?' será desligado em '+sxFd(h.d):' está na lista de desligamento')+'</b><br><small>'+arkEsc(h.nm||"")+' · '+arkEsc(h.t||"")+(h.ex?' · confira o nome completo, achei pelo número':'')+(h.sv?' · aparece também numa lista de servidores que foram poupados, confira':'')+'</small>'+(h.u?' <a target="_blank" rel="noopener"></a>':'');
+    var a=r.querySelector("a");if(a){a.href=arkUrl(h.u);a.textContent="Ver comunicado ↗"}b.appendChild(r)})}
+
 function seTime(x){var t=x.timestamp||x.time||x.recorded_at||x.created_at||x.snapshot_time||x.date||x.last_updated;if(typeof t==="number")return t<1e12?t*1000:t;return t?Date.parse(t):NaN}
 function seOn(x){if(x.status!=null)return x.status==="online"||x.status===1||x.status===true;if(x.is_online!=null)return !!x.is_online;if(x.online!=null)return !!x.online;if(x.ping!=null)return x.ping>0;return x.players!=null&&x.players>=0}
 function seEval(pts){
@@ -933,7 +985,7 @@ setInterval(function(){if(!document.hidden)nwRender()},60000);
 g("nwgo").onclick=function(){nwCheck(true)};
 nwRender();setTimeout(nwCheck,3500);setInterval(function(){nwCheck()},1800000);
 
-var SSTK=0;ssRender();setTimeout(ssCheck,2500);setInterval(function(){if(++SSTK%2)return;ssCheck()},60000);setInterval(ssRender,60000);
+var SSTK=0;sxAlert();ssRender();setTimeout(ssCheck,2500);setTimeout(sxCheck,6000);setInterval(function(){if(!document.hidden)sxCheck()},36e5);setInterval(function(){if(++SSTK%2)return;ssCheck()},60000);setInterval(ssRender,60000);
 
 var ASB_DEF={"t":"","sp":[],"lib":[]};
 var ASB_COL={"1":["Red","#ff0000"],"2":["Blue","#0000ff"],"3":["Green","#00ff00"],"4":["Yellow","#ffff00"],"5":["Cyan","#00ffff"],"6":["Magenta","#ff00ff"],"7":["Light Green","#bfffba"],"8":["Light Grey","#c7cac9"],"9":["Light Brown","#786759"],"10":["Light Orange","#ffb46c"],"11":["Light Yellow","#fff98a"],"12":["Light Red","#ff756c"],"13":["Dark Grey","#7b7b7b"],"14":["Black","#3b3b3b"],"15":["Brown","#5a3a2b"],"16":["Dark Green","#234a00"],"17":["Dark Red","#812118"],"18":["White","#ffffff"],"19":["Dino Light Red","#ffa8a8"],"20":["Dino Dark Red","#5a2b2b"],"21":["Dino Light Orange","#ffb694"],"22":["Dino Dark Orange","#885330"],"23":["Dino Light Yellow","#cacaa0"],"24":["Dino Dark Yellow","#94946c"],"25":["Dino Light Green","#e0ffe0"],"26":["Dino Medium Green","#799479"],"27":["Dino Dark Green","#234123"],"28":["Dino Light Blue","#d9e0ff"],"29":["Dino Dark Blue","#394363"],"30":["Dino Light Purple","#e4d9ff"],"31":["Dino Dark Purple","#41345a"],"32":["Dino Light Brown","#ffe0ba"],"33":["Dino Medium Brown","#948575"],"34":["Dino Dark Brown","#5a4f41"],"35":["Dino Darker Grey","#5a5a5a"],"36":["Dino Albino","#ffffff"],"37":["BigFoot0","#b79683"],"38":["BigFoot4","#eadad4"],"39":["BigFoot5","#cfa794"],"40":["WolfFur","#c3b39f"],"41":["DarkWolfFur","#887666"],"42":["DragonBase0","#a0664b"],"43":["DragonBase1","#cb7956"],"44":["DragonFire","#bc5000"],"45":["DragonGreen0","#79846c"],"46":["DragonGreen1","#909c79"],"47":["DragonGreen2","#a5a38b"],"48":["DragonGreen3","#74939c"],"49":["WyvernPurple0","#787496"],"50":["WyvernPurple1","#b0a2c0"],"51":["WyvernBlue0","#6281a7"],"52":["WyvernBlue1","#495c75"],"53":["Dino Medium Blue","#60a4ea"],"54":["Dino Deep Blue","#4568d4"],"55":["NearWhite","#ededed"],"56":["NearBlack","#515151"],"57":["DarkTurquoise","#184546"],"58":["MediumTurquoise","#007060"],"59":["Turquoise","#00c5ab"],"60":["GreenSlate","#40594c"],"61":["Sage","#3e4f40"],"62":["DarkWarmGray","#3c3938"],"63":["MediumWarmGray","#595554"],"64":["LightWarmGray","#9b9290"],"65":["DarkCement","#525b57"],"66":["LightCement","#8aa196"],"67":["LightPink","#e7b0ff"],"68":["DeepPink","#ff119a"],"69":["DarkViolet","#730047"],"70":["DarkMagenta","#b70042"],"71":["BurntSienna","#7e331e"],"72":["MediumAutumn","#a93100"],"73":["Vermillion","#ef3200"],"74":["Coral","#ff5934"],"75":["Orange","#ff7f00"],"76":["Peach","#ffa73b"],"77":["LightAutumn","#ae7000"],"78":["Mustard","#949428"],"79":["ActualBlack","#171717"],"80":["MidnightBlue","#191d36"],"81":["DarkBlue","#162b3a"],"82":["BlackSands","#312532"],"83":["LemonLime","#a8ff44"],"84":["Mint","#38e885"],"85":["Jade","#008840"],"86":["PineGreen","#10552e"],"87":["SpruceGreen","#005b45"],"88":["LeafGreen","#5b9725"],"89":["DarkLavender","#5e285f"],"90":["MediumLavender","#853587"],"91":["Lavender","#bd77be"],"92":["DarkTeal","#0e404a"],"93":["MediumTeal","#115563"],"94":["Teal","#14849c"],"95":["PowderBlue","#82a7ff"],"96":["Glacial","#ace9ff"],"97":["Cammo","#505118"],"98":["DryMoss","#766f3f"],"99":["Custard","#c0bd5e"],"100":["Cream","#f4ffc0"],"128":["Burn","#360000"],"129":["Scab","#660000"],"130":["Gore","#b20000"],"131":["Red","#ff0000"],"132":["Tulip","#ff7272"],"133":["Salmon","#ffbebe"],"134":["Incense","#d88c8c"],"135":["Edocha","#a55454"],"136":["Bronze","#361f00"],"137":["Terracotta","#663600"],"138":["Windsor","#b25900"],"139":["Orange","#ff7e00"],"140":["Cantaloupe","#ffb872"],"141":["Peach","#ffdebe"],"142":["Latte","#d8b28c"],"143":["Dirt","#a57b54"],"144":["Drab","#363600"],"145":["Olive","#666600"],"146":["Citron","#b1b200"],"147":["Yellow","#ffff00"],"148":["Canary","#ffff72"],"149":["Buttermilk","#ffffbe"],"150":["Khaki","#d8d88c"],"151":["Mold","#a5a554"],"152":["Swamp","#1f3600"],"153":["Avocado","#366600"],"154":["Orc","#59b200"],"155":["Chartreuse","#7fff00"],"156":["Menthol","#b8ff72"],"157":["Nyanza","#deffbe"],"158":["Putrescence","#b2d88c"],"159":["Filth","#7ba554"],"160":["Nori","#003600"],"161":["Hunter","#006600"],"162":["Emerald","#00b200"],"163":["Green","#00ff00"],"164":["Mint","#72ff72"],"165":["Pistachio","#beffbe"],"166":["Celadon","#8cd88c"],"167":["Chateau","#54a554"],"168":["Jungle","#003620"],"169":["Forest","#006636"],"170":["Lagoon","#00b259"],"171":["Spring","#00ff7f"],"172":["Aquamarine","#72ffb8"],"173":["Seafoam","#beffde"],"174":["Turquoise","#8cd8b2"],"175":["Shamrock","#54a57b"],"176":["Mariana","#003636"],"177":["Skobeloff","#006666"],"178":["Teal","#00b2b2"],"179":["Cyan","#00ffff"],"180":["Electricity","#72ffff"],"181":["Celeste","#beffff"],"182":["Crystal","#8cd8d8"],"183":["Ocean","#54a5a5"],"184":["Cetecean","#002036"],"185":["Prussian","#003666"],"186":["Sapphire","#0059b2"],"187":["Azure","#007eff"],"188":["Babyblue","#72b8ff"],"189":["Cornflower","#bedeff"],"190":["Overcast","#8bb1d8"],"191":["Moonstone","#547ba5"],"192":["Midnight","#000036"],"193":["Navy","#000066"],"194":["Cobalt","#0000b2"],"195":["Blue","#0000ff"],"196":["Denim","#7272ff"],"197":["Ice","#bebeff"],"198":["Frost","#8b8bd8"],"199":["Deepfreeze","#5454a5"],"200":["Twilight","#1f0036"],"201":["Eminence","#360066"],"202":["Indigo","#5900b2"],"203":["Violet","#7f00ff"],"204":["Lilac","#b872ff"],"205":["Lavender","#debeff"],"206":["Mauve","#b28cd8"],"207":["Royalty","#7b54a5"],"208":["Eggplant","#360036"],"209":["Plum","#660066"],"210":["Purple","#b100b2"],"211":["Magenta","#ff00ff"],"212":["Pink","#ff72ff"],"213":["Cottoncandy","#ffbeff"],"214":["Orchid","#d88cd8"],"215":["Bruise","#a554a5"],"216":["Raisin","#36001f"],"217":["Tyrian","#660036"],"218":["Lust","#b20059"],"219":["Fuschia","#ff007e"],"220":["Flamingo","#ff72b8"],"221":["Valentine","#ffbede"],"222":["Kobi","#d88cb2"],"223":["Rouge","#a5547b"],"224":["Black","#1f1f1f"],"225":["Shadow","#363636"],"226":["Charcoal","#4e4e4e"],"227":["Gunmetal","#666666"],"228":["Slate","#7f7f7f"],"229":["Steel","#989898"],"230":["Grey","#b2b2b2"],"231":["Silver","#cbcbcb"],"232":["Wisp","#e5e5e5"],"233":["White","#ffffff"],"234":["Mud","#423827"],"235":["Bark","#594929"],"236":["Brown","#7f6431"],"237":["Leather","#98813f"],"238":["Camel","#b29b59"],"239":["Tan","#cbb166"],"240":["Sand","#e5c872"],"241":["Parchment","#ffefbe"],"242":["Cream","#f5f5db"],"243":["Brick","#98452a"],"244":["Tangerine","#ffa329"],"245":["Gold","#ffbf00"],"246":["Mustard","#f0f035"],"247":["Craggy-Dew","#b2e819"],"248":["Grass","#277233"],"249":["Stream","#2ec5b5"],"250":["Marine","#007088"],"251":["Haze","#545971"],"252":["Dusk","#8e4fa4"],"253":["Thistle","#e5c2dc"],"254":["Bubblegum","#ffbece"]};
@@ -1385,7 +1437,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.8",MAX=20,DBP=null;
+  var APPV="2.1.9",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}

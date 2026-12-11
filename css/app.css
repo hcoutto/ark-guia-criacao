@@ -200,3 +200,5 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .fcpic{background:linear-gradient(#dfe8f5,#f7f9fc);border-radius:12px;padding:6px}.fcpic svg{width:100%;height:auto;display:block}
 .fcsw{display:inline-block;min-width:30px;text-align:center;border-radius:5px;padding:1px 5px;font-weight:700;font-size:.78rem;border:1px solid #0003}
 .fcpic canvas.fcimg{width:100%;height:auto;display:block;max-width:360px;margin:0 auto}
+
+#sxb a{color:#fff;text-decoration:underline;font-weight:600}#sxb>div+div{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.35)}

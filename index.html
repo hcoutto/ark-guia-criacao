@@ -16,13 +16,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.8">
-<script src="js/core.js?v=2.1.8"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.9">
+<script src="js/core.js?v=2.1.9"></script>
 </head>
 <body>
 <main>
 <div id="hd"><h1>ARK – Guia de Criação</h1><span style="display:flex;gap:8px;flex:none;align-items:center"><span id="rtb" title="Taxa dos servidores agora" style="font-size:.8rem;font-weight:800;border-radius:99px;padding:5px 10px;background:var(--bd);color:var(--tx);white-space:nowrap">Rate: –</span><button id="upall" class="hbtn" aria-label="Atualizar tudo" title="Atualizar tudo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg></button><button id="cfg" aria-label="Configurações" title="Configurações">⚙️</button><button id="som" aria-label="Som dos alertas" title="Som dos alertas">🔔</button></span></div>
 <div id="al"></div>
+<div id="sxb" style="display:none;margin:8px 12px;padding:10px 12px;border-radius:10px;background:#c62828;color:#fff;font-size:.9rem;line-height:1.35"></div>
 <nav id="tabs" aria-label="Seções"></nav>
 <div id="vw" class="card"><label style="display:block;margin-bottom:8px;font-weight:700"><input type="checkbox" id="uidx" style="width:auto"> Visual escuro</label><b>Mostrar na tela</b> <small>(os timers e alarmes continuam rodando mesmo com o painel escondido)</small><div id="vwc" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><button id="vwall" type="button" class="vwall">☰ Ver todas as seções numa tela só</button></div>
 <div class="card" id="cmc">
@@ -189,7 +190,14 @@
   </div>
   <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Material</label>
   <select id="vgmt" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="p">Palha (4 dias)</option><option value="w">Madeira (8 dias)</option><option value="a">Adobe (8 dias)</option><option value="s">Pedra (12 dias)</option><option value="m" selected>Metal (16 dias)</option><option value="t">Tek (20 dias)</option><option value="d">Dinos soltos (8 dias)</option></select>
-  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Quanto falta, se o jogo mostrar (deixe vazio para contar o tempo cheio a partir de agora)</label>
+  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Demolish In do jogo (dias:horas:minutos:segundos). Pode colar o texto todo da placa, com Owner</label>
+  <input id="vgdi" placeholder="ex.: Demolish In: 05:12:09:46" autocomplete="off">
+  <small id="vgdp" style="display:block;margin-top:4px;color:var(--mut)"></small>
+  <div class="g2">
+    <div><label>Estrutura (opcional)</label><input id="vgst" placeholder="ex.: Vault"></div>
+    <div><label>Dono (opcional)</label><input id="vgow" placeholder="ex.: Piñotes"></div>
+  </div>
+  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Ou digite quanto falta (vazio nos dois = tempo cheio do material a partir de agora)</label>
   <div class="g2" style="grid-template-columns:repeat(3,1fr)"><input id="vgd" type="number" min="0" placeholder="dias"><input id="vgh" type="number" min="0" placeholder="horas"><input id="vgmi" type="number" min="0" placeholder="min"></div>
   <input id="vgn" placeholder="Nota (tribo, o que tem, por onde entrar…)" style="margin-top:8px">
   <button class="pri" id="vgadd">Vigiar esta base</button>
@@ -315,9 +323,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.8"></script>
-<script src="js/app.js?v=2.1.8"></script>
-<script src="js/ficha.js?v=2.1.8"></script>
+<script src="js/data.js?v=2.1.9"></script>
+<script src="js/app.js?v=2.1.9"></script>
+<script src="js/ficha.js?v=2.1.9"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
