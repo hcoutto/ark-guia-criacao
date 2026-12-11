@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.16">
-<script src="js/core.js?v=2.1.16"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.17">
+<script src="js/core.js?v=2.1.17"></script>
 </head>
 <body>
 <main>
@@ -275,11 +275,17 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <small>Os dados são criptografados no aparelho com o seu código antes de irem para o Supabase. Quem não tem o código não consegue ler.</small></details>
 </div>
 <div class="card">
-  <h2>Aviso no Discord</h2>
+  <h2>Aviso no Discord e WhatsApp</h2>
   <input id="dcu" placeholder="Cole o link do webhook do canal (discord.com/api/webhooks/…)" autocomplete="off" style="width:100%">
   <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="dcon" style="width:auto"> Enviar para o Discord os avisos do app</label>
-  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="dccl" style="width:auto"> Avisar no Discord <b>mesmo com o app fechado</b> <small>(imprint, decay e novidades das lojas; precisa do Supabase ligado)</small></label>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="dccl" style="width:auto"> Avisar no Discord <b>mesmo com o app fechado</b> <small>(imprint, decay, Vigia de bases e novidades das lojas; precisa do Supabase ligado)</small></label>
   <small id="dccs" style="display:block;margin:2px 0"></small>
+  <b style="display:block;margin-top:12px">WhatsApp (avisos da Vigia de bases)</b>
+  <small style="display:block;margin:2px 0 4px;color:var(--mut)">Grátis pelo CallMeBot, só para o seu número. Para pegar a chave: salve o contato do CallMeBot que aparece no site callmebot.com e mande para ele a mensagem que o site indica; ele responde com a sua chave. Funciona com o app aberto. Fica só neste aparelho.</small>
+  <div class="g2"><input id="wap" placeholder="Seu número com DDI (+5531…)" inputmode="tel" autocomplete="off"><input id="wak" placeholder="Chave (apikey)" autocomplete="off"></div>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="waon" style="width:auto"> Avisar no WhatsApp quando uma base vigiada estiver para cair</label>
+  <button id="wat" style="margin-top:6px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Enviar teste no WhatsApp</button>
+  <small id="wam" style="display:block;margin:2px 0"></small>
   <button class="pri" id="dct" style="margin-top:6px">Enviar mensagem de teste</button>
   <button class="pri" id="dcl" style="margin-top:6px">Enviar os links do app para o Discord</button>
   <small id="dcm" style="display:block;margin-top:4px"></small>
@@ -311,9 +317,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.16"></script>
-<script src="js/app.js?v=2.1.16"></script>
-<script src="js/ficha.js?v=2.1.16"></script>
+<script src="js/data.js?v=2.1.17"></script>
+<script src="js/app.js?v=2.1.17"></script>
+<script src="js/ficha.js?v=2.1.17"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

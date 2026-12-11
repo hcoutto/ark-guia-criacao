@@ -119,7 +119,7 @@ document.getElementById("badd").onclick=function(){
 /* Vigia de bases: bases de outros vistas em decay no mapa */
 var VG=[];try{VG=JSON.parse(localStorage.getItem("arkVigia")||"[]")||[]}catch(e){VG=[]}
 var VGM={p:["Palha",4],w:["Madeira",8],a:["Adobe",8],s:["Pedra",12],m:["Metal",16],t:["Tek",20],d:["Dinos soltos",8]},VGR={},VGD=true;
-function svg2(){try{localStorage.setItem("arkVigia",JSON.stringify(VG))}catch(e){}VGD=true}
+function svg2(){try{localStorage.setItem("arkVigia",JSON.stringify(VG))}catch(e){}VGD=true;setTimeout(function(){try{window.pushAlarms&&window.pushAlarms()}catch(e){}},500)}
 /* lê o "Demolish In: 05:12:09:46" do jogo (dias:horas:minutos:segundos; com 3 partes vira horas:minutos:segundos) e o resto da placa */
 function vgParse(t){t=String(t||"");var o={},m=t.match(/(?:demolish\s*in|demoli\w*\s*em)?\s*:?\s*(\d{1,3}(?:\s*:\s*\d{1,2}){1,3})/i);
   if(m){var p=m[1].split(":").map(function(x){return+x.trim()});while(p.length<4)p.unshift(0);o.ms=((p[0]*24+p[1])*60+p[2])*60000+p[3]*1000}
@@ -144,7 +144,7 @@ function vgBuild(){var el=g("vgl");if(!el)return;el.innerHTML="";VGR={};VGD=fals
 function vgTick(){if(VGD)vgBuild();VG.forEach(function(v){var o=VGR[v.id];if(!o)return;var ms=v.e-Date.now();
   o.t.textContent=(ms<=0?"Já pode ter caído":"Cai em "+cd(ms))+" ("+new Date(v.e).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+")";
   o.box.className="dl"+(ms<=0?" x":ms<36e5?" u":ms<216e5?" w":"");var L=vgLbl(v);
-  chk("vg"+v.id+":"+v.e+":6",ms<=216e5,"Vigia de bases","Base em "+L+" cai em menos de 6 horas");
+  chk("vg"+v.id+":"+v.e+":10",ms<=6e5,"Vigia de bases","Base em "+L+" cai em menos de 10 minutos","Base vigiada cai em 10 minutos");
   chk("vg"+v.id+":"+v.e+":1",ms<=36e5,"Vigia de bases","Base em "+L+" cai em menos de 1 hora","Base vigiada vai cair");
   chk("vg"+v.id+":"+v.e+":0",ms<=0,"Vigia de bases","Base em "+L+" já pode ter caído","Base vigiada caiu")})}
 window.addEventListener("storage",function(e){if(e.key==="arkVigia"){try{VG=JSON.parse(e.newValue||"[]")||[]}catch(x){}VGD=true}});
@@ -237,7 +237,7 @@ function speak(name,n){
 var SVQ=[],SVT=0;
 function svNote(n){SVQ.push(n);clearTimeout(SVT);SVT=setTimeout(function(){SVQ=[]},7000);ring("💾 Save",(SVQ.length>1?"Salvaram: ":"Salvou: ")+SVQ.join(", "),true,null,null,{key:"save",auto:6000})}
 function ring(t,b,quiet,say,times,opt){
-  if(!quiet){try{window.dcSend&&window.dcSend(t,b)}catch(e){}}
+  if(!quiet){try{window.dcSend&&window.dcSend(t,b)}catch(e){}try{if(/^Vigia de bases/.test(t))window.waSend&&window.waSend(t,b)}catch(e){}}
   if(!quiet){if(SOM){beep();if(say)setTimeout(function(){speak(say,times||4)},700)}try{window.arkNotify&&window.arkNotify(t,b)}catch(e){}}
   var al=document.getElementById("al"),d=mk("div",null,"al"+(/loja/i.test(t)?" lj":"")),w=mk("div");w.appendChild(mk("b",t));w.appendChild(mk("span",b));d.appendChild(w);
   var x=mk("button","×");x.title="Fechar";x.setAttribute("aria-label","Fechar");
@@ -1464,7 +1464,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.16",MAX=20,DBP=null;
+  var APPV="2.1.17",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1579,7 +1579,7 @@ rsRender();
   /* Tela de entrada: no site publicado só usa quem logou */
   var HOSTED=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.host);
   var lgx=g("lgx");if(lgx){lgx.onclick=function(){if(lgx.dataset.s!=="1"){lgx.dataset.s="1";lgx.textContent="Tocar de novo para confirmar (apaga os dados deste aparelho; ficam salvos na conta)";return}
-    try{(typeof BK!=="undefined"?BK:[]).concat(["arkSync","arkSyncT","arkSyncB","arkSyncUndo","arkRole","arkSeedLj","arkAsbSeen","arkAsbFs","arkDc"]).forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()}}
+    try{(typeof BK!=="undefined"?BK:[]).concat(["arkSync","arkSyncT","arkSyncB","arkSyncUndo","arkRole","arkSeedLj","arkAsbSeen","arkAsbFs","arkDc","arkWa"]).forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()}}
   function gate(force){
     if(!force)return; /* sem tela de login obrigatória: abre quando a pessoa toca em "Criar conta ou entrar" */
     if(g("lgo"))return;var o=mk("div");o.id="lgo";o.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1b3d;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";document.body.classList.add("lg-lock");
@@ -1645,6 +1645,14 @@ rsRender();
   function post(txt){return fetch(dc.u,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:txt.slice(0,1900),username:"ARK Guia",allowed_mentions:{parse:[]}})}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status)})}
   var last="",lt=0;
   window.dcSend=function(t,b){if(!dc.on||!okU(dc.u))return;var m="**"+t+"**\n"+b;if(m===last&&Date.now()-lt<30000)return;last=m;lt=Date.now();post(m).catch(function(){})};
+  var WK="arkWa",wa={p:"",k:"",on:false};try{wa=JSON.parse(localStorage.getItem(WK)||"null")||wa}catch(e){}
+  function swa(){try{localStorage.setItem(WK,JSON.stringify(wa))}catch(e){}}
+  function waOk(){return /^\+?\d{10,15}$/.test(String(wa.p).replace(/[\s()-]/g,""))&&/^\w{4,40}$/.test(wa.k||"")}
+  window.waSend=function(t,b){if(!wa.on||!waOk())return;var i=new Image();i.src="https://api.callmebot.com/whatsapp.php?phone="+encodeURIComponent(String(wa.p).replace(/[\s()-]/g,""))+"&apikey="+encodeURIComponent(wa.k)+"&text="+encodeURIComponent("*"+t+"*\n"+b)};
+  if(g("wap")){g("wap").value=wa.p||"";g("wak").value=wa.k||"";g("waon").checked=!!wa.on;
+    g("wap").onchange=function(){wa.p=this.value.trim();swa()};g("wak").onchange=function(){wa.k=this.value.trim();swa()};
+    g("waon").onchange=function(){wa.on=this.checked;swa();g("wam").textContent=wa.on&&!waOk()?"Preencha o número com DDI e a chave do CallMeBot.":""};
+    g("wat").onclick=function(){if(!waOk()){g("wam").textContent="Preencha o número com DDI (ex.: +5531999999999) e a chave.";return}var o=wa.on;wa.on=true;window.waSend("Teste do ARK – Guia de Criação","Se chegou, os avisos da Vigia vão chegar aqui.");wa.on=o;g("wam").textContent="Mensagem de teste enviada. Pode levar alguns segundos."}}
   g("dcu").value=dc.u||"";g("dcon").checked=!!dc.on;
   g("dcu").onchange=function(){dc.u=this.value.trim();sd();g("dcm").textContent=!dc.u||okU(dc.u)?"":"Esse não parece um link de webhook do Discord."};
   g("dcon").onchange=function(){dc.on=this.checked;sd();if(dc.on&&!okU(dc.u))g("dcm").textContent="Cole antes o link do webhook."};
@@ -1652,11 +1660,12 @@ rsRender();
   var SITE=(/^https?:$/.test(location.protocol)&&!/claude/i.test(location.host))?(/\.netlify\.app$/.test(location.host)?"https://"+location.host.replace(/^.*--/,"")+"/":location.origin+location.pathname):"",CLD="";
   function sc2(){try{return JSON.parse(localStorage.getItem("arkSync")||"{}")}catch(e){return{}}}
   function cloudOn(){var c=sc2();return !!(dc.cloud&&okU(dc.u)&&c.sp&&c.u&&c.k&&c.c&&c.c.length>=8)}
-  var _ds=window.dcSend;window.dcSend=function(t,b){if(cloudOn()&&/^(Imprint|Decay|Adulto|Loja|⭐ Dino vigiado|Servidor (caiu|voltou))/.test(String(t)))return;_ds(t,b)};
+  var _ds=window.dcSend;window.dcSend=function(t,b){if(cloudOn()&&/^(Imprint|Decay|Adulto|Loja|⭐ Dino vigiado|Servidor (caiu|voltou)|Vigia de bases)/.test(String(t)))return;_ds(t,b)};
   function items2(){var now=Date.now(),o=[],H=36e5;
     R.forEach(function(r){try{sync(r)}catch(e){}if(r.done||!r.run||r.accM>=r.T1*60000)return;var iv=ivOf(r)*60000,left=r.T1*60000-r.accM,nm=(r.l?r.l+" ":"")+r.n;
       for(var i=0;i<4;i++){var d=r.rem+i*iv;if(d>left+iv)break;if(now+d>now-3e5)o.push({t:now+d,m:"🥚 Imprint: "+nm+" — hora de fazer o imprint"})}});
     BS.forEach(function(b){if(!b.e)return;var L=bsT(b);[[864e5,"Decay em 24h"],[216e5,"Decay em 6h"],[H,"Decay em 1h"],[0,"Decay"]].forEach(function(x){var t=b.e-x[0];if(t>now)o.push({t:t,m:"🏠 "+x[1]+": "+L+(x[0]?" vai cair":" já pode ter caído")})})});
+    (typeof VG!=="undefined"?VG:[]).forEach(function(v){if(!v.e)return;var L=vgLbl(v);[[H,"cai em 1 hora"],[6e5,"cai em 10 minutos"],[0,"já pode ter caído"]].forEach(function(x){var t=v.e-x[0];if(t>now)o.push({t:t,m:"🔭 Vigia de bases: base em "+L+" "+x[1]})})});
     return o.sort(function(a,b){return a.t-b.t}).slice(0,50)}
   function dev(){var c=sc2();if(c.c==="secure:v1"&&c.d)return Promise.resolve(c.d.a);return crypto.subtle.digest("SHA-256",new TextEncoder().encode("alarm:"+c.c)).then(function(h){return Array.prototype.map.call(new Uint8Array(h),function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
   var pb=false;
