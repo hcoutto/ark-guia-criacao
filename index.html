@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.21">
-<script src="js/core.js?v=2.1.21"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.22">
+<script src="js/core.js?v=2.1.22"></script>
 </head>
 <body>
 <main>
@@ -26,25 +26,14 @@
 <div id="sxb" style="display:none;margin:8px 12px;padding:10px 12px;border-radius:10px;background:#c62828;color:#fff;font-size:.9rem;line-height:1.35"></div>
 <nav id="tabs" aria-label="Seções"></nav>
 <div id="vw" class="card"><label style="display:block;margin-bottom:8px;font-weight:700"><input type="checkbox" id="uidx" style="width:auto"> Visual escuro</label><b>Mostrar na tela</b> <small>(os timers e alarmes continuam rodando mesmo com o painel escondido)</small><div id="vwc" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"></div><button id="vwall" type="button" class="vwall">☰ Ver todas as seções numa tela só</button></div>
-<div class="card" id="cmc">
-  <h2>Meus dinos: cores e status</h2>
-  <div class="imp"><label style="display:block;font-size:.78rem;color:var(--mut)">Atualizar o backup: importe sua biblioteca do Smart Breeding (arquivo .asb, na pasta Documentos)</label>
+<div class="card" id="bib">
+  <h2>Meus dinos</h2>
+  <small style="display:block;margin-bottom:6px;color:var(--mut)">Seus dinos do Smart Breeding. Toque num dino para ver a ficha com status, cores e imagem.</small>
+  <details id="bbimp" style="margin-bottom:8px"><summary style="cursor:pointer;font-size:.88rem;font-weight:600">Importar e sincronizar</summary>
+<div class="imp" style="margin-top:8px"><label style="display:block;font-size:.78rem;color:var(--mut)">Atualizar o backup: importe sua biblioteca do Smart Breeding (arquivo .asb, na pasta Documentos)</label>
   <input id="xfile" type="file" accept=".asb,.json" style="padding:8px">
   <small id="xmsg" style="display:block;margin-top:4px"></small>
   </div>
-  <small id="cminfo" style="display:block;margin-bottom:6px"></small>
-  <label style="font-size:.85rem;color:var(--mut)">Espécie</label>
-  <select id="cmsp" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select>
-  <h3 style="font-size:1rem;margin:14px 0 6px">Meus dinos desta espécie</h3>
-  <div id="cmflt" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
-  <small id="cmcnt" style="display:block;margin-bottom:4px"></small>
-  <div id="cmlist"></div>
-  <label style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:.9rem;font-weight:700"><input type="checkbox" id="cmrt" style="width:auto" checked> Mostrar as cores por região</label>
-  <div id="cmreg"></div>
-  <p class="note">Este é o backup dos seus dinos: vem da biblioteca do Smart Breeding e fica salvo na sua conta. Depois de pegar dinos novos, importe o arquivo .asb de novo no topo desta aba. Só entram dinos adultos com status. Ao domar um dino novo, escolha a cor numa região onde você ainda não tem ela.</p>
-</div>
-<div class="card" id="bib">
-  <h2>Biblioteca</h2>
   <div id="bbw"><b>Última exportação</b> <small id="bbwp"></small><div id="bbwl" style="font-size:.8rem;opacity:.75;margin:2px 0 6px">Última leitura: nenhuma ainda</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="bbult" class="pri" style="width:auto;min-height:0;padding:7px 12px">Última exportação</button><label style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:.85rem">Escolher arquivo exportado<input type="file" id="bbfile" accept=".json,.txt,.ini" style="display:none"></label></div>
    <div id="bbsb" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button id="bbab" style="width:auto;min-height:0;padding:7px 12px;background:#e59d00;color:#111;border:0;font-weight:700">Abrir Smart Breeding</button><small id="bbsy">Sincronização com o .asb: aguardando o pacote do PC</small></div>
@@ -59,10 +48,24 @@
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="fsbc" style="width:auto;min-height:0;padding:6px 12px">Conectar arquivo .asb</button><button id="fsbr" style="width:auto;min-height:0;padding:6px 12px;display:none">Reautorizar</button><button id="fsbx" style="width:auto;min-height:0;padding:6px 12px;display:none">Desconectar</button></div>
     <small id="fsbs" style="display:block;margin-top:6px"></small>
   </div>
-  <div id="bbnv" hidden></div>
+    </details>
+<div id="bbnv" hidden></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><input id="bbq" placeholder="Filtro (nome)" style="flex:1 1 140px"><select id="bbsp"></select><select id="bbsx"><option value="">Todos os sexos</option><option value="1">Machos</option><option value="2">Fêmeas</option></select><select id="bbcd"><option value="">Todos</option><option value="a">Disponíveis</option><option value="c">Em cooldown</option></select><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="bbgr" checked style="width:auto"> Agrupar</label></div>
   <div id="bbtw"><table id="bbt"><thead id="bbth"></thead><tbody id="bbtb"></tbody></table></div>
   <small id="bbcnt"></small>
+  <details id="bbcor" style="margin-top:10px"><summary style="cursor:pointer;font-size:.88rem;font-weight:600">Cores e status por espécie</summary><div style="margin-top:8px">
+  
+  <small id="cminfo" style="display:block;margin-bottom:6px"></small>
+  <label style="font-size:.85rem;color:var(--mut)">Espécie</label>
+  <select id="cmsp" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></select>
+  <h3 style="font-size:1rem;margin:14px 0 6px">Meus dinos desta espécie</h3>
+  <div id="cmflt" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px"></div>
+  <small id="cmcnt" style="display:block;margin-bottom:4px"></small>
+  <div id="cmlist"></div>
+  <label style="display:flex;align-items:center;gap:6px;margin-top:14px;font-size:.9rem;font-weight:700"><input type="checkbox" id="cmrt" style="width:auto" checked> Mostrar as cores por região</label>
+  <div id="cmreg"></div>
+  <p class="note">Este é o backup dos seus dinos: vem da biblioteca do Smart Breeding e fica salvo na sua conta. Depois de pegar dinos novos, importe o arquivo .asb de novo no topo desta aba. Só entram dinos adultos com status. Ao domar um dino novo, escolha a cor numa região onde você ainda não tem ela.</p>
+</div></details>
 </div>
 <div class="card" id="hoje">
   <h2>Hoje<button id="hjqb" type="button" class="ico" aria-label="Buscar em tudo" title="Buscar em tudo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></h2>
@@ -319,9 +322,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.21"></script>
-<script src="js/app.js?v=2.1.21"></script>
-<script src="js/ficha.js?v=2.1.21"></script>
+<script src="js/data.js?v=2.1.22"></script>
+<script src="js/app.js?v=2.1.22"></script>
+<script src="js/ficha.js?v=2.1.22"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
