@@ -1506,7 +1506,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.33",MAX=20,DBP=null;
+  var APPV="2.1.34",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1538,7 +1538,12 @@ rsRender();
   var CK="arkSync",cfg={db:false,sp:true,u:"https://lfuvelqwygqtrubxuoet.supabase.co",k:"sb_publishable_lxEvRR63e4B1OertiuHHMA_VeYiSg_k",c:""};
   try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem(CK)||"{}"))}catch(e){}
   var MARK="secure:v1";if(cfg.c===MARK&&cfg.l&&!cfg.lp)cfg.lp=cfg.l;/* a senha fica só na memória; no aparelho ficam só valores derivados dela */
-  function sc(){try{var o=Object.assign({},cfg);delete o.p;if(o.c!==MARK){delete o.c;delete o.d}localStorage.setItem(CK,JSON.stringify(o))}catch(e){}}
+  function sc(){try{var o=Object.assign({},cfg);delete o.p;if(o.c!==MARK){delete o.c;delete o.d}localStorage.setItem(CK,JSON.stringify(o));if(o.c===MARK&&!window.__lgOut)keepPut(JSON.stringify(o))}catch(e){}}
+  /* cópia do login (só valores derivados, sem a senha) também no IndexedDB, para o app continuar entrando se o navegador apagar o localStorage */
+  function idb(){return new Promise(function(res,rej){if(!window.indexedDB)return rej(new Error("sem idb"));var r=indexedDB.open("arkKeep",1);r.onupgradeneeded=function(){r.result.createObjectStore("kv")};r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}})}
+  function keepPut(v){idb().then(function(db){db.transaction("kv","readwrite").objectStore("kv").put(v,"arkSync")}).catch(function(){})}
+  function keepGet(){return idb().then(function(db){return new Promise(function(res){var q=db.transaction("kv").objectStore("kv").get("arkSync");q.onsuccess=function(){res(q.result||null)};q.onerror=function(){res(null)}})}).catch(function(){return null})}
+  function keepPersist(){try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}}
   function hx(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
   function derive(sec){var E=new TextEncoder();return Promise.all([crypto.subtle.digest("SHA-256",E.encode("id:"+sec)).then(hx),crypto.subtle.digest("SHA-256",E.encode("alarm:"+sec)).then(hx),crypto.subtle.importKey("raw",E.encode(sec),"PBKDF2",false,["deriveKey"]).then(function(m){return crypto.subtle.deriveKey({name:"PBKDF2",salt:E.encode("ark-sync-v1"),iterations:100000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},true,["encrypt","decrypt"])}).then(function(k){return crypto.subtle.exportKey("raw",k)}).then(function(b){return b64(new Uint8Array(b))})]).then(function(a){return{h:a[0],a:a[1],kr:a[2]}})}
   function lock(sec){cfg.c=sec;cfg.d=null;if(!Object.keys(gB()).length)cfg.nf=1;sc();return derive(sec).then(function(d){if(cfg.c!==sec)return;cfg.d=d;cfg.c=MARK;cfg.lp=cfg.l;delete cfg.p;sc();var e=g("spp");if(e){e.value="";e.placeholder="Senha salva com segurança (digite só para trocar)"}run()})}
@@ -1621,16 +1626,17 @@ rsRender();
   /* Tela de entrada: no site publicado só usa quem logou */
   var HOSTED=/^https?:$/.test(location.protocol)&&!/claude/i.test(location.host);
   var lgx=g("lgx");if(lgx){lgx.onclick=function(){if(lgx.dataset.s!=="1"){lgx.dataset.s="1";lgx.textContent="Tocar de novo para confirmar (apaga os dados deste aparelho; ficam salvos na conta)";return}
-    try{(typeof BK!=="undefined"?BK:[]).concat(["arkSync","arkSyncT","arkSyncB","arkSyncUndo","arkRole","arkSeedLj","arkAsbSeen","arkAsbFs","arkDc","arkWa"]).forEach(function(k){localStorage.removeItem(k)})}catch(e){}location.reload()}}
-  function gate(force){
+    try{(typeof BK!=="undefined"?BK:[]).concat(["arkSync","arkSyncT","arkSyncB","arkSyncUndo","arkRole","arkSeedLj","arkAsbSeen","arkAsbFs","arkDc","arkWa"]).forEach(function(k){localStorage.removeItem(k)})}catch(e){}window.__lgOut=1;var done=false;function rl(){if(done)return;done=true;location.reload()}try{var dq=indexedDB.deleteDatabase("arkKeep");dq.onsuccess=dq.onerror=dq.onblocked=rl}catch(e){rl()}setTimeout(rl,1500)}}
+  function gate(force,cred){
     if(!force)return; /* sem tela de login obrigatória: abre quando a pessoa toca em "Criar conta ou entrar" */
     if(g("lgo"))return;var o=mk("div");o.id="lgo";o.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1b3d;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto";document.body.classList.add("lg-lock");
     var b=mk("div");b.style.cssText="width:100%;max-width:360px;background:#142a5e;color:#fff;border:1px solid #2a4a8a;border-radius:14px;padding:20px";
     b.appendChild(mk("h2","ARK – Guia de Criação"));var sm=mk("small","Entre para usar. Seus dados ficam na sua conta e aparecem em qualquer aparelho.");sm.style.display="block";sm.style.margin="6px 0 12px";b.appendChild(sm);
-    function inp(id,ph,type,ac){var e=mk("input");e.id=id;e.placeholder=ph;e.type=type||"text";e.autocomplete=ac||"off";e.autocapitalize="none";e.style.cssText="width:100%;margin-top:8px";b.appendChild(e);return e}
+    var fm=document.createElement("form");fm.method="post";fm.action="#";b.appendChild(fm);
+    function inp(id,ph,type,ac){var e=mk("input");e.id=id;e.name=id==="lgl"?"username":id==="lgp"?"password":"password2";e.placeholder=ph;e.type=type||"text";e.autocomplete=ac||"off";e.autocapitalize="none";e.style.cssText="width:100%;margin-top:8px";fm.appendChild(e);return e}
     var l=inp("lgl","Login (e-mail ou nome de usuário)","text","username"),p=inp("lgp","Senha (mínimo 8 caracteres)","password","current-password"),p2=inp("lgp2","Repita a senha para criar a conta","password","new-password");p2.style.display="none";
-    var msg=mk("div");msg.style.cssText="margin:10px 0;font-size:.9rem;min-height:1.2em";b.appendChild(msg);
-    var go=mk("button","Entrar");go.className="pri";go.style.cssText="width:100%";b.appendChild(go);
+    var msg=mk("div");msg.style.cssText="margin:10px 0;font-size:.9rem;min-height:1.2em";fm.appendChild(msg);
+    var go=mk("button","Entrar");go.type="submit";go.className="pri";go.style.cssText="width:100%";fm.appendChild(go);
     var cr=mk("button","Criar conta");cr.style.cssText="width:100%;margin-top:8px;display:none;border:1px solid var(--bd);background:transparent;color:inherit;border-radius:8px;padding:10px;cursor:pointer";b.appendChild(cr);
     var nt=mk("small","Não há recuperação de senha: anote a sua. Os dados são criptografados com ela.");nt.style.cssText="display:block;margin-top:12px;opacity:.8";b.appendChild(nt);
     var cx=mk("button","Agora não");cx.style.cssText="width:100%;margin-top:8px;border:0;background:transparent;color:inherit;opacity:.8;padding:8px;cursor:pointer";cx.onclick=function(){o.remove();document.body.classList.remove("lg-lock");document.body.style.overflow=""};b.appendChild(cx);
@@ -1642,16 +1648,20 @@ rsRender();
       if(cfg.lp&&lv.toLowerCase()!==String(cfg.lp).toLowerCase()&&Object.keys(gB()).length){msg.textContent="Este aparelho está com os dados da conta "+cfg.lp+". Para usar outro login aqui, toque em Sair da conta em Config primeiro.";return}
       busy2=true;msg.textContent="Entrando…";var old={l:cfg.l,p:cfg.p,c:cfg.c};cfg.l=lv;cfg.p=pv;cfg.c=lv.toLowerCase()+"|"+pv;
       rid().then(function(h){return rpc("ark_login",{p_h:h,p_login:lv,p_create:!!create})}).then(function(r){
-        if(r==="ok"||r==="created"){cfg.sp=true;var sec=cfg.c;var a=g("spl");if(a)a.value=cfg.l;o.remove();document.body.classList.remove("lg-lock");document.body.style.overflow="";first=true;st("spst",r==="created"?"Conta criada. Sincronizando…":"Entrou. Sincronizando…");lock(sec);setTimeout(banner2,1500);return}
+        if(r==="ok"||r==="created"){try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:lv,password:pv,name:lv})).catch(function(){})}catch(e){}keepPersist();cfg.sp=true;var sec=cfg.c;var a=g("spl");if(a)a.value=cfg.l;o.remove();document.body.classList.remove("lg-lock");document.body.style.overflow="";first=true;st("spst",r==="created"?"Conta criada. Sincronizando…":"Entrou. Sincronizando…");lock(sec);setTimeout(banner2,1500);return}
         cfg.l=old.l;cfg.p=old.p;cfg.c=old.c||"";
         if(r==="wrong")msg.textContent="Senha incorreta para esse login.";
         else{msg.textContent="Conta não encontrada. Repita a senha e toque em Criar conta.";p2.style.display="block";cr.style.display="block"}
       }).catch(function(e){cfg.l=old.l;cfg.p=old.p;cfg.c=old.c||"";msg.textContent="Não consegui conectar: "+(e&&e.message||e)}).then(function(){busy2=false})}
-    go.onclick=function(){send(false)};cr.onclick=function(){send(true)};
-    [l,p,p2].forEach(function(e){e.onkeydown=function(ev){if(ev.key==="Enter")send(p2.style.display!=="none"&&p2.value?true:false)}});
+    fm.onsubmit=function(ev){ev.preventDefault();send(p2.style.display!=="none"&&p2.value?true:false)};cr.type="button";cr.onclick=function(){send(true)};
+    if(cred&&cred.id&&cred.password){l.value=cred.id;p.value=cred.password;send(false);return}
     setTimeout(function(){l.focus()},100)}
   try{if(cfg.c&&cfg.c!==MARK){lock(cfg.c)}else if(cfg.p){delete cfg.p;sc()}if(cfg.c===MARK){var pe=g("spp");if(pe)pe.placeholder="Senha salva com segurança (digite só para trocar)"}}catch(e){}
   banner2();gate();
+  if(cfg.c===MARK){keepPersist();try{keepPut(localStorage.getItem(CK))}catch(e){}}
+  else{keepGet().then(function(v){var o=null;try{o=JSON.parse(v||"null")}catch(e){}
+    if(o&&o.c===MARK&&o.d&&!sessionStorage.getItem("arkKeepTry")){sessionStorage.setItem("arkKeepTry","1");if(!Object.keys(gB()).length)o.nf=1;localStorage.setItem(CK,JSON.stringify(o));location.reload();return}
+    if(window.PasswordCredential&&navigator.credentials)navigator.credentials.get({password:true,mediation:"silent"}).then(function(c){if(c&&c.password&&!(cfg.c===MARK))gate(true,c)}).catch(function(){})})}
   if(!(window.claude&&claude.use)){var l=g("sbon");if(l){l.disabled=true;st("sbst","Só aparece aqui quando o app é aberto pelo Claude.")}}
   setTimeout(run,2500);setInterval(run,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)run()});
 })();
