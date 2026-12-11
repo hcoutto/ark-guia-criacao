@@ -1,6 +1,6 @@
 /* ARK – Guia de Criação: guarda o app no aparelho para abrir rápido e sem internet.
    Só guarda os arquivos do próprio app. Dados de fora (Supabase, lojas, notícias, taxas) sempre vêm da internet. */
-var V="ark-2.1.15";
+var V="ark-2.1.16";
 var APP=["./","index.html","css/app.css","js/core.js","js/data.js","js/app.js","js/ficha.js","js/spdata.json","manifest.webmanifest",
   "icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/favicon-32.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(APP)}).then(function(){return self.skipWaiting()}))});

@@ -125,7 +125,11 @@ function vgParse(t){t=String(t||"");var o={},m=t.match(/(?:demolish\s*in|demoli\
   if(m){var p=m[1].split(":").map(function(x){return+x.trim()});while(p.length<4)p.unshift(0);o.ms=((p[0]*24+p[1])*60+p[2])*60000+p[3]*1000}
   var w=t.match(/owner\s*:\s*([^\n\r]+?)(?=\s*(demolish|health|offline|$))/i);if(w)o.ow=w[1].trim();
   var s=t.match(/^\s*([^\n:]+?)\s*(\(locked\)|\(unlocked\))?\s*(\n|health)/i);if(s&&!/demolish|owner/i.test(s[1]))o.st=s[1].trim();return o}
-function vgLbl(v){return (v.st?v.st+" · ":"")+(v.m||"Mapa?")+(v.s?" · "+v.s:"")+((v.la!==""&&v.la!=null)?" · "+v.la+"/"+v.lo:"")}
+function vgLbl(v){return [v.st,v.s?(/^\d+$/.test(v.s)?"Servidor "+v.s:v.s):"",v.m,(v.la!==""&&v.la!=null)?v.la+"/"+v.lo:""].filter(Boolean).join(" · ")||"Base"}
+/* campo do timer: digita só números e o app põe os dois-pontos (DD:HH:MM:SS, como no jogo); colar a placa também funciona */
+function vgFmt(ms){var t=Math.round(ms/1000),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),x=t%60,p=function(n){return(n<10?"0":"")+n};return p(d)+":"+p(h)+":"+p(m)+":"+p(x)}
+function vgMs(v){v=String(v||"");if(/[a-z]/i.test(v))return vgParse(v).ms;var a=v.split(":").filter(function(x){return x!==""}).map(Number);if(!a.length||a.some(isNaN))return null;while(a.length<4)a.push(0);return((a[0]*24+a[1])*60+a[2])*60000+a[3]*1000}
+function vgMap(n){n=String(n||"").match(/\d{3,5}/);if(!n)return"";var e=typeof SS!=="undefined"&&SS.st[n[0]];if(e&&e.map)return e.map;var b=(typeof BS!=="undefined"?BS:[]).filter(function(x){return String(x.s||"").indexOf(n[0])>=0&&x.m})[0];return b?b.m:""}
 function vgBuild(){var el=g("vgl");if(!el)return;el.innerHTML="";VGR={};VGD=false;
   VG.slice().sort(function(a,b){return a.e-b.e}).forEach(function(v){var box=mk("div",null,"dl"),o={box:box};VGR[v.id]=o;
     box.appendChild(mk("div",vgLbl(v)));var mt=VGM[v.mt]||["?",0];if(v.n){box.appendChild(mk("small",v.n)).style.display="block"}
@@ -144,13 +148,15 @@ function vgTick(){if(VGD)vgBuild();VG.forEach(function(v){var o=VGR[v.id];if(!o)
   chk("vg"+v.id+":"+v.e+":1",ms<=36e5,"Vigia de bases","Base em "+L+" cai em menos de 1 hora","Base vigiada vai cair");
   chk("vg"+v.id+":"+v.e+":0",ms<=0,"Vigia de bases","Base em "+L+" já pode ter caído","Base vigiada caiu")})}
 window.addEventListener("storage",function(e){if(e.key==="arkVigia"){try{VG=JSON.parse(e.newValue||"[]")||[]}catch(x){}VGD=true}});
-if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){var e=g(i);return e?e.value.trim():""},mp=V("vgm");if(!mp&&!V("vgla")){ring("Vigia de bases","preencha o mapa ou as coordenadas",true);return}
-  if(vgParse(V("vgdi")).ms==null){g("vgdp").textContent="Digite o Demolish In que o jogo mostra (dias:horas:minutos:segundos).";g("vgdi").focus();return}
-  var mt=g("vgmt")?g("vgmt").value:"m",q=vgParse(V("vgdi")),left=q.ms!=null?q.ms:dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
-  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),st:V("vgst")||q.st||"",ow:V("vgow")||q.ow||"",e:e,a:now});g("vgdp").textContent="";["vgla","vglo","vgn","vgd","vgh","vgmi","vgdi","vgst","vgow"].forEach(function(i){var e=g(i);if(e)e.value=""});svg2();vgTick()};
-if(g("vgdi"))g("vgdi").oninput=function(){var q=vgParse(this.value),p=g("vgdp");
-  p.textContent=q.ms!=null?"Cai em "+cd(q.ms)+" · "+new Date(Date.now()+q.ms).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):(this.value.trim()?"Não entendi o tempo. Use dias:horas:minutos:segundos, ex.: 05:12:09:46":"")};
-vgTick();setInterval(vgTick,1000);
+if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){var e=g(i);return e?e.value.trim():""},mp=vgMap(V("vgs"));if(!V("vgs")&&!V("vgla")){ring("Vigia de bases","preencha o servidor ou a localização",true);return}
+  var tm=vgMs(V("vgdi"));if(tm==null||tm<=0){g("vgdp").textContent="Digite o Demolish In que o jogo mostra (dias:horas:minutos:segundos).";g("vgdi").focus();return}
+  var mt=g("vgmt")?g("vgmt").value:"m",q=Object.assign(vgParse(g("vgdi").dataset.plate||""),{ms:tm}),left=q.ms!=null?q.ms:dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
+  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),st:V("vgst")||q.st||"",ow:V("vgow")||q.ow||"",e:e,a:now});g("vgdp").textContent="";g("vgdi").dataset.plate="";["vgla","vglo","vgn","vgd","vgh","vgmi","vgdi","vgst","vgow"].forEach(function(i){var e=g(i);if(e)e.value=""});svg2();vgTick()};
+if(g("vgdi"))g("vgdi").oninput=function(){var raw=this.value,p=g("vgdp"),ms;
+  if(/[a-z]/i.test(raw)){ms=vgParse(raw).ms;this.dataset.plate=raw;if(ms!=null)this.value=vgFmt(ms)}
+  else{var d=raw.replace(/\D/g,"").slice(0,8);this.value=(d.match(/.{1,2}/g)||[]).join(":");ms=d.length?vgMs(this.value):null}
+  p.textContent=ms?"Cai em "+cd(ms)+" · "+new Date(Date.now()+ms).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):""};
+setInterval(vgTick,1000);
 var SV=[];try{SV=JSON.parse(localStorage.getItem("arkSave")||"[]")}catch(e){}
 function ssv2(){try{localStorage.setItem("arkSave",JSON.stringify(SV))}catch(e){}}
 function svRe(n){return new RegExp("(^|\\D)"+n+"(\\D|$)")}
@@ -1153,7 +1159,7 @@ function sbase(){try{localStorage.setItem("arkBase",JSON.stringify({m:g("mat").v
 rdBase();
 ["mat","hat","cud"].forEach(function(i){g(i).addEventListener("input",function(){if(g(i).disabled)return;rdBase();sbase();show();stt()})});
 revl();stt();show();
-rb();rd();rs();rt();FIRST=false;
+rb();rd();rs();rt();vgTick();FIRST=false;
 ljCheck();setInterval(function(){ljCheck()},180000);
 setInterval(function(){rd();rs();rt();stt()},1000);
 setInterval(function(){show();revl()},60000);
@@ -1458,7 +1464,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.15",MAX=20,DBP=null;
+  var APPV="2.1.16",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
