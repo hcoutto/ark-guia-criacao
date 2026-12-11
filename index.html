@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.17">
-<script src="js/core.js?v=2.1.17"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.18">
+<script src="js/core.js?v=2.1.18"></script>
 </head>
 <body>
 <main>
@@ -185,8 +185,9 @@
     <input id="vgla" type="number" step="any" placeholder="Lat (ex.: 50.1)">
     <input id="vglo" type="number" step="any" placeholder="Lon (ex.: 60.5)">
   </div>
-  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Demolish In (dias:horas:min:seg). Digite só os números</label>
-  <input id="vgdi" placeholder="00:00:00:00" inputmode="numeric" autocomplete="off" style="font-size:1.4rem;letter-spacing:.08em;text-align:center;font-variant-numeric:tabular-nums">
+  <label style="display:block;margin-top:8px;font-size:.78rem;color:var(--mut)">Demolish In do jogo. Digite os números e ele pula sozinho (vazio = 0)</label>
+  <div id="vgbx" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><div style="text-align:center"><input id="vgb0" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="3" style="text-align:center;font-size:1.4rem;font-variant-numeric:tabular-nums;padding:8px 4px"><small style="color:var(--mut)">dias</small></div><div style="text-align:center"><input id="vgb1" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="3" style="text-align:center;font-size:1.4rem;font-variant-numeric:tabular-nums;padding:8px 4px"><small style="color:var(--mut)">horas</small></div><div style="text-align:center"><input id="vgb2" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="3" style="text-align:center;font-size:1.4rem;font-variant-numeric:tabular-nums;padding:8px 4px"><small style="color:var(--mut)">min</small></div><div style="text-align:center"><input id="vgb3" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="3" style="text-align:center;font-size:1.4rem;font-variant-numeric:tabular-nums;padding:8px 4px"><small style="color:var(--mut)">seg</small></div></div>
+  <input id="vgdi" type="hidden">
   <small id="vgdp" style="display:block;margin-top:4px;color:var(--mut)"></small>
   <button class="pri" id="vgadd">Vigiar esta base</button>
   <div id="vgl"></div>
@@ -317,9 +318,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.17"></script>
-<script src="js/app.js?v=2.1.17"></script>
-<script src="js/ficha.js?v=2.1.17"></script>
+<script src="js/data.js?v=2.1.18"></script>
+<script src="js/app.js?v=2.1.18"></script>
+<script src="js/ficha.js?v=2.1.18"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
