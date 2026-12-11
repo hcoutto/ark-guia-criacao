@@ -644,7 +644,7 @@ function ljColors(){
     var st=nums.map(function(n){return{n:n,have:!!own[n]}});
     rows.push({c:c,sp:sp,st:st,J:J,nw:st.filter(function(x){return !x.have}).length+J.stats.filter(function(x){return !x.have}).length})});
   rows.sort(function(a,b){return (b.nw>0)-(a.nw>0)||(b.c.c>0)-(a.c.c>0)||(a.c.n<b.c.n?-1:1)});
-  g("lcinfo").textContent=!qs&&ids.length?"Pesquise o dino que você quer comprar para ver só ele, com o aviso e o botão da loja.":!ids.length?"Toque em ↻ para verificar a loja primeiro.":rows.length?rows.length+(rows.length>1?" dinos encontrados.":" dino encontrado."):(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
+  g("lcinfo").textContent=!qs&&ids.length?"":!ids.length?"Toque em ↻ para verificar a loja primeiro.":rows.length?rows.length+(rows.length>1?" dinos encontrados.":" dino encontrado."):(qs?"Nenhum item encontrado para “"+g("lcq").value.trim()+"”.":"Nenhum item com número de cor encontrado.");
   rows.forEach(function(r){var box=mk("div",null,"dl");
     var h=mk("div",r.c.n);h.style.fontWeight="700";box.appendChild(h);
     box.appendChild(mk("small","Loja "+(r.c.s||"Doon")+" · "+(r.c.en&&r.c.c>0?"em estoque "+r.c.c+"/"+r.c.t:"sem estoque")+(r.sp>=0?" · comparando com seus "+AS.sp[r.sp]:" · espécie não reconhecida: comparando com todos os seus dinos"))).style.display="block";
@@ -655,10 +655,10 @@ function ljColors(){
     var inSt=!!(r.c.en&&r.c.c>0),stS=ljStores().filter(function(x){return x.k===(r.c.s||"Doon")})[0];if(inSt&&stS&&stS.ch){var a=document.createElement("a");a.href="https://streamelements.com/"+encodeURIComponent(stS.ch)+"/store";a.target="_blank";a.rel="noopener";a.textContent="Abrir na loja "+stS.k+" ↗";a.title="Abre a loja; procure “"+r.c.n+"” e resgate com a sua conta";a.style.cssText="display:inline-block;margin-top:6px;padding:6px 12px;border-radius:8px;background:var(--ac);color:var(--bg);font-weight:600;text-decoration:none;font-size:.85rem";
       a.onclick=function(){try{navigator.clipboard&&navigator.clipboard.writeText(r.c.n)}catch(e){}};a.textContent="🛒 Comprar na loja "+stS.k+" ↗";box.appendChild(a)}
     var wnm=ljBase(r.c.n)||(r.sp>=0?AS.sp[r.sp]:r.c.n),ja=ljWatching(wnm),wb=mk("button",ja?"✓ Vigiando":"⭐ Vigiar");wb.style.cssText="display:inline-block;margin:6px 0 0 6px;padding:6px 12px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);font-weight:600;font-size:.85rem;width:auto;min-height:0;cursor:pointer";wb.disabled=ja;wb.title="Avisa quando "+wnm+" entrar ou voltar ao estoque";if(!inSt)wb.style.marginLeft="0";
-    wb.onclick=function(){ljWatchAdd(wnm);wb.textContent="✓ Vigiando";wb.disabled=true};box.appendChild(wb);
+    wb.onclick=function(){ljPick(wnm,wb)};box.appendChild(wb);
     if(inSt&&stS&&stS.ch)box.appendChild(mk("small","Comprar abre a loja e copia o nome do dino para colar na busca de lá. O resgate é você quem faz.")).style.cssText="display:block;opacity:.7;margin-top:4px";
     el.appendChild(box)});
-  if(qs&&!rows.length){var raw=g("lcq").value.trim(),ja2=ljWatching(raw),wb2=mk("button",ja2?"✓ Já está vigiando “"+raw+"”":"⭐ Vigiar “"+raw+"” e avisar quando chegar");wb2.disabled=ja2;wb2.style.cssText="margin-top:6px;padding:8px 12px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);font-weight:600;width:auto;min-height:0;cursor:pointer";wb2.onclick=function(){ljWatchAdd(raw);wb2.textContent="✓ Vigiando “"+raw+"”";wb2.disabled=true};el.appendChild(wb2)}
+  if(qs&&!rows.length){var raw=g("lcq").value.trim(),ja2=ljWatching(raw),wb2=mk("button",ja2?"✓ Já está vigiando “"+raw+"”":"⭐ Vigiar “"+raw+"” e avisar quando chegar");wb2.disabled=ja2;wb2.style.cssText="margin-top:6px;padding:8px 12px;border-radius:8px;border:1px solid var(--ac);background:transparent;color:var(--ac);font-weight:600;width:auto;min-height:0;cursor:pointer";wb2.onclick=function(){ljPick(raw,wb2)};el.appendChild(wb2)}
 }
 try{var ls0=localStorage.getItem("arkLcs");if(ls0)g("lcs").value=ls0}catch(e){}
 g("lcs").onchange=function(){try{localStorage.setItem("arkLcs",g("lcs").value)}catch(e){}ljColors()};if(g("lck"))g("lck").oninput=function(){var o=g("lckr");o.innerHTML="";var t=g("lck").value.trim();if(!t||typeof AS==="undefined"||!AS||!AS.lib)return;o.appendChild(ljBox(ljJudge(t,"")))};g("lcst").onchange=ljColors;g("lcq").oninput=ljColors;
@@ -766,14 +766,21 @@ function ljBase(n){var w=String(n||"").replace(/[^\wÀ-ÿ\s-]/g," ").split(/\s+/
   document.body.appendChild(dl);q.setAttribute("list","lcql")})();
 function ljWatching(v){v=String(v||"").trim().toLowerCase();return !!v&&LJ.wl.some(function(y){return wn(y).toLowerCase()===v&&!wc(y)})}
 function ljWatchAdd(v){v=String(v||"").trim();if(!v||ljWatching(v))return;LJ.wl.push(v);slj();ljRender()}
-function lwadd(){
-  var v=g("lwn").value.trim();if(!v)return;
-  var c=lwCol(g("lwc").value);if(c<0){g("lwm").textContent="Não reconheci essa cor. Digite o número (ex.: 245) ou escolha na lista.";return}
+function lwAdd2(v,ct,me){v=String(v||"").trim();me=me||g("lwm");if(!v)return false;
+  var c=lwCol(ct||"");if(c<0){me.textContent="Não reconheci essa cor. Digite o número (ex.: 245) ou escolha na lista.";return false}
   var w=c?{n:v,c:c}:v;
   g("lwm").textContent=wHave(w)?"⚠ Atenção: você já tem um "+v+" com a cor "+c+" "+(ASB_COL[c]?ASB_COL[c][0]:"")+" na sua biblioteca. Adicionei mesmo assim; remova se não quiser.":"";
   if(!LJ.wl.some(function(y){return wn(y).toLowerCase()===v.toLowerCase()&&wc(y)===c}))LJ.wl.push(w);
-  g("lwn").value="";g("lwc").value="";slj();ljRender()
-}
+  slj();ljRender();return true}
+function lwadd(){if(lwAdd2(g("lwn").value,g("lwc").value)){g("lwn").value="";g("lwc").value=""}}
+function ljPick(nm,btn){var nx=btn.nextSibling;if(nx&&nx.className==="ljpk"){nx.remove();return}
+  var d=mk("div");d.className="ljpk";d.style.cssText="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px";
+  var i=document.createElement("input");i.setAttribute("list","lwcl");i.placeholder="Cor (opcional: 245 ou Gold)";i.autocomplete="off";i.style.cssText="flex:1 1 160px";
+  var b=mk("button","Vigiar "+nm);b.style.cssText="flex:none;width:auto;min-height:0;padding:8px 12px;border-radius:8px;background:var(--ac);color:var(--bg);font-weight:600;border:0;cursor:pointer";
+  var e=mk("small");e.style.cssText="display:block;width:100%;color:#c0392b";
+  function go(){e.textContent="";lwAdd2(nm,i.value,e)}
+  b.onclick=go;i.addEventListener("keydown",function(k){if(k.key==="Enter")go()});
+  d.appendChild(i);d.appendChild(b);d.appendChild(e);btn.parentNode.insertBefore(d,btn.nextSibling);try{i.focus()}catch(x){}}
 g("lwa").onclick=lwadd;g("lwn").addEventListener("keydown",function(e){if(e.key==="Enter")lwadd()});
 ljRender();
 var SS={on:true,key:"",man:[],st:{}};try{var s0=JSON.parse(localStorage.getItem("arkSrvSt")||"null");if(s0)SS=Object.assign(SS,s0)}catch(e){}
@@ -1492,7 +1499,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.28",MAX=20,DBP=null;
+  var APPV="2.1.29",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
