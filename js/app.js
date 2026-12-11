@@ -669,15 +669,15 @@ function ljRender(){
   g("ldst").textContent=LJ.err?"Erro: "+LJ.err:LJ.t?"Última verificação: "+ldt(LJ.t)+" · "+Object.keys(LJ.st).length+" itens acompanhados":"Ainda não verificada.";
   var wl=g("lwl");wl.innerHTML="";
   LJ.wl.forEach(function(w){
-    var box=mk("div",null,"dl"),h=mk("div");h.style.cssText="display:flex;justify-content:space-between;gap:8px;font-weight:700;align-items:center";h.appendChild(document.createTextNode("⭐ "+wLabel(w)));
-    var x=mk("button","Remover");x.style.cssText="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:2px 8px;font-size:.75rem;cursor:pointer";
-    x.onclick=function(){LJ.wl=LJ.wl.filter(function(y){return y!==w});slj();ljRender()};h.appendChild(x);box.appendChild(h);
-    if(wHave(w)){var wb=mk("small","⚠ você já tem essa cor na sua biblioteca");wb.style.cssText="display:block;color:#ffb84d";box.appendChild(wb)}
-    var m=Object.keys(LJ.cs).filter(function(id){return wMatch(w,LJ.cs[id].n,LJ.cs[id].d)});
-    if(!m.length)box.appendChild(mk("small",wc(w)?"Nenhum item da loja com esse dino e essa cor agora.":"Nenhum item da loja com esse nome agora."));
-    m.forEach(function(id){var c=LJ.cs[id],up=LJ.up[id];
-      box.appendChild(mk("small",c.n+": "+(c.en&&c.c>0?"em estoque "+c.c+"/"+c.t:"sem estoque")+" · último reabastecimento: "+(up?ldt(up):"ainda não visto pelo app"))).style.display="block"});
-    wl.appendChild(box)});
+    var m=Object.keys(LJ.cs).filter(function(id){return wMatch(w,LJ.cs[id].n,LJ.cs[id].d)}),ins=m.filter(function(id){var c=LJ.cs[id];return c.en&&c.c>0});
+    var st=!m.length?"não está na loja":ins.length?(ins.length>1?ins.length+" itens em estoque":"em estoque "+LJ.cs[ins[0]].c+"/"+LJ.cs[ins[0]].t):"sem estoque";
+    var row=mk("div");row.className="lwr";row.style.cssText="display:flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--bd);border-radius:8px;margin-top:4px;font-size:.85rem";
+    var nm=mk("span","⭐ "+wLabel(w));nm.style.cssText="font-weight:600;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";row.appendChild(nm);
+    var sb=mk("span",(wHave(w)?"⚠ já tem · ":"")+st);sb.style.cssText="flex:none;font-size:.78rem;color:"+(ins.length?"var(--ac)":"var(--mut)")+";font-weight:"+(ins.length?"700":"400");row.appendChild(sb);
+    row.title=m.map(function(id){var c=LJ.cs[id],up=LJ.up[id];return c.n+": "+(c.en&&c.c>0?"em estoque "+c.c+"/"+c.t:"sem estoque")+" · reabastecido: "+(up?ldt(up):"ainda não visto")}).join("\n")||"Nenhum item da loja com esse nome agora.";
+    var x=mk("button","✕");x.title="Parar de vigiar";x.setAttribute("aria-label","Parar de vigiar "+wLabel(w));x.style.cssText="flex:none;width:26px;height:26px;min-height:0;padding:0;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:6px;font-size:.75rem;cursor:pointer";
+    x.onclick=function(){LJ.wl=LJ.wl.filter(function(y){return y!==w});slj();ljRender()};row.appendChild(x);
+    wl.appendChild(row)});
   var el=g("lhist");el.innerHTML="";
   if(!LJ.hist.length)el.appendChild(mk("small","Nenhuma novidade registrada ainda."));
   LJ.hist.slice(0,15).forEach(function(h){var d=mk("div",null,"dl");d.appendChild(mk("div",(h.w?"⭐ ":"")+h.l+": "+h.n));d.appendChild(mk("small",h.k+" · adicionado "+ldw(h.t)+(h.p?" · reabastecimento anterior: "+ldw(h.p):"")));el.appendChild(d)});
@@ -761,9 +761,13 @@ function ljBase(n){var w=String(n||"").replace(/[^\wÀ-ÿ\s-]/g," ").split(/\s+/
   while(i<w.length&&/^(clone|clones|casal|casaj|casais|par|kit|de|do|da|dos|das)$/i.test(w[i]))i++;
   for(;i<w.length;i++){if(/\d/.test(w[i])||/^(f|m|femea|fêmea|macho|level|lvl|lv|nivel|nível|solido|sólido|solid|hp|st|dm|com|e|x)$/i.test(w[i]))break;o.push(w[i])}
   return o.join(" ").toLowerCase().replace(/(^|\s)\S/g,function(m){return m.toUpperCase()})}
-(function(){var q=g("lcq");if(!q)return;var dl=document.createElement("datalist");dl.id="lcql";var seen={};
-  L.map(function(d){return d.n}).concat(typeof AS!=="undefined"&&AS&&AS.sp?AS.sp:[]).forEach(function(n){var k=ljNorm(n);if(!n||seen[k])return;seen[k]=1;var o=document.createElement("option");o.value=n;dl.appendChild(o)});
-  document.body.appendChild(dl);q.setAttribute("list","lcql")})();
+(function(){var q=g("lcq");if(!q)return;q.removeAttribute("list");
+  function names(){var seen={},o=[];L.map(function(d){return d.n}).concat(typeof AS!=="undefined"&&AS&&AS.sp?AS.sp:[]).forEach(function(n){var k=ljNorm(n);if(!n||seen[k])return;seen[k]=1;o.push(n)});return o}
+  window.ljSuggest=function(t){var k=ljNorm(t);if(k.length<2)return "";var c=names().filter(function(n){return ljNorm(n).indexOf(k)===0});c.sort(function(a,b){return a.length-b.length||(a<b?-1:1)});return c[0]||""};
+  q.addEventListener("input",function(e){if(e.inputType&&e.inputType.indexOf("delete")===0)return;var t=q.value,s=ljSuggest(t);
+    if(s&&s.length>t.length&&q.selectionEnd===t.length){q.value=t+s.slice(t.length);try{q.setSelectionRange(t.length,q.value.length)}catch(x){}ljColors()}},true);
+  q.addEventListener("keydown",function(e){if((e.key==="Tab"||e.key==="Enter"||e.key==="ArrowRight")&&q.selectionStart<q.selectionEnd&&q.selectionEnd===q.value.length){e.preventDefault();q.setSelectionRange(q.value.length,q.value.length)}});
+  })();
 function ljWatching(v){v=String(v||"").trim().toLowerCase();return !!v&&LJ.wl.some(function(y){return wn(y).toLowerCase()===v&&!wc(y)})}
 function ljWatchAdd(v){v=String(v||"").trim();if(!v||ljWatching(v))return;LJ.wl.push(v);slj();ljRender()}
 function lwAdd2(v,ct,me){v=String(v||"").trim();me=me||g("lwm");if(!v)return false;
@@ -1499,7 +1503,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.29",MAX=20,DBP=null;
+  var APPV="2.1.30",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
