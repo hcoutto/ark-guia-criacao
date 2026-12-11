@@ -823,7 +823,10 @@ function sxParse(txt,title){
     doom=/(we['’]?ll|we will|will) be sunsetting|will be sunset|sunsetting these|the following servers will|will be (removed|taken offline|shut ?down|decommissioned|deleted|retired)|to be (removed|sunset|deleted)|phase[- ]?out list|shutting down the following/gi;
   while(m=safe.exec(txt))mk.push([m.index,0]);while(m=doom.exec(txt))mk.push([m.index,1]);mk.sort(function(a,b){return a[0]-b[0]});
   var dflt=SXT.test(title||"")?1:0,dd=[];
-  while(m=re.exec(txt)){var p=m.index,k=dflt,kp=-1;mk.forEach(function(x){if(x[0]<p){k=x[1];kp=x[0]}});var n=m[2],nm=(m[1]+m[2]).replace(/^SUNSET[- ]?/i,"");
+  var last=-1e9,lk=0,lkp=-1;
+  while(m=re.exec(txt)){var p=m.index,k=0,kp=-1,mp=-1e9;mk.forEach(function(x){if(x[0]<p){k=x[1];kp=x[0];mp=x[0]}});
+    /* só conta nomes em sequência logo depois do aviso (lista da citação); nome solto mais longe (ex.: barra lateral) não conta */
+    if(mp>last&&p-mp<400){lk=k;lkp=kp}else if(p-last<300){k=lk;kp=lkp}else{k=mp<0&&dflt&&p-last>=300&&last<0?dflt:0;kp=-1;lk=k;lkp=kp}last=p+m[0].length;var n=m[2],nm=(m[1]+m[2]).replace(/^SUNSET[- ]?/i,"");
     if(!out[n])out[n]=[];if(!out[n].some(function(o){return o.nm===nm&&o.k===k}))out[n].push({nm:nm,k:k,kp:kp})}
   var dt={};mk.filter(function(x){return x[1]}).forEach(function(x){var d=nwDates(txt.slice(Math.max(0,x[0]-120),x[0]+260),Date.now());if(d[0])dt[x[0]]=d[0]});
   var td=nwDates(title||"",Date.now())[0]||0;Object.keys(out).forEach(function(n){out[n].forEach(function(o){o.d=dt[o.kp]||td})});
@@ -837,13 +840,16 @@ function sxHits(){var ns=ssNums(),hits=[];Object.keys(SX.top).forEach(function(u
   return hits.sort(function(a,b){return(a.d||9e15)-(b.d||9e15)})}
 function sxCheck(manual){
   if(SXB)return;if(!manual&&Date.now()-SX.t<6*36e5)return;SXB=true;SXE="";
-  nwTxt("https://survivetheark.com/index.php?/forums/forum/6-announcements/").then(function(h){
-    var L=nwList(h).filter(function(x){return /\/topic\//.test(x.u)&&SXT.test(x.t)});
-    (typeof NW!=="undefined"?NW.items:[]).forEach(function(i){if(SXT.test(i.t)&&!L.some(function(x){return x.u===i.u}))L.push({u:i.u,t:i.t,d:i.d})});
-    L.sort(function(a,b){return(b.d||0)-(a.d||0)});L=L.slice(0,6);
+  var ok=0;nwTxt("https://survivetheark.com/index.php?/forums/forum/6-announcements/").then(function(h){ok++;return nwList(h)},function(){return[]}).then(function(L0){
+    var L=L0.filter(function(x){return /\/topic\//.test(x.u)&&SXT.test(x.t)});
+    /* a lista costuma vir dentro do Community Crunch (ex.: "On November 29th, we'll be sunsetting these inactive servers:") */
+    return nwTxt("https://survivetheark.com/index.php?/articles.html/").then(function(h){ok++;return nwList(h)},function(){return[]}).then(function(A){if(!ok&&!(typeof NW!=="undefined"&&NW.items.length))throw new Error("não consegui ler o fórum oficial");
+    var C=A.filter(function(x){return /articles\.html\//.test(x.u)&&(/community crunch/i.test(x.t)||SXT.test(x.t))});
+    (typeof NW!=="undefined"?NW.items:[]).forEach(function(i){if((SXT.test(i.t)||/community crunch/i.test(i.t))&&!C.some(function(x){return x.u===i.u}))C.push({u:i.u,t:i.t,d:i.d})});
+    C.sort(function(a,b){return(b.d||0)-(a.d||0)});L.sort(function(a,b){return(b.d||0)-(a.d||0)});L=L.slice(0,4).concat(C.slice(0,5));
     return L.reduce(function(pr,x){return pr.then(function(){var o=SX.top[x.u];if(o&&o.s&&Date.now()-o.c<864e5)return;
-      return nwTxt(x.u).then(function(hh){var d=nwDoc(hh),e=d.querySelector('[data-role="commentContent"]')||d.querySelector(".ipsType_richText");
-        var tx=e?sxText(e.innerHTML):sxText(hh);SX.top[x.u]={ti:x.t,d:(x.d||0)*1000,c:Date.now(),s:sxParse(tx,x.t)}}).catch(function(){})})},Promise.resolve()).then(function(){return L.length})
+      return nwTxt(x.u).then(function(hh){var d=nwDoc(hh),e=d.querySelector('article [data-role="commentContent"],[data-role="commentContent"],article .ipsType_richText,.ipsType_richText,.ipsRichText');
+        var tx=e?sxText(e.innerHTML):sxText(hh);SX.top[x.u]={ti:x.t,d:(x.d||0)*1000,c:Date.now(),s:sxParse(tx,x.t)}}).catch(function(){})})},Promise.resolve()).then(function(){return L.length})})
   }).then(function(n){SX.t=Date.now();var ks=Object.keys(SX.top);if(ks.length>12)ks.sort(function(a,b){return SX.top[a].c-SX.top[b].c}).slice(0,ks.length-12).forEach(function(k){delete SX.top[k]});SX.nt=n;sxs()})
   .catch(function(e){SXE=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"não consegui ler o fórum oficial":e.message})
   .then(function(){SXB=false;sxAlert();ssRender()})}
@@ -1437,7 +1443,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.9",MAX=20,DBP=null;
+  var APPV="2.1.10",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
