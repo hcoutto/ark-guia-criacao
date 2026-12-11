@@ -1324,6 +1324,35 @@ rsRender();
   window.hjNews=lnews;lnews();window.hjPlan=plan;window.hjHist=hist;plan();hist();setInterval(function(){plan();lnews()},15000)
 })();
 
+/* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
+(function(){
+  var APPV="2.1.6",MAX=20,DBP=null;
+  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
+  function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
+  function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
+  function snap(){var v={};keys().forEach(function(k){var x=localStorage.getItem(k);if(x!=null)v[k]=x});return v}
+  function put(rec){return db().then(function(d){return new Promise(function(ok){var tx=d.transaction("b","readwrite"),st=tx.objectStore("b");st.put(rec);
+    var q=st.getAllKeys();q.onsuccess=function(){var ks=q.result.sort(function(a,b){return a-b});while(ks.length>MAX)st.delete(ks.shift())};tx.oncomplete=function(){ok()};tx.onerror=function(){ok()}})}).catch(function(){})}
+  function list(){return db().then(function(d){return new Promise(function(ok){var q=d.transaction("b").objectStore("b").getAll();q.onsuccess=function(){ok((q.result||[]).sort(function(a,b){return b.t-a.t}))};q.onerror=function(){ok([])}})}).catch(function(){return[]})}
+  window.arkBkSave=function(why,v){var t=Date.now();return put({t:t,why:why,v:v||snap()})};
+  function restore(rec){var t=Date.now(),T={};try{T=JSON.parse(localStorage.getItem("arkSyncT")||"{}")}catch(e){}
+    return window.arkBkSave("antes de restaurar a cópia de "+ldt(rec.t)).then(function(){window.__syncFrozen=false;Object.keys(rec.v).forEach(function(k){window.__rawSet(k,rec.v[k]);T[k]=t});window.__rawSet("arkSyncT",JSON.stringify(T));location.reload()})}
+  function size(v){var n=0;Object.keys(v).forEach(function(k){n+=String(v[k]).length});return n}
+  function libN(v){try{return JSON.parse(v.arkAsb).lib.length}catch(e){return null}}
+  function render(){var el=g("bka");if(!el)return;list().then(function(L){el.innerHTML="";if(!L.length){el.appendChild(mk("small","Nenhuma cópia ainda. A primeira é feita na próxima atualização do site ou sincronização."));return}
+    L.forEach(function(rec){var row=mk("div");row.style.cssText="display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)";var n=libN(rec.v);
+      var tx=mk("div");tx.appendChild(mk("b",ldt(rec.t)));tx.appendChild(mk("small"," · "+rec.why+" · "+Object.keys(rec.v).length+" itens"+(n!=null?" · biblioteca com "+n+" dinos":"")+" · "+Math.round(size(rec.v)/1024)+" KB"));
+      var b=mk("button","Restaurar");b.style.cssText="width:auto;min-height:0;padding:6px 12px;flex:none";b.onclick=function(){if(b.dataset.s!=="1"){b.dataset.s="1";b.textContent="Tocar de novo para confirmar";return}b.disabled=true;restore(rec)};
+      row.appendChild(tx);row.appendChild(b);el.appendChild(row)})})}
+  window.arkBkRender=render;
+  /* recupera a cópia que a sincronização antiga guardava (só a última troca) */
+  try{var u=JSON.parse(localStorage.getItem("arkSyncUndo")||"null");if(u&&u.v&&Object.keys(u.v).length&&!localStorage.getItem("arkBkUndoDone")){var cur=snap(),v={};Object.keys(cur).forEach(function(k){v[k]=cur[k]});Object.keys(u.v).forEach(function(k){if(u.v[k]!=null)v[k]=u.v[k]});
+    put({t:u.t||Date.now()-1,why:"dados deste aparelho antes da última sincronização (trocou: "+window.arkKL(Object.keys(u.v))+")",v:v}).then(function(){window.__rawSet("arkBkUndoDone","1");render()})}}catch(e){}
+  /* versão nova do site: guarda uma cópia antes de qualquer coisa */
+  try{var pv=localStorage.getItem("arkAppV");if(pv!==APPV){window.arkBkSave(pv?"versão do site mudou de "+pv+" para "+APPV:"primeira abertura com cópias automáticas").then(render);window.__rawSet("arkAppV",APPV)}}catch(e){}
+  render();
+})();
+
 /* Sincronização entre aparelhos (Base do Claude + Supabase) */
 (function(){
   var CK="arkSync",cfg={db:false,sp:true,u:"https://lfuvelqwygqtrubxuoet.supabase.co",k:"sb_publishable_lxEvRR63e4B1OertiuHHMA_VeYiSg_k",c:""};
@@ -1332,7 +1361,7 @@ rsRender();
   function sc(){try{var o=Object.assign({},cfg);delete o.p;if(o.c!==MARK){delete o.c;delete o.d}localStorage.setItem(CK,JSON.stringify(o))}catch(e){}}
   function hx(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
   function derive(sec){var E=new TextEncoder();return Promise.all([crypto.subtle.digest("SHA-256",E.encode("id:"+sec)).then(hx),crypto.subtle.digest("SHA-256",E.encode("alarm:"+sec)).then(hx),crypto.subtle.importKey("raw",E.encode(sec),"PBKDF2",false,["deriveKey"]).then(function(m){return crypto.subtle.deriveKey({name:"PBKDF2",salt:E.encode("ark-sync-v1"),iterations:100000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},true,["encrypt","decrypt"])}).then(function(k){return crypto.subtle.exportKey("raw",k)}).then(function(b){return b64(new Uint8Array(b))})]).then(function(a){return{h:a[0],a:a[1],kr:a[2]}})}
-  function lock(sec){cfg.c=sec;cfg.d=null;sc();return derive(sec).then(function(d){if(cfg.c!==sec)return;cfg.d=d;cfg.c=MARK;delete cfg.p;sc();var e=g("spp");if(e){e.value="";e.placeholder="Senha salva com segurança (digite só para trocar)"}run()})}
+  function lock(sec){cfg.c=sec;cfg.d=null;if(!Object.keys(gB()).length)cfg.nf=1;sc();return derive(sec).then(function(d){if(cfg.c!==sec)return;cfg.d=d;cfg.c=MARK;delete cfg.p;sc();var e=g("spp");if(e){e.value="";e.placeholder="Senha salva com segurança (digite só para trocar)"}run()})}
   var SKIP={arkTab:1,arkSom:1,arkCollapse:1,arkCollapse2:1,arkView:1,arkRecent:1};
   function SK(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return !SKIP[k]&&a.indexOf(k)===i})}
   function gT(){try{return JSON.parse(localStorage.getItem("arkSyncT")||"{}")}catch(e){return{}}}
@@ -1362,15 +1391,15 @@ rsRender();
     if(ATOM[k])return pl?l:r;var P=function(x){try{return{v:JSON.parse(x)}}catch(e){return null}};var pb=b==null?null:P(b),pL=P(l),pR=P(r);
     if(!pL||!pR)return pl?l:r;var m=m3(pb?pb.v:undefined,pL.v,pR.v,pl);return deq(m,pL.v)?l:deq(m,pR.v)?r:JSON.stringify(m)}
   window.__syncMerge=mergeVal;
-  function merge(rem){var T=gT(),B=gB(),push={},ap=[],u={},now=Date.now();
+  function merge(rem){var T=gT(),B=gB(),push={},ap=[],u={},now=Date.now(),fresh=!!(cfg&&cfg.nf);if(fresh){delete cfg.nf;sc()}
     SK().forEach(function(k){var lv=localStorage.getItem(k),lt=T[k]||0,r=rem[k],rv=r?r.v:null,bv=k in B?B[k]:null;
       if(lv==null&&rv==null)return;
-      var pl=bv==null?(rv==null):(lt>=(r?r.t:0));/* sem base (aparelho novo): na dúvida vale o que já está salvo na nuvem */
+      var pl=rv==null||(!fresh&&lt>=(r?r.t:0));/* conflito no mesmo campo: vale a mudança mais nova; aparelho que acabou de entrar na conta pega o que já está na nuvem */
       var mv=mergeVal(k,bv,lv,rv,pl);
       if(mv!==lv&&mv!=null)ap.push([k,mv]);
       if(mv!==rv&&mv!=null){var t=mv===lv?Math.max(lt,1):now;push[k]={v:mv,t:t};T[k]=t}else if(r)T[k]=Math.max(lt,r.t);
       if(mv!=null)B[k]=mv});
-    if(ap.length){window.__syncFrozen=true;ap.forEach(function(a){u[a[0]]=localStorage.getItem(a[0]);window.__rawSet(a[0],a[1])});
+    if(ap.length){try{window.arkBkSave&&window.arkBkSave("antes de receber da sincronização: "+(window.arkKL?window.arkKL(ap.map(function(a){return a[0]})):""))}catch(e){}window.__syncFrozen=true;ap.forEach(function(a){u[a[0]]=localStorage.getItem(a[0]);window.__rawSet(a[0],a[1])});
       try{window.__rawSet("arkSyncUndo",JSON.stringify({t:now,v:u}))}catch(e){}}
     sT(T);sB(B);return{push:push,applied:ap.length}}
   function b64(u){var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}

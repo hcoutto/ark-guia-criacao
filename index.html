@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.5">
-<script src="js/core.js?v=2.1.5"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.6">
+<script src="js/core.js?v=2.1.6"></script>
 </head>
 <body>
 <main>
@@ -281,6 +281,7 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <textarea id="bk" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)" placeholder="O backup aparece aqui"></textarea>
   <button class="pri" id="bkg">Gerar backup</button>
   <button class="pri" id="bkr" style="margin-top:6px">Restaurar backup colado acima</button>
+  <b style="display:block;margin-top:12px">Cópias automáticas deste aparelho</b><small style="display:block;opacity:.8">O app guarda uma cópia antes de cada atualização do site e antes de receber dados da sincronização. Se algo sumir, restaure a cópia de antes.</small><div id="bka"></div>
   <p class="note">Serve para levar seus timers, dinos e perfis de um navegador ou aparelho para outro.</p>
 </div>
 <p class="note">Dados de tempo da ARK Wiki (taxa 1x). A página da wiki avisa que ainda precisa de atualização para o ASA, então confira no jogo: o HUD do filhote mostra o tempo real. Dinos que não aparecem na lista não estavam na parte da tabela que consegui ler.</p>
@@ -295,9 +296,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.5"></script>
-<script src="js/app.js?v=2.1.5"></script>
-<script src="js/ficha.js?v=2.1.5"></script>
+<script src="js/data.js?v=2.1.6"></script>
+<script src="js/app.js?v=2.1.6"></script>
+<script src="js/ficha.js?v=2.1.6"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
