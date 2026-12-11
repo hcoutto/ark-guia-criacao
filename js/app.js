@@ -1475,7 +1475,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.18",MAX=20,DBP=null;
+  var APPV="2.1.19",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1630,6 +1630,7 @@ rsRender();
   var K="arkSeen",DK="arkDc",seen=0,dc={u:"",on:false};
   try{seen=+localStorage.getItem(K)||0}catch(e){}
   try{dc=JSON.parse(localStorage.getItem(DK)||"null")||dc}catch(e){}
+  if(dc.cloud===undefined&&okU(dc.u)){dc.cloud=true;try{localStorage.setItem(DK,JSON.stringify(dc))}catch(e){}} /* com webhook salvo, avisa pela nuvem mesmo com o app fechado (dá para desligar) */
   function stamp(){try{localStorage.setItem(K,String(Date.now()))}catch(e){}}
   function hh(t){var d=new Date(t),x=function(n){return(n<10?"0":"")+n};return (Date.now()-t>432e5?x(d.getDate())+"/"+x(d.getMonth()+1)+" ":"")+x(d.getHours())+":"+x(d.getMinutes())}
   (function away(){var now=Date.now();if(!seen||now-seen<600000){stamp();return}
@@ -1665,7 +1666,7 @@ rsRender();
     g("waon").onchange=function(){wa.on=this.checked;swa();g("wam").textContent=wa.on&&!waOk()?"Preencha o número com DDI e a chave do CallMeBot.":""};
     g("wat").onclick=function(){if(!waOk()){g("wam").textContent="Preencha o número com DDI (ex.: +5531999999999) e a chave.";return}var o=wa.on;wa.on=true;window.waSend("Teste do ARK – Guia de Criação","Se chegou, os avisos da Vigia vão chegar aqui.");wa.on=o;g("wam").textContent="Mensagem de teste enviada. Pode levar alguns segundos."}}
   g("dcu").value=dc.u||"";g("dcon").checked=!!dc.on;
-  g("dcu").onchange=function(){dc.u=this.value.trim();sd();g("dcm").textContent=!dc.u||okU(dc.u)?"":"Esse não parece um link de webhook do Discord."};
+  g("dcu").onchange=function(){dc.u=this.value.trim();if(dc.cloud===undefined&&okU(dc.u)){dc.cloud=true;g("dccl").checked=true}sd();g("dcm").textContent=!dc.u||okU(dc.u)?"":"Esse não parece um link de webhook do Discord."};
   g("dcon").onchange=function(){dc.on=this.checked;sd();if(dc.on&&!okU(dc.u))g("dcm").textContent="Cole antes o link do webhook."};
   // avisos com o app fechado (nuvem do Supabase) e envio dos links
   var SITE=(/^https?:$/.test(location.protocol)&&!/claude/i.test(location.host))?(/\.netlify\.app$/.test(location.host)?"https://"+location.host.replace(/^.*--/,"")+"/":location.origin+location.pathname):"",CLD="";
