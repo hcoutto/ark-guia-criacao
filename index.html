@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.22">
-<script src="js/core.js?v=2.1.22"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.23">
+<script src="js/core.js?v=2.1.23"></script>
 </head>
 <body>
 <main>
@@ -218,26 +218,25 @@
 </div>
 <div class="card">
   <h2>Lojas: dinos novos e estoque</h2>
-  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="ldon" style="width:auto"> <b>Lojas acompanhadas</b> <small>(StreamElements, verificadas a cada 3 min com o app aberto)</small></label>
-  <small id="ldst" style="display:block;margin:4px 0 8px"></small>
-  <button id="ldgo" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Verificar agora</button>
-  <button id="lnt" title="Adicionar outra loja" aria-label="Adicionar outra loja" aria-expanded="false" style="display:block;margin-top:12px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;line-height:1;cursor:pointer">＋</button>
-  <div id="lnb" style="display:none;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lnl" placeholder="Cole o link da loja (streamelements.com/…/store)" autocomplete="off" style="flex:1 1 220px"><button id="lna" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Adicionar</button></div>
-  <small id="lnm" style="display:block;margin:4px 0"></small><div id="lnlist"></div>
-  <b style="display:block;margin-top:14px">Cores dos dinos da loja</b>
-  <select id="lcs" style="width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="Doon">Loja do Doon</option><option value="Torres">Loja do Torres</option></select>
-  <label style="display:block;font-size:.85rem;margin-top:4px"><input type="checkbox" id="lcst" style="width:auto" checked> Só os que estão em estoque</label>
-  <input id="lcq" type="search" placeholder="Pesquisar o dino que quer comprar (ex.: Bronto, Wyvern)" autocomplete="off" style="width:100%;margin-top:6px">
-  <small id="lcinfo" style="display:block;margin:4px 0"></small>
-  <div id="lcor"></div>
-  <b style="display:block;margin-top:14px">Dinos que quero vigiar</b>
+  <div style="display:flex;align-items:center;gap:8px"><small id="ldst" style="flex:1"></small><button id="ldgo" title="Verificar agora" aria-label="Verificar agora" style="flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);cursor:pointer">↻</button></div>
+  <b style="display:block;margin-top:12px">Dinos que quero vigiar</b>
   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lwn" placeholder="Nome do dino (ex.: Rex, Yutyrannus)" style="flex:1 1 180px"><input id="lwc" list="lwcl" placeholder="Cor (opcional: 245 ou Gold)" autocomplete="off" style="flex:1 1 150px"><datalist id="lwcl"></datalist><button id="lwa" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Vigiar</button></div>
   <small id="lwm" style="display:block;margin-top:4px"></small>
   <label style="display:block;font-size:.85rem;margin-top:6px"><input type="checkbox" id="lonly" style="width:auto"> Avisar só os dinos vigiados</label>
   <div id="lwl"></div>
-  <b style="display:block;margin-top:14px">Últimas novidades</b>
-  <div id="lhist"></div>
-  <p class="note">O alerta mostra o nome da loja e o dino: dino novo ou estoque que voltou (de zero ou aumentou). O app guarda o último estado da loja e o horário do último reabastecimento de cada dino; ao abrir, ele avisa o que mudou desde a última vez (só o resultado final: um dino que entrou e esgotou enquanto o app estava fechado não aparece). Se o navegador bloquear o acesso à loja, o status avisa; nesse caso o bot do Discord (comando /loja_canal) confere a loja por você, mesmo com tudo fechado.</p>
+  <b style="display:block;margin-top:14px">Procurar na loja</b>
+  <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center"><select id="lcs" style="flex:1 1 160px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="Doon">Loja do Doon</option><option value="Torres">Loja do Torres</option></select><label style="font-size:.85rem;white-space:nowrap"><input type="checkbox" id="lcst" style="width:auto" checked> Só os que estão em estoque</label></div>
+  <input id="lcq" type="search" placeholder="Pesquisar o dino que quer comprar (ex.: Bronto, Wyvern)" autocomplete="off" style="width:100%;margin-top:6px">
+  <small id="lcinfo" style="display:block;margin:4px 0"></small>
+  <div id="lcor"></div>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:600;font-size:.9rem">Últimas novidades</summary><div id="lhist"></div></details>
+  <details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600;font-size:.9rem">Lojas acompanhadas</summary>
+  <label style="display:block;font-size:.9rem;margin-top:6px"><input type="checkbox" id="ldon" style="width:auto"> <b>Lojas acompanhadas</b> <small>(a cada 3 min com o app aberto)</small></label>
+  <button id="lnt" title="Adicionar outra loja" aria-label="Adicionar outra loja" aria-expanded="false" style="display:block;margin-top:8px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1.3rem;line-height:1;cursor:pointer">＋</button>
+  <div id="lnb" style="display:none;gap:6px;margin-top:6px;flex-wrap:wrap"><input id="lnl" placeholder="Cole o link da loja (streamelements.com/…/store)" autocomplete="off" style="flex:1 1 220px"><button id="lna" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:0 14px;cursor:pointer">Adicionar</button></div>
+  <small id="lnm" style="display:block;margin:4px 0"></small><div id="lnlist"></div>
+  </details>
+  <small style="display:block;margin-top:10px;color:var(--mut)">O app avisa dino novo ou estoque que voltou, e ao abrir mostra o que mudou desde a última vez.</small>
 </div>
 <div class="card">
   <h2>Save dos servidores</h2>
@@ -322,9 +321,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.22"></script>
-<script src="js/app.js?v=2.1.22"></script>
-<script src="js/ficha.js?v=2.1.22"></script>
+<script src="js/data.js?v=2.1.23"></script>
+<script src="js/app.js?v=2.1.23"></script>
+<script src="js/ficha.js?v=2.1.23"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
