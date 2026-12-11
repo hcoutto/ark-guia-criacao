@@ -128,7 +128,7 @@ function vgParse(t){t=String(t||"");var o={},m=t.match(/(?:demolish\s*in|demoli\
 function vgLbl(v){return (v.st?v.st+" · ":"")+(v.m||"Mapa?")+(v.s?" · "+v.s:"")+((v.la!==""&&v.la!=null)?" · "+v.la+"/"+v.lo:"")}
 function vgBuild(){var el=g("vgl");if(!el)return;el.innerHTML="";VGR={};VGD=false;
   VG.slice().sort(function(a,b){return a.e-b.e}).forEach(function(v){var box=mk("div",null,"dl"),o={box:box};VGR[v.id]=o;
-    box.appendChild(mk("div",vgLbl(v)));var mt=VGM[v.mt]||["?",0];box.appendChild(mk("small",mt[0]+(v.ow?" · dono: "+v.ow:"")+(v.n?" · "+v.n:""))).style.display="block";
+    box.appendChild(mk("div",vgLbl(v)));var mt=VGM[v.mt]||["?",0];if(v.n){box.appendChild(mk("small",v.n)).style.display="block"}
     o.t=mk("div");o.t.style.cssText="font-size:.95rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px";box.appendChild(o.t);
     var a=mk("div",null,"a"),co=(v.la!==""&&v.la!=null&&v.lo!==""&&v.lo!=null)?v.la+" "+v.lo:"";
     if(co){var cp=mk("button","Copiar coordenadas");cp.onclick=function(){try{navigator.clipboard.writeText(co);cp.textContent="Copiado"}catch(e){}};a.appendChild(cp)}
@@ -144,11 +144,12 @@ function vgTick(){if(VGD)vgBuild();VG.forEach(function(v){var o=VGR[v.id];if(!o)
   chk("vg"+v.id+":"+v.e+":1",ms<=36e5,"Vigia de bases","Base em "+L+" cai em menos de 1 hora","Base vigiada vai cair");
   chk("vg"+v.id+":"+v.e+":0",ms<=0,"Vigia de bases","Base em "+L+" já pode ter caído","Base vigiada caiu")})}
 window.addEventListener("storage",function(e){if(e.key==="arkVigia"){try{VG=JSON.parse(e.newValue||"[]")||[]}catch(x){}VGD=true}});
-if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){return g(i).value.trim()},mp=V("vgm");if(!mp&&!V("vgla")){ring("Vigia de bases","preencha o mapa ou as coordenadas",true);return}
-  var mt=g("vgmt").value,q=vgParse(V("vgdi")),left=q.ms!=null?q.ms:dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
-  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),st:V("vgst")||q.st||"",ow:V("vgow")||q.ow||"",e:e,a:now});g("vgdp").textContent="";["vgla","vglo","vgn","vgd","vgh","vgmi","vgdi","vgst","vgow"].forEach(function(i){g(i).value=""});svg2();vgTick()};
-if(g("vgdi"))g("vgdi").oninput=function(){var q=vgParse(this.value),p=g("vgdp");if(q.st&&!g("vgst").value)g("vgst").value=q.st;if(q.ow&&!g("vgow").value)g("vgow").value=q.ow;
-  p.textContent=q.ms!=null?(q.st||q.ow?[q.st,q.ow?"dono "+q.ow:""].filter(Boolean).join(" · ")+" · ":"")+"cai em "+cd(q.ms)+" · "+new Date(Date.now()+q.ms).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):(this.value.trim()?"Não entendi o tempo. Use dias:horas:minutos:segundos, ex.: 05:12:09:46":"")};
+if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){var e=g(i);return e?e.value.trim():""},mp=V("vgm");if(!mp&&!V("vgla")){ring("Vigia de bases","preencha o mapa ou as coordenadas",true);return}
+  if(vgParse(V("vgdi")).ms==null){g("vgdp").textContent="Digite o Demolish In que o jogo mostra (dias:horas:minutos:segundos).";g("vgdi").focus();return}
+  var mt=g("vgmt")?g("vgmt").value:"m",q=vgParse(V("vgdi")),left=q.ms!=null?q.ms:dur(V("vgd"),V("vgh"),V("vgmi")),now=Date.now(),e=now+(left>0?left:(VGM[mt]||[0,8])[1]*864e5);
+  VG.push({id:now,m:mp,s:V("vgs"),la:V("vgla"),lo:V("vglo"),mt:mt,n:V("vgn"),st:V("vgst")||q.st||"",ow:V("vgow")||q.ow||"",e:e,a:now});g("vgdp").textContent="";["vgla","vglo","vgn","vgd","vgh","vgmi","vgdi","vgst","vgow"].forEach(function(i){var e=g(i);if(e)e.value=""});svg2();vgTick()};
+if(g("vgdi"))g("vgdi").oninput=function(){var q=vgParse(this.value),p=g("vgdp");
+  p.textContent=q.ms!=null?"Cai em "+cd(q.ms)+" · "+new Date(Date.now()+q.ms).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):(this.value.trim()?"Não entendi o tempo. Use dias:horas:minutos:segundos, ex.: 05:12:09:46":"")};
 vgTick();setInterval(vgTick,1000);
 var SV=[];try{SV=JSON.parse(localStorage.getItem("arkSave")||"[]")}catch(e){}
 function ssv2(){try{localStorage.setItem("arkSave",JSON.stringify(SV))}catch(e){}}
@@ -1457,7 +1458,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.14",MAX=20,DBP=null;
+  var APPV="2.1.15",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
