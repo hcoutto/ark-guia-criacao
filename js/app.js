@@ -1312,13 +1312,41 @@ rsRender();
   function gT(){try{return JSON.parse(localStorage.getItem("arkSyncT")||"{}")}catch(e){return{}}}
   function sT(t){window.__rawSet("arkSyncT",JSON.stringify(t))}
   var changed=false,busy=false,timer=0,first=true;
-  function merge(rem){var T=gT(),push={},ap=[],u={};
-    SK().forEach(function(k){var lv=localStorage.getItem(k),lt=T[k]||0,r=rem[k];
-      if(r&&r.t>lt){if(r.v!==lv){ap.push(k)}else{T[k]=r.t}}
-      else if(lv!=null&&(!r||r.v!==lv)){var t=lt||Date.now();T[k]=t;push[k]={v:lv,t:t}}});
-    if(ap.length){window.__syncFrozen=true;ap.forEach(function(k){u[k]=localStorage.getItem(k);var r=rem[k];if(r.v==null)localStorage.removeItem(k);else window.__rawSet(k,r.v);T[k]=r.t});
-      try{window.__rawSet("arkSyncUndo",JSON.stringify({t:Date.now(),v:u}))}catch(e){}}
-    sT(T);return{push:push,applied:ap.length}}
+  /* junta as mudanças dos dois aparelhos: compara cada um com a última versão sincronizada (base) neste aparelho */
+  function gB(){try{return JSON.parse(localStorage.getItem("arkSyncB")||"{}")}catch(e){return{}}}
+  function sB(b){try{window.__rawSet("arkSyncB",JSON.stringify(b))}catch(e){}}
+  function stab(x){if(Array.isArray(x))return"["+x.map(stab).join(",")+"]";if(x&&typeof x==="object")return"{"+Object.keys(x).sort().map(function(k){return JSON.stringify(k)+":"+stab(x[k])}).join(",")+"}";return JSON.stringify(x)}
+  function deq(a,b){return stab(a)===stab(b)}
+  function isO(x){return x&&typeof x==="object"&&!Array.isArray(x)}
+  function m3(b,l,r,pl){if(deq(l,r))return l;if(b!==undefined&&deq(l,b))return r;if(b!==undefined&&deq(r,b))return l;
+    if(isO(l)&&isO(r)){var o={},bb=isO(b)?b:{},ks={};Object.keys(l).concat(Object.keys(r)).forEach(function(k){ks[k]=1});
+      Object.keys(ks).forEach(function(k){var iL=k in l,iR=k in r,hb=isO(b)&&(k in bb);
+        if(iL&&iR)o[k]=m3(hb?bb[k]:undefined,l[k],r[k],pl);
+        else if(iL){if(!(hb&&deq(l[k],bb[k])))o[k]=l[k]}
+        else{if(!(hb&&deq(r[k],bb[k])))o[k]=r[k]}});return o}
+    if(Array.isArray(l)&&Array.isArray(r)){
+      var num=function(a){return a.every(function(v){return typeof v!=="object"||v===null})&&a.some(function(v){return typeof v==="number"||typeof v==="boolean"})};
+      if((num(l)||num(r))&&l.length===r.length){var ba=Array.isArray(b)&&b.length===l.length?b:[];return l.map(function(v,i){return m3(ba.length?ba[i]:undefined,v,r[i],pl)})}
+      var bs={},ls={},rs={};(Array.isArray(b)?b:[]).forEach(function(x){bs[stab(x)]=1});l.forEach(function(x){ls[stab(x)]=1});r.forEach(function(x){rs[stab(x)]=1});
+      var out=[],seen={};l.forEach(function(x){var k=stab(x);if(seen[k])return;if(!rs[k]&&bs[k])return;seen[k]=1;out.push(x)});
+      r.forEach(function(x){var k=stab(x);if(seen[k])return;if(!ls[k]&&bs[k])return;seen[k]=1;out.push(x)});return out}
+    return pl?l:r}
+  var ATOM={arkAsb:1};
+  function mergeVal(k,b,l,r,pl){if(l==null)return r;if(r==null)return l;if(l===r)return l;if(b!=null&&l===b)return r;if(b!=null&&r===b)return l;
+    if(ATOM[k])return pl?l:r;var P=function(x){try{return{v:JSON.parse(x)}}catch(e){return null}};var pb=b==null?null:P(b),pL=P(l),pR=P(r);
+    if(!pL||!pR)return pl?l:r;var m=m3(pb?pb.v:undefined,pL.v,pR.v,pl);return deq(m,pL.v)?l:deq(m,pR.v)?r:JSON.stringify(m)}
+  window.__syncMerge=mergeVal;
+  function merge(rem){var T=gT(),B=gB(),push={},ap=[],u={},now=Date.now();
+    SK().forEach(function(k){var lv=localStorage.getItem(k),lt=T[k]||0,r=rem[k],rv=r?r.v:null,bv=k in B?B[k]:null;
+      if(lv==null&&rv==null)return;
+      var pl=bv==null?(rv==null):(lt>=(r?r.t:0));/* sem base (aparelho novo): na dúvida vale o que já está salvo na nuvem */
+      var mv=mergeVal(k,bv,lv,rv,pl);
+      if(mv!==lv&&mv!=null)ap.push([k,mv]);
+      if(mv!==rv&&mv!=null){var t=mv===lv?Math.max(lt,1):now;push[k]={v:mv,t:t};T[k]=t}else if(r)T[k]=Math.max(lt,r.t);
+      if(mv!=null)B[k]=mv});
+    if(ap.length){window.__syncFrozen=true;ap.forEach(function(a){u[a[0]]=localStorage.getItem(a[0]);window.__rawSet(a[0],a[1])});
+      try{window.__rawSet("arkSyncUndo",JSON.stringify({t:now,v:u}))}catch(e){}}
+    sT(T);sB(B);return{push:push,applied:ap.length}}
   function b64(u){var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
   function ub(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
   function key(){if(cfg.c===MARK&&cfg.d)return crypto.subtle.importKey("raw",ub(cfg.d.kr),"AES-GCM",false,["encrypt","decrypt"]);return crypto.subtle.importKey("raw",new TextEncoder().encode(cfg.c),"PBKDF2",false,["deriveKey"]).then(function(m){return crypto.subtle.deriveKey({name:"PBKDF2",salt:new TextEncoder().encode("ark-sync-v1"),iterations:100000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])})}
@@ -1337,7 +1365,7 @@ rsRender();
   function run(){touch();if(busy)return;var L=[DB,SP].filter(function(b){try{return b.on()}catch(e){return false}});if(!L.length)return;busy=true;
     var chain=Promise.resolve();
     L.forEach(function(b){var el=b.name==="db"?"sbst":"spst";chain=chain.then(function(){st(el,"Sincronizando…");return b.list().then(function(rem){var m=merge(rem);if(m.applied)changed=true;var n=Object.keys(m.push).length;return(n?b.put(rem,m.push):Promise.resolve()).then(function(){st(el,"Sincronizado às "+new Date().toLocaleTimeString("pt-BR").slice(0,5)+(m.applied?" · "+m.applied+" item(ns) recebido(s)":"")+(n?" · "+n+" enviado(s)":""))})})},function(e){st(el,"Erro: "+(e&&e.message||e))}).catch(function(e){st(el,"Erro: "+(e&&e.message||e))})});
-    chain.then(function(){busy=false;if(changed){var ok=false;try{ok=!sessionStorage.getItem("arkSyncRl")}catch(e){}banner()}first=false})}
+    chain.then(function(){busy=false;if(changed){var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing){location.reload();return}banner()}first=false})}
   window.__syncHook=function(){clearTimeout(timer);timer=setTimeout(run,4000)};
   window.syncNow=run;
   function bind(id,prop,chk){var e=g(id);if(!e)return;if(chk)e.checked=!!cfg[prop];else e.value=cfg[prop]||"";e.onchange=function(){cfg[prop]=chk?this.checked:(prop==="p"?this.value:this.value.trim());if(prop==="l"||prop==="p"){var sec=(cfg.l&&cfg.p&&cfg.p.length>=8)?cfg.l.toLowerCase()+"|"+cfg.p:"";if(sec){lock(sec);return}cfg.c="";cfg.d=null;st("spst",cfg.p&&cfg.p.length<8?"A senha precisa ter 8 ou mais caracteres.":"Informe login e senha.")}sc();if(chk||prop==="l"||prop==="p")run()}}
