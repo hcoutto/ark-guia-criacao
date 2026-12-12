@@ -1506,7 +1506,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.35",MAX=20,DBP=null;
+  var APPV="2.1.36",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1802,12 +1802,20 @@ rsRender();
           try{xinit()}catch(e){}try{cmInit()}catch(e){}try{window.bibRefresh()}catch(e){}
           st.textContent="Atualizado às "+new Date().toLocaleTimeString("pt-BR").slice(0,5)+": "+o.n+" criaturas"+(o.n!==antes?" ("+(o.n>antes?"+":"")+(o.n-antes)+")":"")})})})
     .catch(function(e){st.textContent="Não consegui ler o arquivo: "+(e&&e.message||e)}).then(function(){busy=false})}
-  window.fsbCheck=function(){if(H){chk(true);return true}return false};c.onclick=function(){window.showOpenFilePicker({types:[{description:"Biblioteca do Smart Breeding",accept:{"application/octet-stream":[".asb"],"application/json":[".json"]}}],multiple:false}).then(function(a){H=a[0];return sv(H)}).then(function(){ui("granted");chk(true)}).catch(function(){})};
+  window.fsbCheck=function(){if(H){chk(true);return true}return false};
+  /* botão único: lê o .asb conectado agora (pede a permissão ou o arquivo só quando precisa) */
+  try{var a1=g("asbst");if(a1){new MutationObserver(function(){a1.textContent=st.textContent}).observe(st,{childList:true,characterData:true,subtree:true});a1.textContent=st.textContent}}catch(e){}
+  window.fsbGo=function(){if(!H){c.onclick();return}
+    H.queryPermission({mode:"read"}).then(function(p){if(p==="granted")return p;return H.requestPermission({mode:"read"})}).then(function(p){ui(p);if(p==="granted"){st.textContent="Lendo "+H.name+"…";chk(true)}else st.textContent="O navegador não liberou a leitura do arquivo. Toque de novo e permita."}).catch(function(e){st.textContent="Não consegui ler o arquivo: "+(e&&e.message||e)})};c.onclick=function(){window.showOpenFilePicker({types:[{description:"Biblioteca do Smart Breeding",accept:{"application/octet-stream":[".asb"],"application/json":[".json"]}}],multiple:false}).then(function(a){H=a[0];return sv(H)}).then(function(){ui("granted");chk(true)}).catch(function(){})};
   r.onclick=function(){H.requestPermission({mode:"read"}).then(function(p){ui(p);if(p==="granted")chk(true)})};
   x.onclick=function(){H=null;sv(null);ui();st.textContent="Desconectado."};
   ld().then(function(h){H=h;ui();if(H)chk(false)});
   setInterval(function(){chk(false)},30000);document.addEventListener("visibilitychange",function(){if(!document.hidden)chk(false)});
 })();
+
+/* botão "Atualizar do Smart Breeding": no PC usa a conexão com o .asb; onde o navegador não deixa, abre a escolha do arquivo */
+(function(){var b=g("asbgo");if(!b)return;b.onclick=function(){if(window.fsbGo&&window.showOpenFilePicker){window.fsbGo();return}var f=g("xfile");if(f){var a=g("asbst");if(a)a.textContent="Escolha o arquivo .asb do Smart Breeding (pasta Documentos).";f.click()}};
+  var xm=g("xmsg"),a2=g("asbst");if(xm&&a2&&!window.showOpenFilePicker){new MutationObserver(function(){if(xm.textContent)a2.textContent=xm.textContent}).observe(xm,{childList:true,characterData:true,subtree:true})}})();
 
 /* ===== Versão 2.0: lupa no Hoje, Tudo nos ajustes, Meus dinos com foto e melhores status ===== */
 (function(){
