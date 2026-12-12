@@ -114,12 +114,40 @@
   }
 
   /* ---------- desenhar ---------- */
+  // fixo/grudado na tela (cabeçalho, carrinho, janela): não conta como card da lista
+  function pinned(e) {
+    for (var a = e, k = 0; a && a !== document.body && k < 12; a = a.parentElement, k++) {
+      var p = getComputedStyle(a).position; if (p === "fixed" || p === "sticky") return true;
+    }
+    return false;
+  }
+  // o card está mesmo à vista? testa alguns pontos dele: se o que aparece ali é o próprio card (e não o cabeçalho por cima), conta
+  function seen(e, r, vh) {
+    var top = Math.max(r.top, 0), bot = Math.min(r.bottom, vh);
+    if (bot - top < 40) return false;
+    if (!document.elementFromPoint) return true;
+    var xs = [r.left + r.width * 0.25, r.left + r.width * 0.5, r.left + r.width * 0.75];
+    var ys = [top + (bot - top) * 0.3, top + (bot - top) * 0.5, top + (bot - top) * 0.7];
+    for (var i = 0; i < xs.length; i++) for (var j = 0; j < ys.length; j++) {
+      var h = document.elementFromPoint(xs[i], ys[j]);
+      if (h && (e.contains(h) || h.contains(e))) return true;
+    }
+    return false;
+  }
   function visible() {
-    var vh = innerHeight, out = [];
+    var vh = innerHeight, out = [], list = Array.from(cards.keys());
+    var pv = P.style.visibility; P.style.visibility = "hidden"; // o painel não pode "tampar" o card no teste
     cards.forEach(function (c, e) {
+      // um "card" que tem outro card dentro é a lista inteira, não um dino
+      if (list.some(function (o) { return o !== e && e.contains(o); })) return;
       var r = e.getBoundingClientRect();
-      if (r.bottom > 70 && r.top < vh - 40 && r.width > 0) out.push({ e: e, c: c, top: r.top, left: r.left });
+      if (!(r.bottom > 0 && r.top < vh && r.width > 0)) return;
+      if (r.height > vh * 1.6) return;
+      if (pinned(e)) return;
+      if (!seen(e, r, vh)) return;
+      out.push({ e: e, c: c, top: r.top, left: r.left });
     });
+    P.style.visibility = pv;
     out.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
     return out.slice(0, 6);
   }
