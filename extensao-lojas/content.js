@@ -1,0 +1,238 @@
+/* ARK – Lojas x Minha biblioteca: painel ao vivo nas lojas OldManSurvivor e StreamElements */
+(function () {
+  if (window.__arkc) return; window.__arkc = 1;
+  var SITE = /oldmansurvivor/.test(location.hostname) ? "om" : "se";
+  var LIB = null, OFF = false, FIX = {}, MIN = false;
+  var cards = new Map(); // elemento -> {key, kind, data, title, img, ocr}
+  var ocrState = {};     // url -> {st:"wait"|"ok"|"err", text, err}
+
+  function el(t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  /* ---------- painel ---------- */
+  var P = el("div", "arkc-panel"), H = el("div", "arkc-head"), B = el("div", "arkc-body");
+  var ttl = el("b", null, "Comparar com a biblioteca"), info = el("div", "arkc-info"), mn = el("button", "arkc-min", "–");
+  H.appendChild(ttl); H.appendChild(mn); P.appendChild(H); P.appendChild(info); P.appendChild(B);
+  mn.onclick = function () { MIN = !MIN; chrome.storage.local.set({ min: MIN }); paint(); };
+  function mount() { if (!P.isConnected && document.body) document.body.appendChild(P); }
+
+  /* ---------- achar os cards ---------- */
+  function textNodes(re) {
+    var out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) if (re.test(n.nodeValue) && !(P.contains(n))) out.push(n.parentElement);
+    return out;
+  }
+  function count(s, re) { return (String(s).match(re) || []).length; }
+  function scanOM() {
+    var found = [];
+    textNodes(/STATUS\s*:?/i).forEach(function (st) {
+      var a = st, card = null;
+      while (a && a !== document.body) {
+        var t = a.innerText || "";
+        if (count(t, /STATUS\s*:/gi) > 1) break;
+        card = a;
+        if (/regi.es de cor/i.test(t) && /LVL/i.test(t)) break;
+        a = a.parentElement;
+      }
+      if (card && found.indexOf(card) < 0) found.push(card);
+    });
+    var side = sideSpecies();
+    found.forEach(function (c) {
+      var lines = (c.innerText || "").split("\n");
+      var key = "om:" + lines.join("|").slice(0, 400);
+      var old = cards.get(c);
+      if (old && old.key === key) return;
+      var d = ARKC.parseOM(lines, gridRows(c));
+      cards.set(c, { key: key, kind: "om", data: d, title: d.sp || side, side: side });
+    });
+  }
+  // linhas da grade: "ícone | pontos | valor"
+  function gridRows(card) {
+    var rows = [];
+    card.querySelectorAll("*").forEach(function (e) {
+      if (e.children.length > 6) return;
+      var t = (e.innerText || "").trim();
+      var m = /^(\d{1,3})\s*\|?\s+([\d.,]+\s*%?)$/.exec(t.replace(/\s+/g, " "));
+      if (!m) return;
+      var ic = e.querySelector("img,svg,i,[class*=icon],[class*=fa-]");
+      if (!ic) return;
+      var desc = [ic.getAttribute("alt"), ic.getAttribute("title"), ic.getAttribute("src"), String(ic.getAttribute("class") || ""), ic.getAttribute("aria-label"), ic.getAttribute("data-icon")].join(" ");
+      rows.push({ icon: desc, pts: +m[1], val: m[2] });
+    });
+    return rows;
+  }
+  function sideSpecies() {
+    var best = "";
+    document.querySelectorAll("[class*=active],[class*=selected],[aria-current=true],[aria-selected=true]").forEach(function (e) {
+      var t = (e.innerText || "").trim();
+      var m = /^([A-Za-zÀ-ÿ' -]{3,30})\s*\n?\s*\d{1,4}$/.exec(t);
+      if (m && !best) best = m[1].trim();
+    });
+    return best;
+  }
+  function bgUrl(e) { var b = getComputedStyle(e).backgroundImage; var m = /url\(["']?(.*?)["']?\)/.exec(b || ""); return m ? m[1] : ""; }
+  function scanSE() {
+    textNodes(/!redeem|redeem item|resgatar/i).forEach(function (n) {
+      var a = n, card = null, img = null;
+      for (var k = 0; k < 8 && a && a !== document.body; k++) {
+        var im = a.querySelector && (a.querySelector("img"));
+        if (im && im.getBoundingClientRect().width > 100) { card = a; img = im.currentSrc || im.src; break; }
+        var bgs = a.querySelectorAll ? a.querySelectorAll("*") : [];
+        for (var j = 0; j < bgs.length && !img; j++) { var u = bgUrl(bgs[j]); if (u && bgs[j].getBoundingClientRect().width > 100) { card = a; img = u; } }
+        if (img) break;
+        a = a.parentElement;
+      }
+      if (!card || !img) return;
+      if (count(card.innerText || "", /!redeem/gi) > 1) return;
+      var old = cards.get(card);
+      if (old && old.img === img) return;
+      var title = "";
+      var h = card.querySelector("h1,h2,h3,h4,h5,h6,[class*=title],[class*=name]");
+      if (h) title = (h.innerText || "").trim();
+      if (!title) title = ((card.innerText || "").split("\n").filter(function (l) { return l.trim() && !/sold out|esgotado|redeem|coin|points|pontos|^\.$/i.test(l); })[0] || "").trim();
+      cards.set(card, { key: "se:" + img, kind: "se", img: img, title: title, data: null });
+    });
+  }
+  function scan() {
+    if (!document.body) return;
+    for (var k of Array.from(cards.keys())) if (!k.isConnected) cards.delete(k);
+    try { SITE === "om" ? scanOM() : scanSE(); } catch (e) { }
+    paint();
+  }
+
+  /* ---------- OCR das imagens visíveis (StreamElements) ---------- */
+  function wantOcr(c) {
+    if (!c.img) return;
+    var s = ocrState[c.img];
+    if (s) { if (s.st === "ok" && !c.data) c.data = ARKC.parseSE(s.text); return; }
+    ocrState[c.img] = { st: "wait" };
+    chrome.runtime.sendMessage({ type: "ocr", url: c.img }).then(function (r) {
+      if (r && r.ok) ocrState[c.img] = { st: "ok", text: r.r.text, conf: r.r.conf };
+      else ocrState[c.img] = { st: "err", err: r && r.err || "erro" };
+      cards.forEach(function (x) { if (x.img === c.img && ocrState[c.img].st === "ok") x.data = ARKC.parseSE(ocrState[c.img].text); });
+      paint();
+    }).catch(function (e) { ocrState[c.img] = { st: "err", err: String(e && e.message || e) }; paint(); });
+  }
+
+  /* ---------- desenhar ---------- */
+  function visible() {
+    var vh = innerHeight, out = [];
+    cards.forEach(function (c, e) {
+      var r = e.getBoundingClientRect();
+      if (r.bottom > 70 && r.top < vh - 40 && r.width > 0) out.push({ e: e, c: c, top: r.top, left: r.left });
+    });
+    out.sort(function (a, b) { return a.top - b.top || a.left - b.left; });
+    return out.slice(0, 6);
+  }
+  function fixKey(t) { return SITE + ":" + ARKC.cleanTitle(t); }
+  function speciesOf(c) {
+    if (!LIB) return -1;
+    var texts = c.kind === "se" ? [c.data && c.data.sp, c.title] : [c.data && c.data.sp, c.side];
+    var fk = fixKey(texts.filter(Boolean)[0] || c.title || "");
+    if (FIX[fk] != null) { var i = LIB.sp.indexOf(FIX[fk]); if (i >= 0) return i; }
+    return ARKC.matchSpecies(texts, LIB.sp);
+  }
+  function colChip(id) {
+    var s = el("span", "arkc-chip", String(id));
+    var c = (typeof ASB_COL !== "undefined" && ASB_COL[id]) ? ASB_COL[id] : null;
+    if (c) { s.style.background = c[1]; s.title = c[0]; var h = c[1].replace("#", ""), r = parseInt(h.substr(0, 2), 16), g = parseInt(h.substr(2, 2), 16), b = parseInt(h.substr(4, 2), 16); s.style.color = (r * 0.3 + g * 0.59 + b * 0.11) > 140 ? "#000" : "#fff"; }
+    return s;
+  }
+  function entry(v, n) {
+    var c = v.c, box = el("div", "arkc-card");
+    box.onmouseenter = function () { v.e.classList.add("arkc-hl"); };
+    box.onmouseleave = function () { v.e.classList.remove("arkc-hl"); };
+    if (c.kind === "se") {
+      wantOcr(c);
+      var s = ocrState[c.img];
+      if (!c.data) {
+        box.appendChild(el("div", "arkc-t", c.title || "Item da loja"));
+        box.appendChild(el("div", "arkc-w", s && s.st === "err" ? "Não consegui ler a imagem: " + s.err : "Lendo a imagem do dino…"));
+        return box;
+      }
+    }
+    var d = c.data, spi = speciesOf(c), spn = spi >= 0 ? LIB.sp[spi] : "";
+    var hd = el("div", "arkc-t", (spn || d.sp || c.title || "?") + (d.lvl ? " · nv " + d.lvl : "") + (d.sex === 1 ? " ♂" : d.sex === 2 ? " ♀" : ""));
+    box.appendChild(hd);
+    if (c.title && c.kind === "se") box.appendChild(el("div", "arkc-s", c.title));
+    if (d.vari) box.appendChild(el("div", "arkc-s", "Variação: " + d.vari));
+    // escolher a espécie na mão
+    var sel = el("select", "arkc-sel");
+    sel.appendChild(new Option(spi >= 0 ? "Espécie certa? Trocar…" : "Não achei a espécie. Escolha:", ""));
+    LIB.sp.map(function (x) { return x; }).sort().forEach(function (x) { sel.appendChild(new Option(x, x)); });
+    sel.onchange = function () { if (!sel.value) return; FIX[fixKey(d.sp || c.title || c.side || "")] = sel.value; chrome.storage.local.set({ spFix: FIX }); paint(); };
+    if (spi < 0) {
+      box.appendChild(el("div", "arkc-w", "Não achei \"" + (d.sp || c.title) + "\" na sua biblioteca."));
+      box.appendChild(sel);
+      return box;
+    }
+    var cmp = ARKC.compare(d, LIB, spi);
+    box.appendChild(el("div", "arkc-s", cmp.n ? "Você tem " + cmp.n + " " + spn + (cmp.better ? " · a loja é melhor em " + cmp.better + " status" : " · nenhum status melhor que os seus") : "Você não tem nenhum " + spn + "."));
+    if (cmp.better) hd.appendChild(el("span", "arkc-badge", "▲ " + cmp.better));
+    var tb = el("table", "arkc-tb"), tr = el("tr");
+    ["", "Loja", "Seu melhor", ""].forEach(function (h) { tr.appendChild(el("th", null, h)); }); tb.appendChild(tr);
+    var lastQ = "";
+    cmp.rows.forEach(function (r) {
+      if (!r.loja && !r.meu) return;
+      var t = el("tr");
+      t.appendChild(el("td", "arkc-k", r.n));
+      var lj = el("td", null, r.loja == null ? "—" : String(r.loja) + (d.mut && d.mut[r.k] ? " +" + d.mut[r.k] + "m" : "") + (d.inf && d.inf[r.k] ? "*" : ""));
+      t.appendChild(lj);
+      var me = el("td", null, r.meu == null ? "—" : String(r.meu)); me.title = r.quem; t.appendChild(me);
+      var df = el("td", r.d > 0 ? "arkc-up" : r.d < 0 ? "arkc-dn" : "arkc-eq", r.d == null ? "" : r.d > 0 ? "+" + r.d : r.d < 0 ? String(r.d) : "=");
+      t.appendChild(df); tb.appendChild(t);
+      if (r.meu && r.quem && r.quem !== lastQ) { lastQ = r.quem; var q = el("tr", "arkc-q"); var qq = el("td", null, "seu: " + r.quem); qq.colSpan = 4; q.appendChild(qq); tb.appendChild(q); }
+    });
+    box.appendChild(tb);
+    if (cmp.co.length) {
+      var cw = el("div", "arkc-cols");
+      cmp.co.forEach(function (x) {
+        var w = el("span", "arkc-ci" + (x.tem ? "" : " arkc-new"));
+        w.appendChild(el("span", null, "R" + x.reg + " ")); w.appendChild(colChip(x.c));
+        w.appendChild(el("span", null, x.tem ? " você tem" : " nova"));
+        if (x.quem) w.title = "Seu: " + x.quem;
+        cw.appendChild(w);
+      });
+      box.appendChild(cw);
+    }
+    var warn = (d.warn || []).slice();
+    if (d.inf && Object.keys(d.inf).length) warn.push("* deduzido pela soma dos pontos");
+    if (warn.length) box.appendChild(el("div", "arkc-w", (c.kind === "se" ? "Leitura da imagem: " : "") + warn.join(" · ")));
+    box.appendChild(sel);
+    return box;
+  }
+  var paintQ = 0;
+  function paint() {
+    if (paintQ) return; paintQ = requestAnimationFrame(function () { paintQ = 0; draw(); });
+  }
+  function draw() {
+    if (OFF) { P.remove(); return; }
+    mount();
+    P.classList.toggle("arkc-mini", MIN); mn.textContent = MIN ? "+" : "–";
+    info.textContent = LIB ? "Biblioteca: " + LIB.lib.length + " dinos (" + (LIB.src === "app" ? "do app" : "do .asb") + ")" : "Sem biblioteca: abra o app ARK uma vez ou escolha o .asb no ícone da extensão.";
+    B.textContent = "";
+    if (MIN) return;
+    var vs = visible();
+    if (!LIB) return;
+    if (!vs.length) { B.appendChild(el("div", "arkc-s", SITE === "om" ? "Nenhum dino na tela. Abra a loja e escolha uma espécie." : "Nenhum item na tela.")); return; }
+    vs.forEach(function (v, i) { B.appendChild(entry(v, i + 1)); });
+  }
+
+  /* ---------- início ---------- */
+  chrome.storage.local.get(["lib", "off", "spFix", "min"]).then(function (g) {
+    LIB = g.lib || null; OFF = !!g.off; FIX = g.spFix || {}; MIN = !!g.min;
+    scan();
+  });
+  chrome.storage.onChanged.addListener(function (ch) {
+    if (ch.lib) LIB = ch.lib.newValue || null;
+    if (ch.off) OFF = !!ch.off.newValue;
+    if (ch.spFix) FIX = ch.spFix.newValue || {};
+    paint();
+  });
+  var mt = 0;
+  new MutationObserver(function (ms) {
+    if (ms.every(function (m) { return P.contains(m.target); })) return;
+    clearTimeout(mt); mt = setTimeout(scan, 400);
+  }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  addEventListener("scroll", paint, { passive: true, capture: true });
+  addEventListener("resize", paint);
+})();

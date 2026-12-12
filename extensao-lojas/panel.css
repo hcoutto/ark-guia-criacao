@@ -1,0 +1,24 @@
+.arkc-panel{position:fixed;top:84px;right:12px;width:340px;max-height:calc(100vh - 110px);overflow:auto;z-index:2147483646;background:#0b1e3dee;color:#fff;font:13px/1.35 system-ui,Segoe UI,Arial,sans-serif;border:1px solid #2f5fb3;border-radius:12px;box-shadow:0 6px 24px #0008;padding:10px;text-align:left}
+.arkc-panel *{box-sizing:border-box;font-family:inherit;letter-spacing:normal;text-transform:none}
+.arkc-mini{width:auto;max-height:none}
+.arkc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.arkc-min{background:#24395f;color:#fff;border:0;border-radius:6px;width:26px;height:24px;cursor:pointer;font-size:16px;line-height:1}
+.arkc-info{color:#9fb8e6;font-size:11px;margin:4px 0 6px}
+.arkc-mini .arkc-info{display:none}
+.arkc-card{background:#13294f;border-radius:10px;padding:8px;margin-top:8px}
+.arkc-t{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.arkc-s{color:#cfe0ff;font-size:12px;margin-top:2px}
+.arkc-w{color:#ffd166;font-size:11.5px;margin-top:5px}
+.arkc-badge{background:#1f9d55;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px}
+.arkc-tb{width:100%;border-collapse:collapse;margin-top:6px;font-size:12.5px}
+.arkc-tb th{color:#9fb8e6;font-weight:600;text-align:right;padding:2px 4px;font-size:11px}
+.arkc-tb td{text-align:right;padding:2px 4px;border-top:1px solid #ffffff14}
+.arkc-tb td.arkc-k{text-align:left;color:#cfe0ff}
+.arkc-tb tr.arkc-q td{border-top:0;text-align:left;color:#7f9ccf;font-size:10.5px;padding-top:0}
+.arkc-up{color:#3ddc84;font-weight:700}.arkc-dn{color:#ff6b6b}.arkc-eq{color:#9fb8e6}
+.arkc-cols{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.arkc-ci{background:#0b1e3d;border-radius:6px;padding:2px 6px;font-size:11.5px;display:inline-flex;align-items:center}
+.arkc-ci.arkc-new{outline:1px solid #3ddc84}
+.arkc-chip{display:inline-block;min-width:28px;text-align:center;border-radius:4px;padding:0 4px;font-weight:700;background:#555}
+.arkc-sel{width:100%;margin-top:6px;background:#0b1e3d;color:#cfe0ff;border:1px solid #2f5fb3;border-radius:6px;padding:3px;font-size:11.5px}
+.arkc-hl{outline:3px solid #3ddc84 !important;outline-offset:2px}

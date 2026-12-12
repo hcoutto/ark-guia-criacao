@@ -1,0 +1,28 @@
+ARK – Lojas x Minha biblioteca (extensão do Chrome)
+
+O que faz
+- Nas lojas OldManSurvivor (oldmansurvivor.com.br/loja) e StreamElements (doongrachtome, torrez993 e outras),
+  mostra um painel à direita com os dinos que estão na tela, comparando cada status com o seu melhor dino
+  da mesma espécie na biblioteca do Smart Breeding. Verde (+) = a loja é melhor. Muda sozinho ao rolar a página.
+- Mostra também as cores de cada região: "nova" quando você ainda não tem aquela cor naquela região.
+- Não compra, não resgata e não faz login em nada. A leitura das imagens (StreamElements) é feita no seu PC.
+
+Instalar (uma vez)
+1. Baixe e descompacte o arquivo extensao-lojas.zip numa pasta fixa (ex.: Documentos\ARK-extensao).
+2. No Chrome, abra chrome://extensions
+3. Ligue "Modo do desenvolvedor" (canto de cima, à direita).
+4. Clique em "Carregar sem compactação" e escolha a pasta extensao-lojas.
+5. Fixe o ícone da extensão na barra (ícone de quebra-cabeça > alfinete).
+
+Ligar à sua biblioteca (escolha um jeito)
+- Jeito 1: abra o app ARK – Guia de Criação (hcoutto.github.io/ark-guia-criacao). A extensão copia a
+  biblioteca da aba Meus dinos sozinha, e copia de novo sempre que ela mudar com o app aberto.
+- Jeito 2: clique no ícone da extensão > "Escolher ou atualizar o arquivo .asb" e escolha o .asb do
+  Smart Breeding. Depois de salvar no Smart Breeding, volte lá e toque em "Atualizar".
+
+Dicas
+- Se a extensão errar a espécie, use "Trocar…" no painel; ela lembra a escolha.
+- StreamElements: os status ficam dentro da imagem, então a extensão lê a imagem (leva 1 a 3 segundos
+  por item na primeira vez; depois fica guardado). Um asterisco (*) indica valor deduzido pela soma dos pontos.
+  Avisos em amarelo indicam leitura incerta: confira na imagem.
+- O botão "–" minimiza o painel.

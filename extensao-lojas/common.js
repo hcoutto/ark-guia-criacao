@@ -1,0 +1,207 @@
+/* ARK Lojas x Biblioteca: leitura dos cards e comparação (usado pela extensão e pelos testes) */
+var ARKC = (function () {
+  // índices dos status no Smart Breeding (levelsWild)
+  var ST = [
+    { k: "HP", i: 0, n: "Vida" },
+    { k: "St", i: 1, n: "Stamina" },
+    { k: "Ox", i: 3, n: "Oxigênio" },
+    { k: "Fo", i: 4, n: "Comida" },
+    { k: "We", i: 7, n: "Peso" },
+    { k: "Dm", i: 8, n: "Dano" },
+    { k: "Sp", i: 9, n: "Velocidade" }
+  ];
+  var BYK = {}; ST.forEach(function (s) { BYK[s.k] = s; });
+  // letras do "STATUS : H95 S40 W110 D102" da OldManSurvivor
+  var OM_LET = { H: "HP", S: "St", O: "Ox", F: "Fo", W: "We", D: "Dm", M: "Sp", V: "Sp" };
+
+  function norm(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+      .replace(/\([^)]*\)/g, " ").replace(/[^a-z0-9 -]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  // nomes em português que aparecem nas lojas
+  var ALIAS = {
+    "magmassauro": "magmasaur", "magmasauro": "magmasaur", "tiranossauro": "rex", "tiranossauro rex": "rex",
+    "espinossauro": "spino", "anquilossauro": "ankylosaurus", "pteranodonte": "pteranodon", "triceratopo": "trike",
+    "mamute": "mammoth", "lobo": "direwolf", "lobo terrivel": "direwolf", "urso": "dire bear", "tigre dente de sabre": "sabertooth",
+    "dodo": "dodo", "fenix": "phoenix", "grifo": "griffin", "mosassauro": "mosasaurus", "plesiossauro": "plesiosaur",
+    "megaterio": "megatherium", "papagaio": "parrot", "ovelha": "ovis", "wyvern de gelo": "ice wyvern", "wyvern de raio": "lightning wyvern",
+    "wyvern de fogo": "fire wyvern", "wyvern de veneno": "poison wyvern", "louva a deus": "mantis", "caranguejo": "karkinos"
+  };
+  function lev(a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  }
+  // tira palavras de loja do título: "Casal De Mosasaurus 245" -> "mosasaurus"
+  function cleanTitle(s) {
+    return norm(s).replace(/\b(casal|de|do|da|kit|filhote|ovo|par|macho|femea|mutado|mutacao|asa|lvl|level|nivel)\b/g, " ")
+      .replace(/\b\d+\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  // acha a espécie da biblioteca que combina com o texto da loja
+  function matchSpecies(texts, spList) {
+    var cand = spList.map(function (s, i) { return { i: i, n: norm(s) }; });
+    var best = null;
+    texts.forEach(function (t, pri) {
+      if (!t) return;
+      var a = cleanTitle(t);
+      if (!a) return;
+      if (ALIAS[a]) a = ALIAS[a];
+      cand.forEach(function (c) {
+        var sc = null;
+        if (c.n === a) sc = 0;
+        else if ((" " + a + " ").indexOf(" " + c.n + " ") >= 0) sc = 1 + (a.length - c.n.length) / 50; // nome dentro do texto
+        else {
+          var words = a.split(" "), lim = Math.max(1, Math.floor(c.n.length * 0.25));
+          for (var k = 0; k < words.length; k++) for (var l = k + 1; l <= Math.min(words.length, k + 3); l++) {
+            var w = words.slice(k, l).join(" "), dd = lev(w, c.n);
+            if (dd <= lim && (sc === null || 2 + dd < sc)) sc = 2 + dd;
+          }
+        }
+        if (sc !== null) { sc += pri * 0.1; if (!best || sc < best.sc) best = { i: c.i, sc: sc }; }
+      });
+    });
+    return best ? best.i : -1;
+  }
+
+  /* ---------- StreamElements: texto lido da imagem ---------- */
+  var SE_LAB = [
+    ["HP", /^(H\W?P|HF|H9|HR|AP)$/i], ["St", /^(St|5t|S1|51|SI|Sl|St\.)$/i], ["Ox", /^(Ox|0x|O×|Qx|Ox\.)$/i],
+    ["Fo", /^(Fo|F0|Fa|Po)$/i], ["We", /^(We|VWe|WWe|Wc|Ve)$/i], ["Dm", /^(Dm|Om|Drm|Dn|0m)$/i], ["Sp", /^(Sp|5p|Sg|SP)$/i]
+  ];
+  function parseSE(text) {
+    var r = { sp: "", lvl: 0, sex: 0, st: {}, mut: {}, co: [0, 0, 0, 0, 0, 0], warn: [] };
+    var lines = String(text || "").split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    lines.forEach(function (l) {
+      var m = /^(.*?)\(?\s*ASA\s*\)/i.exec(l); if (m && !r.sp) r.sp = m[1].replace(/\([^)]*$/, "").replace(/[^A-Za-z0-9() -]/g, "").trim();
+      m = /Level\s*[:.]?\s*(\d{1,4})/i.exec(l); if (m && !r.lvl) r.lvl = +m[1];
+      if (/Level/i.test(l) && !r.sex) { var sx = /\|\s*(\S{1,3})\s*\|/.exec(l); if (sx) { if (/♂|&|7|d|o"/.test(sx[1])) r.sex = 1; else if (/♀|\?|Q|9|\+/.test(sx[1])) r.sex = 2; } }
+    });
+    var start = lines.findIndex(function (l) { return /valores|valres|cores/i.test(l); });
+    var rows = lines.slice(start >= 0 ? start + 1 : 0), pos = [];
+    rows.forEach(function (l) {
+      var m = /^\s*([A-Za-z0-9×\.]{1,4})\W{0,3}?\s+(\d{1,3})\s*[\]\|\)\}lI1!]\s*(\d{1,3})\s+([\d.,]+)/.exec(l) ||
+              /^\s*([A-Za-z0-9×\.]{1,4})\s+(\d{1,3})\s*[\]\|\)\}]?\s+(\d{1,3})\s+([\d.,]+)/.exec(l);
+      if (!m) return;
+      var key = null;
+      for (var k = 0; k < SE_LAB.length; k++) if (SE_LAB[k][1].test(m[1])) { key = SE_LAB[k][0]; break; }
+      pos.push({ key: key, w: +m[2], mu: +m[3], pct: /%/.test(l) });
+    });
+    // linhas sem rótulo legível: deduz pela ordem (HP, St, Ox, Fo, We, Dm, Sp)
+    var order = ["HP", "St", "Ox", "Fo", "We", "Dm", "Sp"];
+    if (pos.length === 7) pos.forEach(function (p, i) { if (!p.key) p.key = order[i]; });
+    pos.forEach(function (p, i) {
+      if (!p.key) {
+        var prev = null, next = null, a, b;
+        for (a = i - 1; a >= 0; a--) if (pos[a].key) { prev = order.indexOf(pos[a].key) + (i - a); break; }
+        for (b = i + 1; b < pos.length; b++) if (pos[b].key) { next = order.indexOf(pos[b].key) - (b - i); break; }
+        if (prev !== null && prev === next) p.key = order[prev];
+        else if (p.pct && !pos.some(function (q) { return q.key === "Dm"; })) p.key = "Dm";
+      }
+      if (p.key && !(p.key in r.st)) { r.st[p.key] = p.w; if (p.mu) r.mut[p.key] = p.mu; }
+    });
+    // cores: "[0] 245", "(4] 163", "[5]147"
+    var re = /[\[\(\{|]\s*([0-5])\s*[\]\)\}|]\s*(\d{1,3})/g, m2, t = rows.join("\n");
+    while ((m2 = re.exec(t))) { var n = +m2[2]; if (n >= 0 && n <= 255 && !r.co[+m2[1]]) r.co[+m2[1]] = n; }
+    var miss = order.filter(function (k) { return !(k in r.st); });
+    r.inf = {};
+    if (r.lvl) {
+      var sum = 0; Object.keys(r.st).forEach(function (k) { sum += r.st[k]; });
+      Object.keys(r.mut).forEach(function (k) { sum += r.mut[k]; });
+      var rest = r.lvl - 1 - sum;
+      // o que faltou dá para deduzir pela soma dos pontos (nível = 1 + pontos)
+      if (miss.length && rest === 0) { miss.forEach(function (k) { r.st[k] = 0; r.inf[k] = 1; }); miss = []; }
+      else if (miss.length === 1 && rest > 0) { r.st[miss[0]] = rest; r.inf[miss[0]] = 1; miss = []; }
+      else if (!miss.length && rest !== 0) r.warn.push("soma dos pontos não bate com o nível " + r.lvl + ": confira na imagem");
+      r.sumOk = !miss.length && rest === 0;
+    }
+    if (miss.length) r.warn.push("não li: " + miss.join(", "));
+    if (!r.co.some(Boolean)) r.warn.push("cores não lidas");
+    return r;
+  }
+
+  /* ---------- OldManSurvivor: texto do card ---------- */
+  // lines: innerText do card em linhas; rows: [{icon:"texto do ícone", pts, val}] (opcional)
+  var STOP = /^(lvl|status|regioes de cor|cor \/ variacao|cor|variacao|ovo|filhote|comprar|adicionar|carrinho|topo)$/;
+  function parseOM(lines, rows) {
+    var r = { sp: "", lvl: 0, sex: 0, st: {}, mut: {}, co: [0, 0, 0, 0, 0, 0], warn: [], vari: "" };
+    lines = lines.map(function (l) { return String(l).trim(); }).filter(Boolean);
+    var full = lines.join("\n");
+    var m = /LVL\s*:?\s*(\d{1,4})/i.exec(full); if (m) r.lvl = +m[1];
+    m = /STATUS\s*:?\s*((?:[A-Z]\s*\d{1,3}\s*)+)/i.exec(full);
+    if (m) { var re = /([A-Z])\s*(\d{1,3})/gi, x; while ((x = re.exec(m[1]))) { var k = OM_LET[x[1].toUpperCase()]; if (k) r.st[k] = +x[2]; } }
+    // linhas da grade com ícone reconhecível
+    (rows || []).forEach(function (rw) {
+      var k = iconKey(rw.icon, rw.val);
+      if (k && !(k in r.st)) r.st[k] = rw.pts;
+    });
+    // cores: 6 números depois de "REGIÕES DE COR"
+    var iR = lines.findIndex(function (l) { return /regi.es de cor/i.test(l); });
+    if (iR >= 0) {
+      var nums = [];
+      for (var j = iR + 1; j < lines.length && nums.length < 6; j++) {
+        if (/^\d{1,3}$/.test(lines[j])) nums.push(+lines[j]);
+        else if (/cor\s*\/\s*varia/i.test(lines[j])) { if (lines[j + 1] && !/^\d+$/.test(lines[j + 1])) { r.vari = lines[j + 1]; j++; } }
+      }
+      nums.forEach(function (n, i) { r.co[i] = n; });
+    }
+    var iV = lines.findIndex(function (l) { return /cor\s*\/\s*varia/i.test(l); });
+    if (iV >= 0 && !r.vari && lines[iV + 1] && !/^\d+$/.test(lines[iV + 1])) r.vari = lines[iV + 1];
+    // espécie: primeira linha só de letras antes da grade/cores que não seja palavra fixa nem a variação
+    var lim = lines.findIndex(function (l) { return /regi.es de cor|^lvl/i.test(l); });
+    var cand = lines.slice(0, lim > 0 ? lim : lines.length).concat(lines);
+    for (var c = 0; c < cand.length; c++) {
+      var s = cand[c];
+      if (!/^[A-Za-zÀ-ÿ' -]{3,40}$/.test(s)) continue;
+      var n = norm(s);
+      if (STOP.test(n) || n === norm(r.vari) || /farmador|guerra|transporte|categoria|status/.test(n)) continue;
+      r.sp = s; break;
+    }
+    var have = Object.keys(r.st);
+    if (!have.length) r.warn.push("não achei os status no card");
+    else if (r.lvl) {
+      var sum = 0; have.forEach(function (k) { sum += r.st[k]; });
+      var rest = r.lvl - 1 - sum;
+      if (rest > 0) r.warn.push(rest + " pontos num status que a loja não mostra no resumo (comida ou oxigênio, veja no card)");
+    }
+    return r;
+  }
+  function iconKey(icon, val) {
+    var t = norm(icon);
+    if (/vida|health|hp|heart|cora|plus|mais|cruz/.test(t)) return "HP";
+    if (/stamina|energia|raio|bolt|lightning|flash/.test(t)) return "St";
+    if (/oxig|oxygen|lung|pulm|bolha|bubble/.test(t)) return "Ox";
+    if (/comida|food|fome|carne|meat|drumstick/.test(t)) return "Fo";
+    if (/peso|weight|carga|bag|bolsa|mochila/.test(t)) return "We";
+    if (/dano|damage|melee|ataque|attack|sword|espada|dente|tooth|fist|punho/.test(t)) return "Dm";
+    if (/veloc|speed|movement|run|corr/.test(t)) return "Sp";
+    return null;
+  }
+
+  /* ---------- comparação com a biblioteca ---------- */
+  // lib: {sp:[nomes], lib:[[spIdx,nome,sexo,levelsWild,cores,...,x]]}
+  function compare(store, lib, spIdx) {
+    var mine = lib.lib.filter(function (e) { return e[0] === spIdx; });
+    var out = { n: mine.length, rows: [], co: [], better: 0 };
+    ST.forEach(function (s) {
+      var sv = store.st[s.k];
+      var best = null;
+      mine.forEach(function (e) { var v = (e[3] || [])[s.i] || 0; if (!best || v > best.v) best = { v: v, e: e }; });
+      if (sv == null && (!best || !best.v)) return;
+      var d = sv == null || !best ? null : sv - best.v;
+      if (d !== null && d > 0) out.better++;
+      out.rows.push({ k: s.k, n: s.n, loja: sv, meu: best ? best.v : null, quem: best ? (best.e[1] || "sem nome") + " " + (best.e[2] === 1 ? "♂" : best.e[2] === 2 ? "♀" : "") : "", d: d });
+    });
+    store.co.forEach(function (c, reg) {
+      if (!c) return;
+      var tem = mine.filter(function (e) { return (e[4] || [])[reg] === c; });
+      out.co.push({ reg: reg, c: c, tem: tem.length, quem: tem.length ? (tem[0][1] || "sem nome") : "" });
+    });
+    return out;
+  }
+
+  return { ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
+})();
+if (typeof module !== "undefined") module.exports = ARKC;
