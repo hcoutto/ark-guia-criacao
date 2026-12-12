@@ -1155,7 +1155,8 @@ function asbX(c,gn){var x={},nz=function(a){return Array.isArray(a)&&a.some(func
   if(c.ArkId)x.id=String(c.ArkId);return x}
 function asbLoad(text,name,merge){var d=JSON.parse(String(text).replace(/^﻿/,"").replace(/"ArkId"\s*:\s*(\d+)/g,'"ArkId":"$1"')),sp=[],ix={},lib=[],bp=[],gn={};
   (d.creatures||[]).forEach(function(c){if(c.guid)gn[c.guid]=c.name||"(sem nome)"});
-  (d.creatures||[]).forEach(function(c){if(!c.levelsWild||c.growingUntil)return;var key=String(c.speciesBlueprint||"").split("/").pop().split(".")[0],nm=ASB_SPN[key]||key.replace(/_Character_BP.*|_Char_BP.*|_BP.*/,"").replace(/_/g," ");
+  /* entram todos os dinos com status, inclusive os criados no Smart Breeding (antes, quem tinha data de crescimento ficava de fora) */
+  (d.creatures||[]).forEach(function(c){if(!Array.isArray(c.levelsWild)||!c.levelsWild.length)return;var key=String(c.speciesBlueprint||"").split("/").pop().split(".")[0],nm=ASB_SPN[key]||key.replace(/_Character_BP.*|_Char_BP.*|_BP.*/,"").replace(/_/g," ");
     if(!(nm in ix)){ix[nm]=sp.length;sp.push(nm);bp.push(key)}
     lib.push([ix[nm],c.name||"",c.sex,c.levelsWild,c.colors||[0,0,0,0,0,0],c.cooldownUntil?(Date.parse(c.cooldownUntil)||0):0,0,asbX(c,gn)])});
   if(!lib.length)throw new Error("não achei dinos com status nesse arquivo");
@@ -1506,7 +1507,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.36",MAX=20,DBP=null;
+  var APPV="2.1.37",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
