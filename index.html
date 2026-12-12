@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.38">
-<script src="js/core.js?v=2.1.38"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.39">
+<script src="js/core.js?v=2.1.39"></script>
 </head>
 <body>
 <main>
@@ -51,7 +51,7 @@
   </div>
     </details>
 <div id="bbnv" hidden></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><input id="bbq" placeholder="Nome ou cor (ex.: Rex, cor 182)" style="flex:1 1 140px"><select id="bbsp"></select><select id="bbsx"><option value="">Todos os sexos</option><option value="1">Machos</option><option value="2">Fêmeas</option></select><select id="bbcd"><option value="">Todos</option><option value="a">Disponíveis</option><option value="c">Em cooldown</option></select><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="bbgr" checked style="width:auto"> Agrupar</label></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><input id="bbq" placeholder="Nome ou cor (ex.: Rex, cor 182)" style="flex:1 1 140px"><button id="bbuni" type="button" title="Mostra só os dinos com todas as regiões na mesma cor (junte com “cor 203” para escolher a cor)" style="width:auto;min-height:0;padding:6px 10px;flex:none">🎨 Cor única</button><select id="bbsp"></select><select id="bbsx"><option value="">Todos os sexos</option><option value="1">Machos</option><option value="2">Fêmeas</option></select><select id="bbcd"><option value="">Todos</option><option value="a">Disponíveis</option><option value="c">Em cooldown</option></select><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="bbgr" checked style="width:auto"> Agrupar</label></div>
   <div id="bbtw"><table id="bbt"><thead id="bbth"></thead><tbody id="bbtb"></tbody></table></div>
   <small id="bbcnt"></small>
   <details id="bbcor" style="margin-top:10px"><summary style="cursor:pointer;font-size:.88rem;font-weight:600">Cores e status por espécie</summary><div style="margin-top:8px">
@@ -322,9 +322,9 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="rsl"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.38"></script>
-<script src="js/app.js?v=2.1.38"></script>
-<script src="js/ficha.js?v=2.1.38"></script>
+<script src="js/data.js?v=2.1.39"></script>
+<script src="js/app.js?v=2.1.39"></script>
+<script src="js/ficha.js?v=2.1.39"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
