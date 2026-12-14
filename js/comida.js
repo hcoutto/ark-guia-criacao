@@ -3,7 +3,7 @@
 (function(){
   var CD=null,LD=null,PN={};
   function load(){if(CD)return Promise.resolve(CD);if(LD)return LD;
-    LD=fetch("js/comida.json?v=2.1.53").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
+    LD=fetch("js/comida.json?v=2.1.54").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
   function n(x){return String(x||"").toLowerCase().replace(/[^a-z]/g,"")}
   var AL={compy:"Compsognathus",dilophosaur:"Dilophosaurus",pachy:"Pachycephalosaurus",quetzal:"Quetzalcoatlus",sarco:"Sarcosuchus",spino:"Spinosaurus",therizinosaur:"Therizinosaurus",gasbags:"Gasbag",plesiosaur:"Plesiosaurus",reaperking:"Reaper"};
   function sp(name){if(!CD)return null;var K={};Object.keys(CD.c).forEach(function(k){K[n(k)]=k});
@@ -46,7 +46,7 @@
     else{var tl=(x.hf-x.m.p)*x.m.T;hl=row("Alimentar na mão até",r.run?hora(Date.now()+tl*1000):"daqui a "+dur(tl),"em "+dur(tl)+"","warn")}
     box.appendChild(hl);
     var jv=(0.1-x.m.p)*x.m.T;if(jv>0)box.appendChild(row("Vira juvenil (come no cocho)",r.run?hora(Date.now()+jv*1000):"daqui a "+dur(jv),"em "+dur(jv)+"",""));
-    box.appendChild(el("small","Conta aproximada, com o consumo padrão (1x). Com o filhote pausado, os horários valem a partir de quando retomar.","cmnote"))}
+    box.appendChild(el("small","Conta aproximada, com o consumo padrão (1x). Com o filhote pausado, os horários valem a partir de quando retomar. Dados de consumo: ARK Breeding Calculator (Crumplecorn, licença MIT).","cmnote"))}
   window.cmdPanel=function(r,box){var d=el("div",null,"cmp");box.appendChild(d);var o={r:r,el:d};PN[r.id]=o;draw(o);if(!CD)load().then(function(){draw(o)})};
   setInterval(function(){Object.keys(PN).forEach(function(k){var o=PN[k];if(!document.body.contains(o.el)){delete PN[k];return}draw(o)})},30000);
   load().then(function(){try{if(typeof rb==="function"){rb();rt()}}catch(e){}});
