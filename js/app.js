@@ -7,12 +7,15 @@ function fmt(x){x=Math.round(x);var d=Math.floor(x/1440),h=Math.floor(x%1440/60)
 function dec(x){return (x/1440).toFixed(2).replace(".",",")+" dias reais"}
 var CU=[];try{CU=JSON.parse(localStorage.getItem("arkCustom")||"[]")}catch(e){}
 CU.forEach(function(c){L=L.filter(function(l){return l.n.toLowerCase()!==c.n.toLowerCase()});L.push({n:c.n,k:c.k,i:mn(c.i),t:mn(c.t),d:c.d})});
+/* dragões do Dragontopia (10/12/2026) ainda sem tempo de criação publicado: entram na busca, sem cálculo */
+["Xeranox","Khoron","Zuffin","Silvanor","Vitryon","Nanuqo","Pyraxus","Qilin","Drathorak"].forEach(function(n){if(!L.some(function(l){return l.n.toLowerCase()===n.toLowerCase()}))L.push({n:n,k:"e",i:0,t:0,d:"",u:1})});
 L.sort(function(a,b){return a.n<b.n?-1:1});
 var sel=null;
 function num(id){var v=parseFloat(document.getElementById(id).value);return v>0?v:1}
 function show(){
   if(!sel){document.getElementById("out").innerHTML="";return}
   var l=sel,E=effNow(),mat=E.mat,hat=E.hat,cud=E.iv/480;
+  if(l.u){document.getElementById("out").innerHTML='<div class="card"><h2>'+arkEsc(l.n)+'</h2><p>Dragão do Dragontopia. O tempo de incubação e de maturação ainda não foi publicado, então não dá para calcular aqui. Se você souber, cadastre em “Adicionar dino novo” com os tempos e o cálculo passa a funcionar.</p></div>';return}
   var T=l.t/mat,I=l.i/hat,iv=480*cud,n=Math.ceil(T/iv),pc=Math.min(100,iv/T*100);
   function r(a,b){return '<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'}
   document.getElementById("out").innerHTML='<div class="card"><h2>'+arkEsc(l.n)+'</h2>'
@@ -524,6 +527,7 @@ function rt(){
 g("radd").onclick=function(){
   var q=g("rn").value.trim().toLowerCase(),l=L.filter(function(x){return x.n.toLowerCase()===q})[0];
   if(!l){ring("Dino não encontrado","escolha um nome da lista (ou cadastre em “Adicionar dino novo”)",true);return}
+  if(l.u){ring(l.n+": tempo ainda não publicado","cadastre o tempo de maturação em “Adicionar dino novo” para acompanhar a criação",true);return}
   var iv=ccvMin()>0?ccvMin():null;
   R.push({v:2,id:Date.now(),n:l.n,l:"",T1:l.t,accM:0,rem:(iv>0?iv:eff(Date.now()).iv)*60000,last:Date.now(),run:true,done:0,ip:0,ivc:null});
   g("rn").value="";CCV=[0,0,0];CCK.render(CCV);sr();rb();rt();
@@ -1364,7 +1368,7 @@ rsRender();
   }
   var RULES="Você é o assistente embutido de um app pessoal de ARK: Survival Ascended (criação/imprint, bases e decay, taxas, cruzamentos). Responda em português do Brasil, curto e direto. Use os dados do app abaixo e a ferramenta buscar_dino para tempos de maturação/choque. Você NÃO consegue alterar o app nem seus dados; se pedirem uma mudança no app, explique que isso se pede ao Claude numa conversa de desenvolvimento. Não invente números que não estejam nos dados.";
   var tools=[{name:"buscar_dino",description:"Procura um dino na lista do app e devolve tempo de maturação e de chocar (taxa 1x e com as taxas atuais), em horas e minutos.",inputSchema:{type:"object",properties:{nome:{type:"string",description:"nome do dino"}},required:["nome"]},
-    execute:function(i){var q=String(i.nome||"").toLowerCase().trim(),e=eff(Date.now());var m=L.filter(function(x){return x.n.toLowerCase().indexOf(q)>=0}).slice(0,5);if(!m.length)throw new Error("dino não encontrado");return m.map(function(x){return{nome:x.n,maturacao_1x_min:Math.round(x.t),chocar_1x_min:Math.round(x.i),maturacao_agora_min:Math.round(x.t/e.mat),chocar_agora_min:Math.round(x.i/e.hat)}})}}];
+    execute:function(i){var q=String(i.nome||"").toLowerCase().trim(),e=eff(Date.now());var m=L.filter(function(x){return !x.u&&x.n.toLowerCase().indexOf(q)>=0}).slice(0,5);if(!m.length)throw new Error("dino não encontrado");return m.map(function(x){return{nome:x.n,maturacao_1x_min:Math.round(x.t),chocar_1x_min:Math.round(x.i),maturacao_agora_min:Math.round(x.t/e.mat),chocar_agora_min:Math.round(x.i/e.hat)}})}}];
   function send(){
     var q=ta.value.trim();if(!q||busy||!SM)return;
     ta.value="";msg(q,true);turns.push({role:"user",content:q});
@@ -1530,7 +1534,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.42",MAX=20,DBP=null;
+  var APPV="2.1.43",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1718,7 +1722,7 @@ rsRender();
     BS.forEach(function(b){var n=bsT(b);if(nz(n).indexOf(q)>=0)add("Base",n,"srv")});
     Object.keys(LJ.cs||{}).forEach(function(id){var c=LJ.cs[id];if(c.en&&c.c>0&&nz(c.n).indexOf(q)>=0)add("Loja "+(c.s||"Doon"),c.n+" ("+c.c+"/"+c.t+")","loja")});
     try{if(AS&&AS.lib)AS.lib.forEach(function(d){var n=d[1]||"",sp=AS.sp[d[0]]||"";if(nz(n).indexOf(q)>=0||nz(sp).indexOf(q)>=0)add("Biblioteca",(n?n+" · ":"")+sp+" "+(d[2]===1?"♂":d[2]===2?"♀":""),"bib")})}catch(e){}
-    L.forEach(function(d){if(nz(d.n).indexOf(q)>=0)add("Tabela",d.n+" · maturação "+fmt(d.t),"dino")});
+    L.forEach(function(d){if(nz(d.n).indexOf(q)>=0)add("Tabela",d.n+(d.u?" · tempo ainda não publicado":" · maturação "+fmt(d.t)),"dino")});
     if(!o.length){el.appendChild(mk("small","Nada encontrado."));return}
     o.forEach(function(x){var row=mk("div",null,"hr");row.appendChild(mk("span",x.l));row.appendChild(mk("span",x.k,"ht"));row.onclick=function(){try{window.goTab(x.tab)}catch(e){}};el.appendChild(row)})};
   function sd(){try{localStorage.setItem(DK,JSON.stringify(dc))}catch(e){}}
