@@ -319,6 +319,27 @@
     vs.forEach(function (v, i) { B.appendChild(entry(v, i + 1)); });
   }
 
+  /* ---------- vigia da OldManSurvivor: manda os dinos da loja para o app ---------- */
+  if (SITE === "om") {
+    // a lista que a própria loja recebeu (completa)
+    window.addEventListener("message", function (ev) {
+      var m = ev.data;
+      if (ev.source !== window || !m || m.__arkcCap !== 1 || typeof m.text !== "string") return;
+      var items = ARKC.jsonToItems(m.text);
+      if (items.length < 2) return;
+      try { chrome.runtime.sendMessage({ type: "omFeed", items: items, src: "loja aberta", ep: { url: m.url, method: m.method, body: m.body, headers: m.headers || {} } }); } catch (e) {}
+    });
+    // e os cards que aparecem na tela (parcial, só se a loja não mandou a lista)
+    var omT = 0;
+    setInterval(function () {
+      if (!alive()) return;
+      var its = []; cards.forEach(function (c) { if (c.kind === "om" && c.data && Object.keys(c.data.st || {}).length) its.push(ARKC.cardToItem(c.data)); });
+      var sig = its.map(function (x) { return x._id; }).join();
+      if (!its.length || sig === omT) return; omT = sig;
+      try { chrome.runtime.sendMessage({ type: "omFeed", items: its, src: "cards na tela", partial: true }); } catch (e) {}
+    }, 5000);
+  }
+
   /* ---------- início ---------- */
   chrome.storage.local.get(["lib", "off", "spFix", "min"]).then(function (g) {
     LIB = g.lib || null; OFF = !!g.off; FIX = g.spFix || {}; MIN = !!g.min;

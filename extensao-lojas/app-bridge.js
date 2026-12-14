@@ -13,5 +13,11 @@
   }
   send();
   setInterval(send, 15000);
+  // dinos da OldManSurvivor que a extensão leu: o app junta com as outras lojas na aba Loja
+  function om(f) {
+    if (!f || !Array.isArray(f.items)) return;
+    try { localStorage.setItem("extLojaOM", JSON.stringify({ t: f.t, src: f.src, err: f.err || "", items: f.items })); window.dispatchEvent(new Event("ext-loja-om")); } catch (e) {}
+  }
+  try { chrome.storage.local.get("omFeed").then(function (g) { om(g.omFeed); }); chrome.storage.onChanged.addListener(function (ch) { if (ch.omFeed) om(ch.omFeed.newValue); }); } catch (e) {}
   window.addEventListener("focus", send);
 })();

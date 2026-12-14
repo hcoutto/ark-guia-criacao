@@ -744,9 +744,16 @@ function lsId(st){
   return lsJ("https://api.streamelements.com/kappa/v2/channels/"+encodeURIComponent(st.ch)).then(function(j){if(!j||!j._id)throw new Error("loja "+st.k+" não encontrada");st.id=j._id;try{localStorage.setItem("arkSeId_"+st.ch,st.id)}catch(e){}return st.id})
 }
 function lsItems(st){return lsId(st).then(function(id){return lsJ("https://api.streamelements.com/kappa/v2/store/"+id+"/items")}).then(function(it){return{s:st.k,ok:1,items:it}},function(e){return{s:st.k,ok:0,items:[],err:e}})}
+/* OldManSurvivor: a extensão do Chrome lê a loja com o seu login e deixa a lista aqui (chave extLojaOM); o app só lê */
+function ljOM(){var f=null;try{f=JSON.parse(localStorage.getItem("extLojaOM")||"null")}catch(e){}
+  if(!f||!Array.isArray(f.items))return null;
+  if(f.err&&!f.items.length)return{s:"OldMan",ok:0,items:[],err:new Error(f.err)};
+  if(Date.now()-(f.t||0)>3*3600000)return{s:"OldMan",ok:0,items:[],err:new Error("sem leitura recente da extensão (abra a loja no Chrome)")};
+  return{s:"OldMan",ok:1,items:f.items}}
+window.addEventListener("ext-loja-om",function(){setTimeout(function(){try{ljCheck()}catch(e){}},500)});
 function ljCheck(manual){
   if(LBUSY||(!LJ.on&&!manual))return;LBUSY=true;
-  Promise.all(ljStores().map(lsItems)).then(function(res){
+  Promise.all(ljStores().map(lsItems).concat([ljOM()])).then(function(res){res=res.filter(Boolean);
     var ev=[],now=Date.now(),ns={},cs={},errs=[],old=LJ.cs||{};
     res.forEach(function(R){
       var first=!Object.keys(old).some(function(id){return (old[id].s||"Doon")===R.s});

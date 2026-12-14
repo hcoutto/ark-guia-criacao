@@ -290,7 +290,56 @@ var ARKC = (function () {
     return out;
   }
 
+  /* ---------- vigia da OldManSurvivor: transforma a lista da loja em itens para o app ---------- */
+  // acha a maior lista de objetos no JSON que a loja recebe (não depende dos nomes exatos dos campos)
+  function bigArray(o, depth) {
+    var best = null;
+    (function walk(x, d) {
+      if (!x || typeof x !== "object" || d > 5) return;
+      if (Array.isArray(x)) {
+        var objs = x.filter(function (y) { return y && typeof y === "object" && !Array.isArray(y); });
+        if (objs.length >= 2 && objs.length >= x.length * 0.8 && (!best || objs.length > best.length)) best = objs;
+        x.slice(0, 50).forEach(function (y) { walk(y, d + 1); });
+      } else Object.keys(x).forEach(function (k) { walk(x[k], d + 1); });
+    })(o, 0);
+    return best || [];
+  }
+  function flat(o, pre, out, d) {
+    Object.keys(o || {}).forEach(function (k) {
+      var v = o[k], key = pre ? pre + "." + k : k;
+      if (v == null) return;
+      if (typeof v === "object") { if (d < 2) { if (Array.isArray(v)) { if (v.every(function (z) { return typeof z !== "object"; })) out.push([key, v.join(",")]); else v.slice(0, 8).forEach(function (z, i) { if (z && typeof z === "object") flat(z, key + i, out, d + 1); }); } else flat(v, key, out, d + 1); } return; }
+      out.push([key, v]);
+    });
+    return out;
+  }
+  function jsonToItems(text) {
+    var j; try { j = JSON.parse(text); } catch (e) { return []; }
+    return bigArray(j).map(function (o, i) {
+      var f = flat(o, "", [], 0), id = "", nm = [], q = null, en = true, rest = [];
+      f.forEach(function (kv) {
+        var k = kv[0], v = kv[1], kl = k.toLowerCase();
+        if (!id && /(^|\.)(_?id|uuid|slug|codigo|code)$/.test(kl) && (typeof v === "string" || typeof v === "number")) { id = String(v); return; }
+        if (typeof v === "string" && /(nome|name|esp[eé]cie|species|dino|titulo|title|varia|status|categoria|category|tipo)/i.test(kl) && v.length < 60 && !/^https?:/i.test(v)) { if (nm.indexOf(v) < 0) nm.push(v); return; }
+        if (q === null && /(estoque|stock|qtd|quantidade|quantity|qty|available_?count)/i.test(kl) && !isNaN(+v)) { q = +v; return; }
+        if (typeof v === "boolean" && /(ativo|active|enabled|dispon|available)/i.test(kl)) { en = v; return; }
+        if (/^https?:|\.(png|jpe?g|webp|gif)$/i.test(String(v)) || String(v).length > 80) return;
+        rest.push(k.split(".").pop() + ": " + v);
+      });
+      if (!nm.length) f.forEach(function (kv) { if (typeof kv[1] === "string" && kv[1].length < 40 && !/^https?:/i.test(kv[1]) && nm.length < 4) nm.push(kv[1]); });
+      if (q === null) q = 1;
+      return { _id: "om:" + (id || hashS(JSON.stringify(o)).toString(36)), name: nm.join(" · ").slice(0, 160) || "Dino " + (i + 1), description: rest.join(" | ").slice(0, 400), quantity: { current: q, total: q }, enabled: en };
+    });
+  }
+  function hashS(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h >>> 0; }
+  // card lido da página (quando a loja não usa uma lista em JSON)
+  function cardToItem(d) {
+    var st = Object.keys(d.st || {}).filter(function (k) { return d.st[k] > 0; }).map(function (k) { return k + d.st[k]; }).join(" ");
+    var nm = [d.sp || "Dino", d.vari, st].filter(Boolean).join(" · ");
+    return { _id: "om:" + hashS(nm + "|" + (d.co || []).join(",") + "|" + d.lvl).toString(36), name: nm, description: "Nível " + (d.lvl || "?") + " | cores " + (d.co || []).join(",") + " | " + st, quantity: { current: 1, total: 1 }, enabled: true };
+  }
+
   function cleanName(s) { return String(s || "").replace(/\(.*$/, "").replace(/(\s+[A-Za-z]{1,2})+\s*$/, "").trim(); }
-  return { cleanName: cleanName, parseAK: parseAK, compareDino: compareDino, ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
+  return { jsonToItems: jsonToItems, cardToItem: cardToItem, cleanName: cleanName, parseAK: parseAK, compareDino: compareDino, ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
 })();
 if (typeof module !== "undefined") module.exports = ARKC;
