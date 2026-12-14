@@ -12,7 +12,7 @@ var BTN="border:1px solid var(--bd);background:var(--card);color:var(--tx);borde
 
 function load(){
   if(D)return;W.textContent="Carregando os mapas…";
-  fetch("js/mapas.json?v=2.1.48").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
+  fetch("js/mapas.json?v=2.1.49").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
 }
 var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!D)load()})}):null;
 if(io)io.observe(W);else load();
@@ -122,6 +122,12 @@ function draw(reset){
   Object.keys(D.r).forEach(function(t){if(!bt[t])return;var row=el("div",null,"padding:5px 0;border-bottom:1px solid var(--bd);font-size:.86rem");row.appendChild(el("b",D.r[t][0]+": "));
     bt[t].forEach(function(p,i){var a=el("a",p[3].replace(/^[^,]*, ?/,"")+" ("+p[0].toFixed(1)+", "+p[1].toFixed(1)+")");a.href="#";a.onclick=function(e){e.preventDefault();delete ST.off[t];pick(p);U.svg.scrollIntoView({block:"nearest",behavior:"smooth"})};if(i)row.appendChild(document.createTextNode(" · "));row.appendChild(a)});
     U.best.appendChild(row)});
+  // elemento e drops
+  var ep=MP.p.filter(function(p){return p[2]==="el"||p[2]==="od"}),eb=el("div");eb.appendChild(el("h3","Elemento e drops especiais","font-size:1rem;margin:10px 0 4px"));
+  if(MP.en)eb.appendChild(el("div",MP.en,"font-size:.86rem;color:var(--mut);margin-bottom:4px"));
+  ep.forEach(function(p){var row=el("div",null,"padding:4px 0;border-bottom:1px solid var(--bd);font-size:.86rem"),a=el("a",(p[2]==="od"?"📦 ":"✨ ")+p[3]+" ("+p[0].toFixed(1)+", "+p[1].toFixed(1)+")");a.href="#";
+    a.onclick=function(e){e.preventDefault();delete ST.off[p[2]];pick(p);U.svg.scrollIntoView({block:"nearest",behavior:"smooth"})};row.appendChild(a);if(p[4])row.appendChild(el("div",p[4],"color:var(--mut);font-size:.8rem"));eb.appendChild(row)});
+  U.best.appendChild(eb);
   // dinos de farm
   U.farm.innerHTML="";var sm=el("summary","Melhor dino para cada farm","cursor:pointer;font-weight:700");U.farm.appendChild(sm);
   D.f.forEach(function(f){var row=el("div",null,"padding:5px 0;border-bottom:1px solid var(--bd);font-size:.86rem");row.appendChild(el("b",f[0]+": "));row.appendChild(document.createTextNode(f[1]));if(f[2])row.appendChild(el("div",f[2],"color:var(--mut);font-size:.8rem"));U.farm.appendChild(row)});
