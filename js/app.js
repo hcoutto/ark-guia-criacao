@@ -482,6 +482,7 @@ function rb(){
     o.k=o.kc.root;box.appendChild(o.k);
     o.il=mk("small");o.il.style.cssText="display:block;margin:2px 0 4px";box.appendChild(o.il);var ib=mk("div",null,"bar");ib.style.cssText="height:9px;border-radius:9px;margin:0 0 6px;background:rgba(160,175,205,.28)";o.ib=document.createElement("i");o.ib.style.cssText="border-radius:9px;transition:width .6s";o.ib.style.background="#5cb88a";ib.appendChild(o.ib);o.ibw=ib;box.appendChild(ib);
     box.appendChild(mk("small","Toque nas horas, nos minutos ou nos segundos e digite só aquela parte (Enter confirma). Copie o “Wants Care In” do jogo."));
+    if(window.cmdPanel)window.cmdPanel(r,box);
     var a=mk("div",null,"a"),pa=mk("button",r.run?"Guardar (pausar)":"Retomar"),im=mk("button","Imprint feito"),rm=mk("button","Remover");
     pa.onclick=function(){sync(r);if(r.run){r.run=false}else{r.run=true;r.last=Date.now()}sr();rb();rt()};
     im.onclick=function(){sync(r);try{window.impLog(r)}catch(e){}r.ip=Math.min(100,(r.ip||0)+pcOf(r));r.done++;r.rem=ivOf(r)*60000;sr();rb();rt()};
@@ -520,6 +521,7 @@ function rt(){
     o.kc.render(secToHms(r.rem/1000));
     o.box.className="dl"+(due?" u":done?" x":"");
     chk("r"+r.id+":"+r.done,due&&r.run,"Imprint",nm+": hora de fazer o imprint",r.l||r.n);
+    chk("a5"+r.id,!done&&r.run&&et<=300000,"Adulto",nm+" vira adulto em menos de 5 minutos");
     chk("a"+r.id,done,"Adulto",nm+" chegou a 100% de maturação");
   });
   if(sv)sr();
@@ -1566,7 +1568,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.52",MAX=20,DBP=null;
+  var APPV="2.1.53",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkOnde:"onde estão os dinos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
