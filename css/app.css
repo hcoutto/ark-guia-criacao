@@ -221,3 +221,12 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .txbc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:.58rem;color:var(--mut);min-width:0}
 .txbc i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--bd)}.txbc i.on{background:linear-gradient(#5aa9ff,#0052a5)}.txbc i.hj{outline:2px solid var(--tx);outline-offset:1px}
 .txbc em{font-style:normal;margin-top:3px;white-space:nowrap}.txbc span{margin-bottom:2px}.txsrc{display:block;color:var(--mut);font-size:.72rem}
+.rctop{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:10px}
+.rcseg{display:inline-flex;border:1px solid var(--bd);border-radius:12px;overflow:hidden}.rcseg button{width:auto;min-height:0;padding:8px 16px;border:0;border-radius:0;background:transparent;color:var(--tx);font-weight:700}.rcseg button.on{background:#0052a5;color:#fff}
+.rcf small{display:block;color:var(--mut)}.rcf input[type=number]{width:110px;min-height:0;padding:7px 10px}.rcck{display:flex;align-items:center;gap:6px;font-size:.9rem}.rcck input{width:auto}
+.rcwrap{overflow-x:auto;border:1px solid var(--bd);border-radius:14px}.rctb{width:100%;border-collapse:collapse;font-size:.9rem}
+.rctb th{text-align:left;font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--mut);padding:8px;background:rgba(0,82,165,.08)}
+.rctb td{padding:6px 8px;border-top:1px solid var(--bd);white-space:nowrap}.rctb td.pos{background:rgba(47,140,255,.18);font-weight:700}.rctb td.neg{background:rgba(220,60,60,.15)}
+.rcin{display:flex;align-items:center;gap:4px}.rcin input{width:58px;min-height:0;padding:5px;text-align:center}.rcin span{margin:0 4px;font-weight:600}
+.rcq,.rcx{width:28px;min-height:0;height:28px;padding:0;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.rctot td{font-weight:800;font-size:1rem;background:rgba(0,82,165,.10)}.rcadd{margin-top:8px}.rcadd select{width:auto;min-height:0;padding:7px 10px}.rcnote{display:block;margin-top:6px;color:var(--mut);font-size:.72rem}
