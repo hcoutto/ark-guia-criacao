@@ -126,17 +126,39 @@
   }
 
   /* ---------- OCR das imagens visíveis (StreamElements) ---------- */
+  // fila: uma imagem por vez, primeiro as que estão na tela; cada uma tem tempo limite
+  var ocrQ = [], ocrBusy = false, OCR_MS = 60000;
   function wantOcr(c) {
     if (!c.img) return;
     var s = ocrState[c.img];
     if (s) { if (s.st === "ok" && !c.data) c.data = ARKC.parseSE(s.text); return; }
-    ocrState[c.img] = { st: "wait" };
-    chrome.runtime.sendMessage({ type: "ocr", url: c.img }).then(function (r) {
-      if (r && r.ok) ocrState[c.img] = { st: "ok", text: r.r.text, conf: r.r.conf };
-      else ocrState[c.img] = { st: "err", err: r && r.err || "erro" };
-      cards.forEach(function (x) { if (x.img === c.img && ocrState[c.img].st === "ok") x.data = ARKC.parseSE(ocrState[c.img].text); });
-      paint();
-    }).catch(function (e) { ocrState[c.img] = { st: "err", err: String(e && e.message || e) }; paint(); });
+    ocrState[c.img] = { st: "fila" };
+    ocrQ.push(c.img);
+    pump();
+  }
+  function retryOcr(url) { delete ocrState[url]; cards.forEach(function (x) { if (x.img === url) x.data = null; }); paint(); }
+  function pump() {
+    if (ocrBusy || !ocrQ.length) return;
+    // pega primeiro a que ainda está na tela
+    var vis = visible().map(function (v) { return v.c.img; });
+    var i = ocrQ.findIndex(function (u) { return vis.indexOf(u) >= 0; });
+    var url = ocrQ.splice(i >= 0 ? i : 0, 1)[0];
+    if (!ocrState[url] || ocrState[url].st !== "fila") { pump(); return; }
+    ocrBusy = true; ocrState[url] = { st: "wait", t0: Date.now() };
+    var done = false;
+    function fin(st) {
+      if (done) return; done = true; ocrBusy = false; ocrState[url] = st;
+      if (st.st === "ok") cards.forEach(function (x) { if (x.img === url) x.data = ARKC.parseSE(st.text); });
+      paint(); setTimeout(pump, 50);
+    }
+    var to = setTimeout(function () { fin({ st: "err", err: "a leitura demorou demais", retry: 1 }); }, OCR_MS);
+    try {
+      chrome.runtime.sendMessage({ type: "ocr", url: url }).then(function (r) {
+        clearTimeout(to);
+        if (r && r.ok) fin({ st: "ok", text: r.r.text, conf: r.r.conf });
+        else fin({ st: "err", err: r && r.err || "erro", retry: 1 });
+      }).catch(function (e) { clearTimeout(to); fin({ st: "err", err: String(e && e.message || e), retry: 1 }); });
+    } catch (e) { clearTimeout(to); fin({ st: "err", err: "a extensão foi atualizada: recarregue a página" }); }
   }
 
   /* ---------- desenhar ---------- */
@@ -200,7 +222,10 @@
       var s = ocrState[c.img];
       if (!c.data) {
         box.appendChild(el("div", "arkc-t", c.title || "Item da loja"));
-        box.appendChild(el("div", "arkc-w", s && s.st === "err" ? "Não consegui ler a imagem: " + s.err : "Lendo a imagem do dino…"));
+        if (s && s.st === "err") {
+          box.appendChild(el("div", "arkc-w", "Não consegui ler a imagem: " + s.err + "."));
+          if (s.retry) { var rb = el("button", "arkc-btn", "Tentar de novo"); rb.onclick = function () { retryOcr(c.img); }; box.appendChild(rb); }
+        } else box.appendChild(el("div", "arkc-w", s && s.st === "wait" ? "Lendo a imagem do dino…" : "Na fila para ler a imagem…"));
         return box;
       }
     }

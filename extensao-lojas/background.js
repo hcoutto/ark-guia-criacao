@@ -11,7 +11,12 @@ async function ocr(url) {
   var got = await chrome.storage.local.get(key);
   if (got[key]) return got[key];
   await ensureOffscreen();
-  var res = await chrome.runtime.sendMessage({ to: "offscreen", type: "ocr", url: url });
+  // se a página do OCR travar, fecha e recria na próxima (assim uma imagem ruim não segura as outras)
+  var res = await Promise.race([
+    chrome.runtime.sendMessage({ to: "offscreen", type: "ocr", url: url }),
+    new Promise(function (ok) { setTimeout(function () { ok({ ok: false, err: "a leitura demorou demais", hung: true }); }, 50000); })
+  ]);
+  if (res && res.hung) { try { await chrome.offscreen.closeDocument(); } catch (e) {} }
   if (res && res.ok) { var o = {}; o[key] = { text: res.text, conf: res.conf, at: Date.now() }; await chrome.storage.local.set(o); return o[key]; }
   throw new Error(res && res.err || "falha no OCR");
 }
