@@ -230,3 +230,13 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .rcin{display:flex;align-items:center;gap:4px}.rcin input{width:58px;min-height:0;padding:5px;text-align:center}.rcin span{margin:0 4px;font-weight:600}
 .rcq,.rcx{width:28px;min-height:0;height:28px;padding:0;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
 .rctot td{font-weight:800;font-size:1rem;background:rgba(0,82,165,.10)}.rcadd{margin-top:8px}.rcadd select{width:auto;min-height:0;padding:7px 10px}.rcnote{display:block;margin-top:6px;color:var(--mut);font-size:.72rem}
+.its{width:100%;margin-bottom:8px}.itcats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px}
+.itcats button{width:auto;min-height:0;padding:7px 12px;border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-weight:700;white-space:nowrap}.itcats button.on{background:#0052a5;color:#fff;border-color:#0052a5}.itcats button.off{opacity:.45}
+.itcnt{display:block;color:var(--mut);margin-bottom:6px}.itl{display:flex;flex-direction:column;gap:6px}
+.itr{border:1px solid var(--bd);border-left:4px solid #0052a5;border-radius:12px;background:linear-gradient(135deg,rgba(0,82,165,.08),transparent)}
+.ith{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer}.itic{font-size:1.3rem}.itsw{width:24px;height:24px;border-radius:7px;border:1px solid var(--bd);flex:none}
+.itn{flex:1;min-width:0}.itn b{display:block}.itn small{color:var(--mut);font-size:.75rem}
+.itst{width:36px;min-height:0;height:36px;padding:0;border:0;background:transparent;font-size:1.3rem;color:var(--mut)}.itst.on{color:#f5b800}
+.itb{padding:0 12px 12px}.itqn{display:flex;align-items:center;gap:6px;margin-bottom:8px}.itqn small{color:var(--mut);margin-right:4px}.itqn button{width:30px;min-height:0;height:30px;padding:0}.itqn input{width:64px;min-height:0;padding:5px;text-align:center}
+.itg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}.iti{display:flex;gap:6px;align-items:baseline;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd)}.iti b{color:#2f8cff;font-size:1.05rem}
+.itnote{display:block;margin-top:6px;color:var(--mut);font-size:.72rem}

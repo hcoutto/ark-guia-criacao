@@ -1,0 +1,34 @@
+/* Itens e receitas: selas, rações e corantes com o que precisa para fabricar, busca e favoritos.
+   Dados da ARK Wiki (ark.wiki.gg, CC BY-NC-SA 4.0): páginas Saddles, Kibble e Coloring. */
+(function(){
+  var box=document.getElementById("itw");if(!box)return;
+  var D=null,cat="todos",q="",open={},FV={};try{FV=JSON.parse(localStorage.getItem("arkFav")||"{}")||{}}catch(e){}
+  function sfv(){try{localStorage.setItem("arkFav",JSON.stringify(FV))}catch(e){}}
+  function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+  var CT=[["todos","Todos"],["fav","★ Favoritos"],["racao","🥣 Ração"],["sela","🐎 Selas"],["corante","🎨 Corantes"]];
+  function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
+  function list(){var s=norm(q);return D.it.filter(function(x){if(cat==="fav"&&!FV[x.en])return false;if(cat!=="todos"&&cat!=="fav"&&x.c!==cat)return false;return !s||norm(x.n+" "+x.en+" "+(x.f||"")).indexOf(s)>=0})}
+  function row(x){var r=el("div",null,"itr c-"+x.c),hd=el("div",null,"ith");
+    if(x.hx){var sw=el("span",null,"itsw");sw.style.background=x.hx;hd.appendChild(sw)}else hd.appendChild(el("span",x.c==="sela"?"🐎":x.c==="racao"?"🥣":"🎨","itic"));
+    var nm=el("div",null,"itn");nm.appendChild(el("b",x.n));nm.appendChild(el("small",[x.lv?"nível "+x.lv:"",x.f?"família "+x.f:"",x.w&&x.w.length?x.w.slice(0,2).join(" · "):""].filter(Boolean).join(" · ")));hd.appendChild(nm);
+    var st=el("button",FV[x.en]?"★":"☆","itst"+(FV[x.en]?" on":""));st.title="Favorito";st.onclick=function(e){e.stopPropagation();if(FV[x.en])delete FV[x.en];else FV[x.en]=1;sfv();draw()};hd.appendChild(st);
+    hd.onclick=function(){open[x.en]=!open[x.en];draw()};r.appendChild(hd);
+    if(open[x.en]){var b=el("div",null,"itb"),qn=el("div",null,"itqn"),n=+(open[x.en+"#"]||1);
+      qn.appendChild(el("small","Quantidade a fabricar"));var mi=el("button","−"),qi=el("input"),pl=el("button","+");qi.type="number";qi.min="1";qi.value=n;
+      mi.onclick=function(){open[x.en+"#"]=Math.max(1,n-1);draw()};pl.onclick=function(){open[x.en+"#"]=n+1;draw()};qi.onchange=function(){open[x.en+"#"]=Math.max(1,+qi.value||1);draw()};
+      qn.appendChild(mi);qn.appendChild(qi);qn.appendChild(pl);b.appendChild(qn);
+      var g=el("div",null,"itg");x.i.forEach(function(a){var c=el("div",null,"iti");c.appendChild(el("b",(a[1]*n).toLocaleString("pt-BR")+"×"));c.appendChild(el("span",a[0]));g.appendChild(c)});b.appendChild(g);
+      if(x.y)b.appendChild(el("small","Cada receita faz "+x.y+" unidades.","itnote"));
+      if(x.w&&x.w.length)b.appendChild(el("small","Onde fabricar: "+x.w.join(", "),"itnote"));
+      r.appendChild(b)}
+    return r}
+  function draw(){box.innerHTML="";if(!D){box.appendChild(el("small","Carregando itens…"));return}
+    var s=el("input");s.type="search";s.placeholder="Buscar item (ex.: Rex, Ração Superior, Azul)";s.value=q;s.className="its";s.oninput=function(){q=s.value;var p=s.selectionStart;draw();var n=box.querySelector(".its");n.focus();try{n.setSelectionRange(p,p)}catch(e){}};box.appendChild(s);
+    var ch=el("div",null,"itcats");CT.forEach(function(c){var b=el("button",c[1],cat===c[0]?"on":"");b.onclick=function(){cat=c[0];draw()};ch.appendChild(b)});
+    ["Recursos","Armas","Estruturas"].forEach(function(t){var b=el("button",t+" (em breve)","off");b.disabled=true;ch.appendChild(b)});box.appendChild(ch);
+    var L=list();box.appendChild(el("small",L.length+" itens"+(cat==="fav"&&!L.length?" · toque na ☆ de um item para guardar aqui":""),"itcnt"));
+    var w=el("div",null,"itl");L.slice(0,80).forEach(function(x){w.appendChild(row(x))});box.appendChild(w);
+    if(L.length>80)box.appendChild(el("small","Mostrando 80. Digite na busca para achar os outros.","itnote"));
+    box.appendChild(el("small","Dados: ARK Wiki (ark.wiki.gg), licença CC BY-NC-SA 4.0.","itnote"))}
+  draw();fetch("js/itens.json?v=2.1.56").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
+})();
