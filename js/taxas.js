@@ -1,8 +1,8 @@
-/* Taxas oficiais por tipo de servidor (Oficial, Pequenas Tribos, Arkpocalypse), com o histórico de 14 dias da domesticação.
+/* Taxas do servidor Oficial, com o histórico de 14 dias da domesticação.
    Valores e histórico lidos de arkstatus.com/rates, que copia o arquivo oficial da Wildcard. */
 (function(){
   var box=document.getElementById("txw");if(!box||typeof nwTxt!=="function")return;
-  var TY=[["std","Oficial","https://arkstatus.com/rates/"],["smalltribes","Pequenas Tribos","https://arkstatus.com/rates/smalltribes/"],["arkpocalypse","Arkpocalypse","https://arkstatus.com/rates/arkpocalypse/"]];
+  var TY=[["std","Oficial","https://arkstatus.com/rates/"]];
   var ST={};try{ST=JSON.parse(localStorage.getItem("arkTx")||"{}")||{}}catch(e){ST={}}
   function save(){try{localStorage.setItem("arkTx",JSON.stringify(ST))}catch(e){}}
   var MO={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
