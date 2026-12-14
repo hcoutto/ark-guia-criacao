@@ -2,9 +2,9 @@
    Os dados (js/mapas.json) só são baixados quando a aba aparece na tela. */
 (function(){
 var W=document.getElementById("mpw");if(!W)return;
-var D=null,MP=null,ST={m:"island",off:{},best:0,dino:""},VB=null,SEL=null;
+var D=null,MP=null,ST={m:"island",off:{},best:0,dino:"",img:1},VB=null,SEL=null;
 try{var s0=JSON.parse(localStorage.getItem("arkMapa")||"null");if(s0)ST=Object.assign(ST,s0);ST.dino=""}catch(e){}
-function sv(){try{localStorage.setItem("arkMapa",JSON.stringify({m:ST.m,off:ST.off,best:ST.best}))}catch(e){}}
+function sv(){try{localStorage.setItem("arkMapa",JSON.stringify({m:ST.m,off:ST.off,best:ST.best,img:ST.img}))}catch(e){}}
 function el(t,txt,css){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e}
 var NS="http://www.w3.org/2000/svg";function se(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
 function cc(p){return "Lat "+p[0].toFixed(1)+", Lon "+p[1].toFixed(1)}
@@ -12,12 +12,12 @@ var BTN="border:1px solid var(--bd);background:var(--card);color:var(--tx);borde
 
 function load(){
   if(D)return;W.textContent="Carregando os mapas…";
-  fetch("js/mapas.json?v=2.1.44").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
+  fetch("js/mapas.json?v=2.1.45").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
 }
 var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!D)load()})}):null;
 if(io)io.observe(W);else load();
 
-var U={};
+var U={},BAD={},TRY={};
 function build(){
   W.innerHTML="";
   var top=el("div",null,"display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px");
@@ -66,6 +66,7 @@ function draw(reset){
     var d=el("span",null,"width:10px;height:10px;border-radius:50%;border:1px solid #888;background:"+r[1]);b.appendChild(d);b.appendChild(document.createTextNode(r[0]));
     b.onclick=function(){if(ST.off[t])delete ST.off[t];else ST.off[t]=1;sv();draw()};U.chips.appendChild(b)});
   var bb=el("button",ST.best?"⭐ Só os melhores: sim":"⭐ Só os melhores: não",BTN+(ST.best?";background:var(--ac);color:#fff;border-color:var(--ac)":""));bb.onclick=function(){ST.best=ST.best?0:1;sv();draw()};U.chips.appendChild(bb);
+  if(MP.img){var ib=el("button",ST.img?"🗺️ Imagem do mapa: sim":"🗺️ Imagem do mapa: não",BTN+(ST.img?";background:var(--ac);color:#fff;border-color:var(--ac)":""));ib.onclick=function(){ST.img=ST.img?0:1;sv();draw()};U.chips.appendChild(ib)}
   // dino
   U.dres.innerHTML="";var dz=dinoZones();
   if(ST.dino){var bs=MP.sp[ST.dino]||[];var t=el("div");t.appendChild(el("b",ST.dino+": "));
@@ -80,11 +81,15 @@ function draw(reset){
   // svg
   var s=U.svg;while(s.firstChild)s.removeChild(s.firstChild);var r=rng(),k=VB[2]/100;
   s.appendChild(se("rect",{x:r[0],y:r[0],width:r[1]-r[0],height:r[1]-r[0],fill:"var(--card)"}));
-  for(var i=0;i<=100;i+=10){s.appendChild(se("line",{x1:i,y1:r[0],x2:i,y2:r[1],stroke:"var(--bd)","stroke-width":0.15*k}));s.appendChild(se("line",{x1:r[0],y1:i,x2:r[1],y2:i,stroke:"var(--bd)","stroke-width":0.15*k}));
-    var tx=se("text",{x:i+0.4*k,y:VB[1]+2.6*k,"font-size":2.2*k,fill:"var(--mut)"});tx.textContent=i;s.appendChild(tx);var ty=se("text",{x:VB[0]+0.5*k,y:i-0.4*k,"font-size":2.2*k,fill:"var(--mut)"});ty.textContent=i;s.appendChild(ty)}
+  var useImg=MP.img&&ST.img&&!BAD[MP.img];
+  if(useImg){var f=MP.img,th="https://ark.wiki.gg/images/thumb/"+f+"/1024px-"+f,im=se("image",{x:0,y:0,width:100,height:100,preserveAspectRatio:"none"});
+    im.setAttributeNS("http://www.w3.org/1999/xlink","href",TRY[f]?"https://ark.wiki.gg/images/"+f:th);im.setAttribute("href",TRY[f]?"https://ark.wiki.gg/images/"+f:th);
+    im.addEventListener("error",function(){if(!TRY[f]){TRY[f]=1}else{BAD[f]=1}draw()});s.appendChild(im)}
+  for(var i=0;i<=100;i+=10){var gc=useImg?"rgba(255,255,255,.35)":"var(--bd)";s.appendChild(se("line",{x1:i,y1:r[0],x2:i,y2:r[1],stroke:gc,"stroke-width":0.15*k}));s.appendChild(se("line",{x1:r[0],y1:i,x2:r[1],y2:i,stroke:gc,"stroke-width":0.15*k}));
+    var tx=se("text",{x:i+0.4*k,y:VB[1]+2.6*k,"font-size":2.2*k,fill:useImg?"#fff":"var(--mut)"});tx.textContent=i;s.appendChild(tx);var ty=se("text",{x:VB[0]+0.5*k,y:i-0.4*k,"font-size":2.2*k,fill:useImg?"#fff":"var(--mut)"});ty.textContent=i;s.appendChild(ty)}
   MP.z.forEach(function(z){var hl=dz&&dz.indexOf(z)>=0;if(z[5]&&z[5][0]==="@"&&!hl)return;
     s.appendChild(se("rect",{x:z[1],y:z[0],width:z[3]-z[1],height:z[2]-z[0],fill:hl?"#f77f00":"#4361ee","fill-opacity":hl?0.28:0.07,stroke:hl?"#f77f00":"#4361ee","stroke-opacity":hl?0.9:0.35,"stroke-width":(hl?0.5:0.25)*k}));
-    var tl=se("text",{x:z[1]+0.5*k,y:z[0]+2.4*k,"font-size":(hl?2.4:2)*k,fill:hl?"#f77f00":"var(--mut)","font-weight":hl?700:400});tl.textContent=z[4];s.appendChild(tl)});
+    var tl=se("text",{x:z[1]+0.5*k,y:z[0]+2.4*k,"font-size":(hl?2.4:2)*k,fill:hl?"#f77f00":(useImg?"#fff":"var(--mut)"),"font-weight":hl?700:400});tl.textContent=z[4];s.appendChild(tl)});
   var pts=MP.p.filter(function(p){return !ST.off[p[2]]&&(!ST.best||p[5])});
   pts.sort(function(a,b){return a[5]-b[5]}).forEach(function(p){var c=D.r[p[2]][1],R=(p[5]?1.7:1.1)*k;
     var cir=se("circle",{cx:p[1],cy:p[0],r:R,fill:c,stroke:p[5]?"#ffd60a":"#fff","stroke-width":(p[5]?0.5:0.25)*k,style:"cursor:pointer"});cir.__p=p;
@@ -101,6 +106,6 @@ function draw(reset){
   D.f.forEach(function(f){var row=el("div",null,"padding:5px 0;border-bottom:1px solid var(--bd);font-size:.86rem");row.appendChild(el("b",f[0]+": "));row.appendChild(document.createTextNode(f[1]));if(f[2])row.appendChild(el("div",f[2],"color:var(--mut);font-size:.8rem"));U.farm.appendChild(row)});
   U.farm.appendChild(el("small","Dicas gerais da comunidade; valem para todos os mapas onde o dino existe.","display:block;color:var(--mut);margin-top:4px"));
   U.tips.innerHTML="";(MP.t||[]).forEach(function(t){U.tips.appendChild(el("p","💡 "+t,"font-size:.86rem;margin:8px 0 0"))});
-  U.src.textContent="Coordenadas no formato do GPS do jogo (Lat, Lon). Cada ponto é o centro de um grupo de pedras: procure um pouco em volta. Fontes: "+D.s.map(function(x){return x[0]+(x[2]?" ("+x[2]+")":"")}).join("; ")+". Onde nascem os dinos: biomas listados na wiki, que podem variar; para o ponto exato use o mapa de spawn da wiki."
+  U.src.textContent="Coordenadas no formato do GPS do jogo (Lat, Lon). Cada ponto é o centro de um grupo de pedras: procure um pouco em volta. "+(MP.img?"Imagem do mapa: Studio Wildcard, carregada da ARK Wiki (precisa de internet). ":"Este mapa ainda não tem imagem: aparece só a grade. ")+"Fontes: "+D.s.map(function(x){return x[0]+(x[2]?" ("+x[2]+")":"")}).join("; ")+". Onde nascem os dinos: biomas listados na wiki, que podem variar; para o ponto exato use o mapa de spawn da wiki."
 }
 })();
