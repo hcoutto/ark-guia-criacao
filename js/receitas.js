@@ -19,17 +19,33 @@
     var cl=el("label",null,"rcf");cl.appendChild(el("small","Habilidade de artesanato (%)"));var ci=el("input");ci.type="number";ci.min="0";ci.value=S.cs;ci.onchange=function(){S.cs=+ci.value||0;sv();draw()};cl.appendChild(ci);top.appendChild(cl);
     var hl=el("label",null,"rcf rcck");var hc=el("input");hc.type="checkbox";hc.checked=S.ch;hc.onchange=function(){S.ch=hc.checked;sv();draw()};hl.appendChild(hc);hl.appendChild(document.createTextNode(" Pimenta focal (+100%)"));top.appendChild(hl);
     box.appendChild(top);
-    var col=S.dr?4:3,tb=el("table",null,"rctb"),hd=el("tr");["Ingrediente","❤ Vida","⚡ Vigor",S.dr?"💧 Água":"🍖 Comida","⚖ Peso"].forEach(function(h){hd.appendChild(el("th",h))});tb.appendChild(hd);
+    var col=S.dr?4:3,tb=el("table",null,"rctb"),hd=el("tr");["Ingrediente","❤ Vida","⚡ Vigor",S.dr?"💧 Água":"🍖 Comida","⚖ Peso na receita"].forEach(function(h){hd.appendChild(el("th",h))});tb.appendChild(hd);
     var T=[0,0,0,0];
-    S.it.forEach(function(x,i){var d=I[x[0]];if(!d)return;var tr=el("tr"),q=+x[1]||0,v=[d[1]*q*K,d[2]*q*K,d[col]*q*K,d[5]*q];T[0]+=v[0];T[1]+=v[1];T[2]+=v[2];T[3]+=v[3];
+    S.it.forEach(function(x,i){var d=I[x[0]];if(!d)return;var tr=el("tr"),q=+x[1]||0,v=[d[1]*q*K,d[2]*q*K,d[col]*q*K,.2*d[5]*q];T[0]+=v[0];T[1]+=v[1];T[2]+=v[2];T[3]+=v[3];
       var td=el("td",null,"rcin"),mn=el("button","−","rcq"),qi=el("input"),pl=el("button","+","rcq"),rm=el("button","✕","rcx");qi.type="number";qi.min="1";qi.value=q;
       mn.onclick=function(){x[1]=Math.max(1,q-1);sv();draw()};pl.onclick=function(){x[1]=q+1;sv();draw()};qi.onchange=function(){x[1]=Math.max(1,+qi.value||1);sv();draw()};rm.onclick=function(){S.it.splice(i,1);sv();draw()};
       td.appendChild(mn);td.appendChild(qi);td.appendChild(pl);td.appendChild(el("span",d[0]));td.appendChild(rm);tr.appendChild(td);
       v.forEach(function(n,j){var c=el("td",f2(n),j<3?(n>0.5?"pos":n<0?"neg":""):"");tr.appendChild(c)});tb.appendChild(tr)});
-    var tt=el("tr",null,"rctot");tt.appendChild(el("td","Total da receita"));[1+T[0],1+T[1],1+T[2],.1+.2*T[3]].forEach(function(n){tt.appendChild(el("td",f2(n)))});tb.appendChild(tt);
+    var tt=el("tr",null,"rctot");tt.appendChild(el("td","Total da receita"));[1+T[0],1+T[1],1+T[2],.1+T[3]].forEach(function(n){tt.appendChild(el("td",f2(n)))});tb.appendChild(tt);
     var wrap=el("div",null,"rcwrap");wrap.appendChild(tb);box.appendChild(wrap);
     if(S.it.length<8){var ad=el("div",null,"rcadd"),sel=el("select");var o0=el("option","+ Adicionar ingrediente (até 8)");o0.value="";sel.appendChild(o0);
       I.forEach(function(d,j){if(S.it.some(function(x){return x[0]===j}))return;var o=el("option",d[0]);o.value=j;sel.appendChild(o)});sel.onchange=function(){if(sel.value==="")return;S.it.push([+sel.value,10]);sv();draw()};ad.appendChild(sel);box.appendChild(ad)}
+    tips(K);
     box.appendChild(el("small","Multiplicador desta habilidade: "+f2(K/5)+"×. Fórmula e valores: ARK Wiki (Custom Consumable).","rcnote"))}
+  /* dicas: só combinações calculadas com a mesma fórmula; a "inicial barata" segue a sugestão da wiki (frutinhas, carne cozida e cogumelos de Aberration) */
+  var TP=[["Mais vida",false,[["Ovo",10],["Carne nobre cozida",30]],"O ovo é o ingrediente com mais vida por unidade (0,8); a carne nobre cozida é a melhor carne (0,33)."],
+    ["Mais vigor",false,[["Cogumelo raro",30]],"O cogumelo raro dá 1 de vigor por unidade, o maior entre os comuns."],
+    ["Mais comida",false,[["Carne nobre cozida",40],["Mejoberry",40]],"Sem ração nem ovo, que custam caro: a carne nobre cozida dá 0,29 de comida e a Mejoberry é a frutinha que mais dá."],
+    ["Mais água (bebida)",true,[["Vegetais (plantação)",40],["Mejoberry",40]],"Os vegetais da plantação dão 0,5 de água por unidade, o maior valor da tabela."],
+    ["Mais leve",false,[["Poeira de elemento",100]],"A poeira de elemento dá um pouco de tudo e pesa quase nada."],
+    ["Inicial barata",false,[["Mejoberry",40],["Carne cozida",20],["Cogumelo aquático",20]],"Sugestão da wiki para começar: frutinhas, carne cozida e cogumelos de Aberration."]];
+  function idx(n){for(var j=0;j<I.length;j++)if(I[j][0]===n)return j;return -1}
+  function tips(K){var w=el("div",null,"rctips");w.appendChild(el("b","Dicas de combinações"));
+    TP.forEach(function(t){var c=el("div",null,"rctip"),col=t[1]?4:3,s=[0,0,0];t[2].forEach(function(a){var d=I[idx(a[0])];s[0]+=d[1]*a[1];s[1]+=d[2]*a[1];s[2]+=d[col]*a[1]});
+      c.appendChild(el("b",t[0]));c.appendChild(el("small",t[2].map(function(a){return a[1]+" "+a[0]}).join(" + ")));
+      c.appendChild(el("span","Com a sua habilidade: vida "+f2(1+s[0]*K)+" · vigor "+f2(1+s[1]*K)+" · "+(t[1]?"água ":"comida ")+f2(1+s[2]*K),"rcres"));
+      c.appendChild(el("small",t[3],"rcwhy"));var b=el("button","Usar esta receita","pri");b.onclick=function(){S.dr=t[1];S.it=t[2].map(function(a){return [idx(a[0]),a[1]]});sv();draw();try{box.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};c.appendChild(b);w.appendChild(c)});
+    w.appendChild(el("small","Com pouca habilidade de artesanato a receita pode render menos que os ingredientes. A wiki sugere subir a habilidade (Mindwipe e Pimenta focal) antes de criar a receita, porque vale a habilidade de quando a receita foi feita.","rcnote"));
+    box.appendChild(w)}
   draw();
 })();
