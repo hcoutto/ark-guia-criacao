@@ -1202,12 +1202,15 @@ xinit();
 (function(){
   var cs=[].slice.call(document.querySelectorAll("main > .card")),F=function(t){return cs.filter(function(c){var h=c.querySelector(":scope > h2, :scope > b");return h&&h.textContent.trim().indexOf(t)===0})};
   var out=g("out");
-  var TB=[["dino","Breed",[g("hoje")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)}))],["srv","Bases",F("Minhas bases").concat(F("Save dos"))],["vig","🔭Vigia",F("Vigia de bases")],["loja","Loja",F("Lojas")],["cfg","Config",F("Taxas do servidor").concat(F("Status dos servidores"),F("Mostrar na tela"),F("Sincronização"),F("Aviso no Discord"),F("Usuários"),F("Backup"))],["tudo","Tudo",null],["news","Notícias",F("Notícias do ARK")],["bib","Meus dinos",[g("bib")]],["res","Resgates",F("Meus resgates")],["mapa","Mapa",F("Mapa")]];
-  var tab="dino";try{tab=localStorage.getItem("arkTab")||"dino"}catch(e){}if(tab==="cores")tab="bib";
-  if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="dino";var prev=tab;
+  var tp=[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)});
+  /* 5 abas: Hoje, Dinos, Lojas, Mundo, Bases. A engrenagem guarda ajustes e dados. Nada foi apagado, só mudou de lugar. */
+  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["srv","Bases",F("Minhas bases").concat(F("Vigia de bases"))],["cfg","Config",F("Taxas do servidor").concat(F("Mostrar na tela"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
+  var ALIAS={dino:"dinos",bib:"dinos",cores:"dinos",vig:"srv",res:"loja",news:"mundo",mapa:"mundo"};
+  var tab="hoje";try{tab=localStorage.getItem("arkTab")||"hoje"}catch(e){}tab=ALIAS[tab]||tab;
+  if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="hoje";var prev=tab;
   var nav=g("tabs"),btn={};
   function apply(){TB.forEach(function(t){var on=tab==="tudo"||tab===t[0];(t[2]||[]).forEach(function(e){if(e)e.classList.toggle("th",!on)});btn[t[0]].classList.toggle("on",tab===t[0])});}
-  function go(k,noScroll){if(k!=="cfg"&&k!=="tudo")prev=k;else if(k==="tudo")prev="tudo";tab=k;cg.classList.toggle("on",k==="cfg");try{localStorage.setItem("arkTab",k)}catch(e){}apply();if(!noScroll)window.scrollTo(0,0);try{if(k!=="cfg")btn[k].scrollIntoView({inline:"center",block:"nearest"})}catch(e){}}
+  function go(k,noScroll){k=ALIAS[k]||k;if(k!=="cfg"&&k!=="tudo")prev=k;else if(k==="tudo")prev="tudo";tab=k;cg.classList.toggle("on",k==="cfg");try{localStorage.setItem("arkTab",k)}catch(e){}apply();if(!noScroll)window.scrollTo(0,0);try{if(k!=="cfg")btn[k].scrollIntoView({inline:"center",block:"nearest"})}catch(e){}}
   TB.forEach(function(t){var b=mk("button",t[1],"tbn");b.onclick=function(){go(t[0])};btn[t[0]]=b;if(t[0]!=="cfg"&&t[0]!=="tudo")nav.appendChild(b)});
   var cg=g("cfg");cg.onclick=function(){if(tab==="cfg")go(prev);else go("cfg")};
   window.goTab=go;apply();
@@ -1215,16 +1218,16 @@ xinit();
   function dots(){var now=Date.now();
     var due=R.some(function(r){return r.run&&r.rem<=0&&r.accM<r.T1*60000});
     var dk=BS.some(function(b){return b.e&&b.e-now<864e5});
-    function sl(b,t){var l=b.querySelector(".tl");if(l)l.textContent=t;else b.textContent=t}sl(btn.dino,due?"Breed ●":"Breed");sl(btn.srv,dk?"Bases ●":"Bases")}
+    function sl(b,t){var l=b.querySelector(".tl");if(l)l.textContent=t;else b.textContent=t}sl(btn.hoje,due||dk?"Hoje ●":"Hoje");sl(btn.dinos,due?"Dinos ●":"Dinos");sl(btn.srv,dk?"Bases ●":"Bases")}
   setInterval(dots,2000);dots();
   // botão "Começar a criar" na tela do dino
   function addBtn(){var c=out.querySelector(".card");if(!c||c.querySelector(".sr")||!sel)return;
     var b=mk("button","Começar a criar este dino","pri sr");b.onclick=function(){var l=sel;
-      R.push({v:2,id:Date.now(),n:l.n,l:"",T1:l.t,accM:0,rem:eff(Date.now()).iv*60000,last:Date.now(),run:true,done:0,ip:0,ivc:null});sr();rb();rt();ring("Criação",l.n+" foi para Criação em andamento",true);go("dino",true);try{F("Criação em andamento")[0].scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}};
+      R.push({v:2,id:Date.now(),n:l.n,l:"",T1:l.t,accM:0,rem:eff(Date.now()).iv*60000,last:Date.now(),run:true,done:0,ip:0,ivc:null});sr();rb();rt();ring("Criação",l.n+" foi para Criação em andamento",true);go("dinos",true);try{F("Criação em andamento")[0].scrollIntoView({behavior:"smooth",block:"start"})}catch(e){}};
     c.appendChild(b)}
   new MutationObserver(addBtn).observe(out,{childList:true});addBtn();
 })();
-var BK=["arkTab","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb"];
+var BK=["arkTab","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde"];
 document.getElementById("bkg").onclick=function(){var o={};BK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});var t=document.getElementById("bk");t.value=JSON.stringify(o);t.select()};
 document.getElementById("bkr").onclick=function(){try{var o=JSON.parse(document.getElementById("bk").value);BK.forEach(function(k){if(typeof o[k]==="string")localStorage.setItem(k,o[k])});ring("Backup","restaurado. Recarregue a página (F5) para ver tudo.",true)}catch(e){ring("Backup","texto inválido, cole o backup completo.",true)}};
 try{var bs=JSON.parse(localStorage.getItem("arkBase")||"null");if(bs){g("mat").value=bs.m;g("hat").value=bs.h;g("cud").value=bs.c}}catch(e){}
@@ -1238,6 +1241,14 @@ setInterval(function(){rd();rs();rt();stt()},1000);
 setInterval(function(){show();revl()},60000);
 
 
+/* Onde está: base e faixa da cryo de cada dino. Fica guardado à parte (arkOnde), então atualizar do Smart Breeding não apaga. */
+var ONDE={};try{ONDE=JSON.parse(localStorage.getItem("arkOnde")||"{}")||{}}catch(e){ONDE={}}
+var ONDE_F=["Criação","Farm","Chefes","Coleção"];
+function ondeKey(c){var x=c[7]||{},id=c[6]||x.id;return id?"id:"+id:(AS.sp[c[0]]||"")+"|"+(c[1]||"")+"|"+c[2]}
+function ondeGet(c){return ONDE[ondeKey(c)]||null}
+function ondeTxt(c){var o=ondeGet(c);return o?[o.f,o.b].filter(Boolean).join(" · "):""}
+function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!b&&!f)delete ONDE[k];else ONDE[k]={b:b,f:f||""};try{localStorage.setItem("arkOnde",JSON.stringify(ONDE))}catch(e){}try{window.bibDraw&&window.bibDraw()}catch(e){}}
+window.addEventListener("storage",function(e){if(e.key==="arkOnde"){try{ONDE=JSON.parse(e.newValue||"{}")||{}}catch(x){}}});
 /* Meus dinos e cores */
 var CMSP=null,CMF={a:1,b:1,c:1,o:0};try{var cf0=JSON.parse(localStorage.getItem("arkCmF")||"null");if(cf0)CMF=cf0}catch(e){}
 function cmPat(c,regs){
@@ -1342,7 +1353,7 @@ rsRender();
 
 /* tema visual + ícones das abas */
 (function(){
-  var ic={"Breed":"🥚","Bases":"🏠","Loja":"🛒","Dino novo":"➕","Tudo":"☰","Notícias":"📰","Meus dinos":"🦖","Resgates":"🎁","Mapa":"🗺️"};
+  var ic={"Hoje":"📅","Dinos":"🦖","Lojas":"🛒","Mundo":"🗺️","Breed":"🥚","Bases":"🏠","Loja":"🛒","Dino novo":"➕","Tudo":"☰","Notícias":"📰","Meus dinos":"🦖","Resgates":"🎁","Mapa":"🗺️"};
   [].forEach.call(document.querySelectorAll("#tabs .tbn"),function(b){var t=b.textContent;if(ic[t]){b.textContent="";var i=document.createElement("span");i.className="ti";i.textContent=ic[t];var l=document.createElement("span");l.className="tl";l.textContent=t;b.appendChild(i);b.appendChild(l)}});
   var cb=g("uidx");cb.checked=document.documentElement.getAttribute("data-ui")==="dx";
   cb.onchange=function(){var v=cb.checked?"dx":"std";document.documentElement.setAttribute("data-ui",v);try{localStorage.setItem("arkUi",v)}catch(e){}};
@@ -1409,14 +1420,14 @@ rsRender();
   function uni(c){var u=(c[4]||[]).map(Number).filter(function(x){return x>0});return u.length>=2&&u.every(function(x){return x===u[0]})?u[0]:0}
   var UNI=false;try{UNI=localStorage.getItem("arkBibUni")==="1"}catch(e){}
   function maxes(){var m={};AS.lib.forEach(function(c){var k=c[0];m[k]=m[k]||[];SH.forEach(function(i,j){m[k][j]=Math.max(m[k][j]||0,c[3][i])})});return m}
-  var HD=[["Nome","n","l"],["S","sx"]].concat(SH.map(function(i){return[SN[i],i]})).concat([["To",2],["Cooldown","cd"],["Status","cd"],["C0"],["C1"],["C2"],["C3"],["C4"],["C5"],["Espécie","sp","l"]]);
-  function val(c,k){if(k==="n")return(c[1]||"").toLowerCase();if(k==="sx")return c[2];if(k==="cd")return c[5]||0;if(k==="sp")return AS.sp[c[0]];return c[3][k]||0}
-  function filt(){var s=q.value.toLowerCase(),cs=[];s=s.replace(/\bcor(?:es)?\s*:?\s*((?:\d{1,3}[\s,e]*)+)/g,function(m,n){n.split(/[^\d]+/).forEach(function(x){if(x)cs.push(+x)});return " "}).replace(/\s+/g," ").trim();var bn=null;if(/^\d{1,3}(?:[\s,]+\d{1,3})*$/.test(s)){s.split(/[\s,]+/).forEach(function(x){cs.push(+x)});s=""}/* número solto = cor (não procura no nome, para 2 não pegar 23) */return AS.lib.filter(function(c){if(UNI&&!uni(c))return false;if(cs.length&&!cs.every(function(n){return (c[4]||[]).some(function(x){return +x===n})}))return false;if(sel>=0&&c[0]!==sel)return false;if(sx.value&&String(c[2])!==sx.value)return false;if(cdf.value==="a"&&cd(c))return false;if(cdf.value==="c"&&!cd(c))return false;if(s&&(c[1]||"").toLowerCase().indexOf(s)<0&&AS.sp[c[0]].toLowerCase().indexOf(s)<0&&!(bn&&bn.every(function(n){return (c[4]||[]).some(function(x){return +x===n})})))return false;return true})}
+  var HD=[["Nome","n","l"],["S","sx"]].concat(SH.map(function(i){return[SN[i],i]})).concat([["To",2],["Cooldown","cd"],["Status","cd"],["C0"],["C1"],["C2"],["C3"],["C4"],["C5"],["Espécie","sp","l"],["Onde está","on","l"]]);
+  function val(c,k){if(k==="n")return(c[1]||"").toLowerCase();if(k==="sx")return c[2];if(k==="cd")return c[5]||0;if(k==="sp")return AS.sp[c[0]];if(k==="on")return ondeTxt(c).toLowerCase();return c[3][k]||0}
+  function filt(){var s=q.value.toLowerCase(),cs=[];s=s.replace(/\bcor(?:es)?\s*:?\s*((?:\d{1,3}[\s,e]*)+)/g,function(m,n){n.split(/[^\d]+/).forEach(function(x){if(x)cs.push(+x)});return " "}).replace(/\s+/g," ").trim();var bn=null;if(/^\d{1,3}(?:[\s,]+\d{1,3})*$/.test(s)){s.split(/[\s,]+/).forEach(function(x){cs.push(+x)});s=""}/* número solto = cor (não procura no nome, para 2 não pegar 23) */return AS.lib.filter(function(c){if(UNI&&!uni(c))return false;if(cs.length&&!cs.every(function(n){return (c[4]||[]).some(function(x){return +x===n})}))return false;if(sel>=0&&c[0]!==sel)return false;if(sx.value&&String(c[2])!==sx.value)return false;if(cdf.value==="a"&&cd(c))return false;if(cdf.value==="c"&&!cd(c))return false;if(s&&(c[1]||"").toLowerCase().indexOf(s)<0&&AS.sp[c[0]].toLowerCase().indexOf(s)<0&&ondeTxt(c).toLowerCase().indexOf(s)<0&&!(bn&&bn.every(function(n){return (c[4]||[]).some(function(x){return +x===n})})))return false;return true})}
   function row(c,M){var tr=mk("tr",null,"bbd"+(fresh===c?" bbfr":""));var n=mk("td",c[1]||"(sem nome)","bbnm");n.title="Abrir ficha";tr.appendChild(n);tr.style.cursor="pointer";tr.onclick=function(){if(window.dinoFicha)window.dinoFicha(c)};tr.appendChild(mk("td",c[2]===1?"♂":"♀"));
     SH.forEach(function(i,j){var v=c[3][i],m=M[c[0]][j],t=mk("td",v?v:"");if(v)t.style.background=v===m?"#00d800":"hsl(120,70%,"+(92-40*v/m)+"%)";tr.appendChild(t)});
     tr.appendChild(mk("td",c[3][2]));tr.appendChild(mk("td",cd(c)?new Date(c[5]).toLocaleDateString("pt-BR"):"-"));tr.appendChild(mk("td",cd(c)?"Cooldown":"Available"));
     for(var r=0;r<6;r++){var id=c[4][r],t=mk("td",id>0?id:"","bbc");if(id>0){var x=ASB_COL[id]||["#"+id,"#888"];t.style.background=x[1];t.style.color=tc(x[1]);t.title=x[0]}tr.appendChild(t)}
-    tr.appendChild(mk("td",AS.sp[c[0]],"bbl"));var u1=uni(c);if(u1){tr.style.boxShadow="inset 4px 0 0 "+((ASB_COL[u1]||[])[1]||"#e59d00");tr.title="Cor única: tudo "+u1+" "+cn(u1)}return tr}
+    tr.appendChild(mk("td",AS.sp[c[0]],"bbl"));tr.appendChild(mk("td",ondeTxt(c)||"–","bbl"));var u1=uni(c);if(u1){tr.style.boxShadow="inset 4px 0 0 "+((ASB_COL[u1]||[])[1]||"#e59d00");tr.title="Cor única: tudo "+u1+" "+cn(u1)}return tr}
   function head(){th.innerHTML="";var tr=mk("tr");HD.forEach(function(h){var t=mk("th",h[0]+(sk===h[1]?(sd>0?" ▲":" ▼"):""),h[2]||"");if(h[1]!=null)t.onclick=function(){if(sk===h[1])sd=-sd;else{sk=h[1];sd=1}draw()};tr.appendChild(t)});th.appendChild(tr)}
   function draw(){head();var L=filt(),M=maxes();tb.innerHTML="";var cmp=function(a,b){var x=val(a,sk),y=val(b,sk);return(x<y?-1:x>y?1:0)*sd};
     if(grp.checked){var by={};L.forEach(function(c){(by[c[0]]=by[c[0]]||[]).push(c)});Object.keys(by).sort(function(a,b){return AS.sp[a]<AS.sp[b]?-1:1}).forEach(function(k){var tr=mk("tr",null,"bbg"),td=mk("td",AS.sp[k]+" ("+by[k].length+")");td.colSpan=HD.length;tr.appendChild(td);tb.appendChild(tr);by[k].sort(cmp).forEach(function(c){tb.appendChild(row(c,M))})})}
@@ -1479,7 +1490,7 @@ rsRender();
   // Smart Breeding: abrir o programa e sincronizar a biblioteca (.asb) sempre que ele for salvo
   var sy=g("bbsy"),sl=g("bbsl"),asbSeen=0,asbPend=0,asbBusy=false;try{asbSeen=+localStorage.getItem("arkAsbSeen")||0}catch(e){}
   function slog(t){var d=mk("div",new Date().toLocaleTimeString("pt-BR")+" · "+t);sl.insertBefore(d,sl.firstChild);while(sl.children.length>4)sl.removeChild(sl.lastChild)}
-  window.bibRefresh=function(){sel=-1;spl();draw()};
+  window.bibRefresh=function(){sel=-1;spl();draw()};window.bibDraw=draw;
   g("bbab").onclick=function(){if(!srv){slog("Abrir o Smart Breeding só funciona no pacote do PC (Abrir-ARK.bat).");return}slog("Pedindo ao PC para abrir o Smart Breeding…");fetch("/sb-abrir",{method:"POST"}).then(function(r){return r.json()}).then(function(d){slog(d.ok?"Smart Breeding aberto com a sua biblioteca.":"Não consegui abrir: "+(d.erro||"erro"))}).catch(function(){slog("Não consegui falar com o servidor do PC.")})};
   g("bbsc2").onclick=function(){fetch("/sb-config",{method:"POST",body:JSON.stringify({sb_exe:g("bbex").value.trim().replace(/^"|"$/g,""),asb:g("bbas").value.trim().replace(/^"|"$/g,"")})}).then(function(){asbSeen=0;asbPend=0;slog("Caminhos salvos.")})};
   function asbPoll(a){if(!a)return;g("bbsc").style.display="flex";if(!g("bbex").value&&a.exe)g("bbex").value=a.exe;if(!g("bbas").value&&a.caminho)g("bbas").value=a.caminho;
@@ -1516,9 +1527,11 @@ rsRender();
   function plan(){var el=g("hjp");if(!el)return;var now=Date.now(),ev=[];
     R.forEach(function(r){try{sync(r)}catch(e){}if(r.done||!r.run||r.accM>=r.T1*60000)return;ev.push({t:now+r.rem,k:"i",l:(r.l?r.l+" ":"")+r.n})});
     BS.forEach(function(b){if(b.e)ev.push({t:b.e,k:"d",l:bsT(b)})});
+    try{VG.forEach(function(v){if(v.e&&v.e>now-216e5)ev.push({t:v.e,k:"v",l:vgLbl(v)})})}catch(e){}
     ev=ev.filter(function(e){return e.t<now+864e5}).sort(function(a,b){return a.t-b.t});var L=[];
     ev.forEach(function(e,i){var m=e.t-now;
       if(e.k==="d")L.push({w:m<36e5,t:"🏠 "+e.l+" cai "+(m<=0?"agora":"em "+lt(m)+" ("+hh(e.t)+")")+". Renove hoje."});
+      else if(e.k==="v")L.push({w:m<36e5,t:"🔭 Base vigiada em "+e.l+(m<=0?" já pode ter caído":" cai em "+lt(m)+" ("+hh(e.t)+")")+"."});
       else{var hr=new Date(e.t).getHours();L.push({w:m<=0,t:"🥚 Imprint "+e.l+" "+(m<=0?"está pronto agora":"às "+hh(e.t)+" (em "+lt(m)+")")+(hr<6&&m>0?" · cai de madrugada, deixe o alarme ligado":"")})}
       var nx=ev[i+1];if(nx&&e.k==="i"&&nx.k==="i"&&nx.t-e.t<600000)L.push({w:true,t:"⚠ "+e.l+" e "+nx.l+" caem com "+lt(nx.t-e.t)+" de diferença: faça um e vá logo para o outro."})});
     var h=new Date().getHours();if(h>=21&&ev.some(function(e){return e.k==="i"&&new Date(e.t).getHours()<7}))L.push({w:false,t:"🌙 Tem imprint para a madrugada: confira se o aparelho vai estar com som ligado."});
@@ -1541,8 +1554,8 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.50",MAX=20,DBP=null;
-  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
+  var APPV="2.1.51",MAX=20,DBP=null;
+  var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkOnde:"onde estão os dinos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
   function snap(){var v={};keys().forEach(function(k){var x=localStorage.getItem(k);if(x!=null)v[k]=x});return v}

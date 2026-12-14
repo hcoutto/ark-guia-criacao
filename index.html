@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.50">
-<script src="js/core.js?v=2.1.50"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.51">
+<script src="js/core.js?v=2.1.51"></script>
 </head>
 <body>
 <main>
@@ -51,7 +51,7 @@
   </div>
     </details>
 <div id="bbnv" hidden></div>
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><input id="bbq" placeholder="Nome ou cor (ex.: Rex, cor 182)" style="flex:1 1 140px"><button id="bbuni" type="button" title="Mostra só os dinos com todas as regiões na mesma cor (junte com “cor 203” para escolher a cor)" style="width:auto;min-height:0;padding:6px 10px;flex:none">🎨 Cor única</button><select id="bbsp"></select><select id="bbsx"><option value="">Todos os sexos</option><option value="1">Machos</option><option value="2">Fêmeas</option></select><select id="bbcd"><option value="">Todos</option><option value="a">Disponíveis</option><option value="c">Em cooldown</option></select><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="bbgr" checked style="width:auto"> Agrupar</label></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><input id="bbq" placeholder="Nome, cor ou onde está (ex.: Rex, cor 182, Farm)" style="flex:1 1 140px"><button id="bbuni" type="button" title="Mostra só os dinos com todas as regiões na mesma cor (junte com “cor 203” para escolher a cor)" style="width:auto;min-height:0;padding:6px 10px;flex:none">🎨 Cor única</button><select id="bbsp"></select><select id="bbsx"><option value="">Todos os sexos</option><option value="1">Machos</option><option value="2">Fêmeas</option></select><select id="bbcd"><option value="">Todos</option><option value="a">Disponíveis</option><option value="c">Em cooldown</option></select><label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="bbgr" checked style="width:auto"> Agrupar</label></div>
   <div id="bbtw"><table id="bbt"><thead id="bbth"></thead><tbody id="bbtb"></tbody></table></div>
   <small id="bbcnt"></small>
   <details id="bbcor" style="margin-top:10px"><summary style="cursor:pointer;font-size:.88rem;font-weight:600">Cores e status por espécie</summary><div style="margin-top:8px">
@@ -204,6 +204,16 @@
   <div style="display:flex;gap:6px;margin-top:6px"><input id="ssn" inputmode="numeric" placeholder="Nº do servidor (ex.: 5877)" style="flex:1"><button id="ssa" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Adicionar</button><button id="ssg" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Verificar</button></div>
   <small id="ssst" style="display:block;margin:6px 0"></small>
   <div id="ssl"></div>
+  <h3 style="margin:16px 0 6px;font-size:1rem;border-top:1px solid var(--bd);padding-top:12px">Save dos servidores</h3>
+  <input id="ssv" list="dsl" placeholder="Servidor ou mapa (ex.: Official 1234 – Ragnarok)">
+  <div class="rates" style="margin-top:8px;grid-template-columns:1fr 1fr">
+    <div><label>Save a cada (min)</label><input id="si" type="number" min="1" value="15"></div>
+    <div><label>Último save foi há (min)</label><input id="sa" type="number" min="0" value="0"></div>
+  </div>
+  <button class="pri" id="sadd">Sincronizar e adicionar</button>
+  <label style="display:block;margin-top:10px;font-size:.9rem"><input type="checkbox" id="sal" style="width:auto"> Avisar quando o save acontecer (com a página aberta)</label>
+  <div id="sls"></div>
+  <p class="note">O app não consegue consultar o servidor. Ele conta a partir do último save que você viu no jogo. Depois de reinício ou lag, toque em “Salvou agora” para ressincronizar.</p>
 </div>
 <div class="card">
   <h2>Notícias do ARK</h2>
@@ -240,19 +250,8 @@
   <small style="display:block;margin-top:10px;color:var(--mut)">O app avisa dino novo ou estoque que voltou, e ao abrir mostra o que mudou desde a última vez.</small>
 </div>
 <div class="card">
-  <h2>Save dos servidores</h2>
-  <input id="ssv" list="dsl" placeholder="Servidor ou mapa (ex.: Official 1234 – Ragnarok)">
-  <div class="rates" style="margin-top:8px;grid-template-columns:1fr 1fr">
-    <div><label>Save a cada (min)</label><input id="si" type="number" min="1" value="15"></div>
-    <div><label>Último save foi há (min)</label><input id="sa" type="number" min="0" value="0"></div>
-  </div>
-  <button class="pri" id="sadd">Sincronizar e adicionar</button>
-  <label style="display:block;margin-top:10px;font-size:.9rem"><input type="checkbox" id="sal" style="width:auto"> Avisar quando o save acontecer (com a página aberta)</label>
-  <div id="sls"></div>
-  <p class="note">O app não consegue consultar o servidor. Ele conta a partir do último save que você viu no jogo. Depois de reinício ou lag, toque em “Salvou agora” para ressincronizar.</p>
-</div>
-<div class="card">
-  <h2>Sincronização entre aparelhos</h2>
+  <h2>Meus dados</h2>
+  <h3 style="margin:16px 0 6px;font-size:1rem;">Sincronização entre aparelhos</h3>
   <small style="display:block;margin-bottom:6px"><b>Cada pessoa usa o próprio login.</b> Primeira vez: escolha um login e uma senha (8 ou mais caracteres) e a conta é criada sozinha; os dados ficam separados e criptografados. Mantém iPhone, PC e site com os mesmos dados. Vale o dado alterado por último, item por item. O primeiro aparelho a sincronizar envia o que tem; os outros recebem.</small>
   <label class="adm" style="display:block;font-size:.9rem"><input type="checkbox" id="sbon" style="width:auto"> <b>Base do Claude</b> <small>(só quando o app é aberto pelo Claude)</small></label>
   <small id="sbst" class="adm" style="display:block;margin:2px 0 10px"></small>
@@ -277,6 +276,12 @@ create or replace function ark_get(p_id text) returns text language sql security
 create or replace function ark_put(p_id text, p_data text) returns void language sql security definer set search_path=public as $$ insert into ark_sync(id,data,updated) values(p_id,p_data,(extract(epoch from now())*1000)::bigint) on conflict(id) do update set data=excluded.data, updated=excluded.updated $$;
 grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <small>Os dados são criptografados no aparelho com o seu código antes de irem para o Supabase. Quem não tem o código não consegue ler.</small></details>
+  <h3 style="margin:16px 0 6px;font-size:1rem;border-top:1px solid var(--bd);padding-top:12px">Backup</h3>
+  <textarea id="bk" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)" placeholder="O backup aparece aqui"></textarea>
+  <button class="pri" id="bkg">Gerar backup</button>
+  <button class="pri" id="bkr" style="margin-top:6px">Restaurar backup colado acima</button>
+  <b style="display:block;margin-top:12px">Cópias automáticas deste aparelho</b><small style="display:block;opacity:.8">O app guarda uma cópia antes de cada atualização do site e antes de receber dados da sincronização. Se algo sumir, restaure a cópia de antes.</small><div id="bka"></div>
+  <p class="note">Serve para levar seus timers, dinos e perfis de um navegador ou aparelho para outro.</p>
 </div>
 <div class="card">
   <h2>Aviso no Discord e WhatsApp</h2>
@@ -302,14 +307,6 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <button id="usb" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;cursor:pointer">Atualizar lista</button>
   <div id="usl" style="margin-top:8px;font-size:.9rem"></div>
 </div>
-<div class="card">
-  <h2>Backup</h2>
-  <textarea id="bk" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)" placeholder="O backup aparece aqui"></textarea>
-  <button class="pri" id="bkg">Gerar backup</button>
-  <button class="pri" id="bkr" style="margin-top:6px">Restaurar backup colado acima</button>
-  <b style="display:block;margin-top:12px">Cópias automáticas deste aparelho</b><small style="display:block;opacity:.8">O app guarda uma cópia antes de cada atualização do site e antes de receber dados da sincronização. Se algo sumir, restaure a cópia de antes.</small><div id="bka"></div>
-  <p class="note">Serve para levar seus timers, dinos e perfis de um navegador ou aparelho para outro.</p>
-</div>
 <p class="note">Dados de tempo da ARK Wiki (taxa 1x). A página da wiki avisa que ainda precisa de atualização para o ASA, então confira no jogo: o HUD do filhote mostra o tempo real. Dinos que não aparecem na lista não estavam na parte da tabela que consegui ler.</p>
 <div class="card" id="rsc">
   <h2>Meus resgates (últimos 10)</h2>
@@ -327,10 +324,10 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.50"></script>
-<script src="js/app.js?v=2.1.50"></script>
-<script src="js/ficha.js?v=2.1.50"></script>
-<script src="js/mapa.js?v=2.1.50"></script>
+<script src="js/data.js?v=2.1.51"></script>
+<script src="js/app.js?v=2.1.51"></script>
+<script src="js/ficha.js?v=2.1.51"></script>
+<script src="js/mapa.js?v=2.1.51"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

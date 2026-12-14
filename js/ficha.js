@@ -171,6 +171,12 @@ function render(bx,c){bx.innerHTML="";var sp=spInfo(c),x=c[7]||{},lw=c[3]||[],lu
   if(!bred&&x.te!=null)add("Eficiência de doma",nf(x.te*100,1)+"%");if(bred)add("Imprint",nf(ib*100,1)+"%");
   add("Cooldown",c[5]&&c[5]>Date.now()?new Date(c[5]).toLocaleString("pt-BR"):"livre");if(x.id)add("ARK-Id",x.id);
   bx.appendChild(inf);
+  // onde está: base e faixa da cryo
+  if(typeof ondeGet==="function"){var ow=el("div",null,"fcinf");ow.style.cssText="display:flex;gap:8px;flex-wrap:wrap;align-items:end";var o0=ondeGet(c)||{},sm=function(t){var x=el("small",t);x.style.display="block";return x};
+    var fl=el("label");fl.appendChild(sm("Onde está: faixa"));var fs=el("select");["","Criação","Farm","Chefes","Coleção"].forEach(function(v){var op=el("option",v||"–");op.value=v;fs.appendChild(op)});fs.value=o0.f||"";fl.appendChild(fs);
+    var bl=el("label");bl.style.flex="1 1 160px";bl.appendChild(sm("Base"));var bi=el("input");bi.placeholder="Ex.: Base do vulcão, cryofridge 2";bi.value=o0.b||"";bi.style.width="100%";bl.appendChild(bi);
+    var ok=el("small","");function sv(){ondeSet(c,bi.value,fs.value);ok.textContent="Salvo";setTimeout(function(){ok.textContent=""},1500)}fs.onchange=sv;bi.onchange=sv;
+    ow.appendChild(fl);ow.appendChild(bl);ow.appendChild(ok);bx.appendChild(ow)}
   // análise
   var own={};sib.forEach(function(o){if(o===c)return;(o[4]||[]).forEach(function(id,r){if(id>0)own[r+":"+id]=1})});var nc=[];(c[4]||[]).forEach(function(id,r){if(id>0&&!own[r+":"+id])nc.push("região "+r+": "+id+" "+nameOf(id))});
   var keep=top.length||nc.length,an=el("div",null,"fcan "+(keep?"ok":"no"));an.appendChild(el("b",keep?"✔ Vale manter":"Pode descartar (nada de melhor que a sua biblioteca)"));
