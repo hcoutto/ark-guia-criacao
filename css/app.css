@@ -252,3 +252,4 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .obres{padding:12px;border-radius:14px;border:1px solid var(--bd);margin-bottom:10px}.obtot{background:linear-gradient(135deg,rgba(0,82,165,.14),rgba(0,82,165,.03))}
 .obpcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px}.obpc{display:flex;align-items:center;gap:8px}.obpc b{min-width:56px}
 .obwarn{padding:8px 10px;border-radius:10px;background:rgba(224,161,0,.15);margin-bottom:10px;font-size:.9rem}
+.obhint{flex-basis:100%;display:block;color:var(--mut);font-size:.75rem}
