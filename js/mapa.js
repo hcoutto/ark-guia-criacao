@@ -12,12 +12,13 @@ var BTN="border:1px solid var(--bd);background:var(--card);color:var(--tx);borde
 
 function load(){
   if(D)return;W.textContent="Carregando os mapas…";
-  fetch("js/mapas.json?v=2.1.47").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
+  fetch("js/mapas.json?v=2.1.48").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
 }
 var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!D)load()})}):null;
 if(io)io.observe(W);else load();
 
 var U={},BAD={},TRY={};
+function sug(dl,all,v){dl.innerHTML="";v=(v||"").trim().toLowerCase();if(!v)return;var a=[],b=[];all.forEach(function(c){var l=c.toLowerCase();if(l===v)return;if(l.indexOf(v)===0)a.push(c);else if(l.indexOf(v)>0)b.push(c)});a.sort();b.sort();a.concat(b).slice(0,15).forEach(function(c){var o=el("option");o.value=c;dl.appendChild(o)})}
 function build(){
   W.innerHTML="";
   var top=el("div",null,"display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px");
@@ -28,14 +29,14 @@ function build(){
   U.chips=el("div",null,"display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px");W.appendChild(U.chips);
   var dr=el("div",null,"display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0");
   U.dino=el("input");U.dino.placeholder="Onde nasce? Digite um dino (ex.: Rex)";U.dino.style.cssText="flex:1 1 200px";U.dino.setAttribute("list","mpdl");U.dino.autocomplete="off";
-  U.dl=el("datalist");U.dl.id="mpdl";var cx=el("button","×",BTN);cx.title="Limpar";cx.onclick=function(){U.dino.value="";ST.dino="";draw()};
-  U.dino.oninput=function(){var v=U.dino.value.trim().toLowerCase();var hit=MP.cr.filter(function(c){return c.toLowerCase()===v})[0];ST.dino=hit||"";draw()};
+  U.dl=el("datalist");U.dl.id="mpdl";var cx=el("button","×",BTN);cx.title="Limpar";cx.onclick=function(){U.dino.value="";U.dl.innerHTML="";ST.dino="";draw()};
+  U.dino.oninput=function(){sug(U.dl,MP.cr,U.dino.value);var v=U.dino.value.trim().toLowerCase();var hit=MP.cr.filter(function(c){return c.toLowerCase()===v})[0];ST.dino=hit||"";draw()};
   dr.appendChild(U.dino);dr.appendChild(cx);W.appendChild(dr);W.appendChild(U.dl);
   U.dres=el("div",null,"font-size:.86rem;margin-bottom:6px");W.appendChild(U.dres);
   var br=el("div",null,"display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0");
   U.bp=el("input");U.bp.placeholder="Onde cai a BP? Digite o item (ex.: Fabricated Sniper Rifle)";U.bp.style.cssText="flex:1 1 200px";U.bp.setAttribute("list","mpbl");U.bp.autocomplete="off";
-  U.bl=el("datalist");U.bl.id="mpbl";var bx=el("button","×",BTN);bx.title="Limpar";bx.onclick=function(){U.bp.value="";ST.bp="";draw()};
-  U.bp.oninput=function(){var v=U.bp.value.trim().toLowerCase(),it=MP.lt?Object.keys(MP.lt.i):[];ST.bp=it.filter(function(c){return c.toLowerCase()===v})[0]||"";draw()};
+  U.bl=el("datalist");U.bl.id="mpbl";var bx=el("button","×",BTN);bx.title="Limpar";bx.onclick=function(){U.bp.value="";U.bl.innerHTML="";ST.bp="";draw()};
+  U.bp.oninput=function(){var v=U.bp.value.trim().toLowerCase(),it=MP.lt?Object.keys(MP.lt.i):[];sug(U.bl,it,U.bp.value);ST.bp=it.filter(function(c){return c.toLowerCase()===v})[0]||"";draw()};
   br.appendChild(U.bp);br.appendChild(bx);W.appendChild(br);W.appendChild(U.bl);
   U.bres=el("div",null,"font-size:.86rem;margin-bottom:6px");W.appendChild(U.bres);
   var box=el("div",null,"position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:none");
@@ -64,8 +65,8 @@ function pick(p){SEL=p;var r=D.r[p[2]]||["",""];U.info.innerHTML="";var b=el("b"
 function dinoZones(){if(!ST.dino)return null;var bs=MP.sp[ST.dino]||[];return MP.z.filter(function(z){return z[5]&&(z[5]==="@"+ST.dino||bs.indexOf(z[5])>=0||(z[5][0]==="@"&&ST.dino.indexOf(z[5].slice(1))>=0))})}
 function draw(reset){
   MP=D.m.filter(function(m){return m.id===ST.m})[0];if(reset){var r=rng();VB=[r[0],r[0],r[1]-r[0],r[1]-r[0]];U.svg.setAttribute("viewBox",VB.join(" "));U.info.textContent="Toque num ponto para ver o nome e as coordenadas.";
-    U.dl.innerHTML="";MP.cr.forEach(function(c){var o=el("option");o.value=c;U.dl.appendChild(o)});U.dino.value=ST.dino||"";
-    U.bl.innerHTML="";if(MP.lt)Object.keys(MP.lt.i).sort().forEach(function(c){var o=el("option");o.value=c;U.bl.appendChild(o)});U.bp.value=ST.bp||"";U.bp.disabled=!MP.lt;U.bp.placeholder=MP.lt?"Onde cai a BP? Digite o item (ex.: Fabricated Sniper Rifle)":"Busca de BP: em breve neste mapa (a wiki ainda não tem as listas)"}
+    U.dl.innerHTML="";U.dino.value=ST.dino||"";
+    U.bl.innerHTML="";U.bp.value=ST.bp||"";U.bp.disabled=!MP.lt;U.bp.placeholder=MP.lt?"Onde cai a BP? Digite o item (ex.: Fabricated Sniper Rifle)":"Busca de BP: em breve neste mapa (a wiki ainda não tem as listas)"}
   U.note.textContent=MP.x||"";
   // filtros
   var types=[];MP.p.forEach(function(p){if(types.indexOf(p[2])<0)types.push(p[2])});types.sort(function(a,b){return Object.keys(D.r).indexOf(a)-Object.keys(D.r).indexOf(b)});
