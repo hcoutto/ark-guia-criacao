@@ -24,16 +24,19 @@
   function count(s, re) { return (String(s).match(re) || []).length; }
   function scanOM() {
     var found = [];
-    textNodes(/STATUS\s*:?/i).forEach(function (st) {
-      var a = st, card = null;
+    // cada card tem um "LVL" só: sobe a partir dele até o maior bloco que ainda tem um LVL só
+    // (assim pega o nome do dino, que fica na coluna da imagem, e o STATUS em cima ou dentro da caixa)
+    textNodes(/\bLVL\b/i).forEach(function (lv) {
+      var a = lv, card = null;
       while (a && a !== document.body) {
         var t = a.innerText || "";
-        if (count(t, /STATUS\s*:/gi) > 1) break;
+        if (count(t, /\bLVL\b/gi) > 1) break;
+        var r = a.getBoundingClientRect();
+        if (card && (r.height > 900 || r.width > innerWidth * 0.85)) break;
         card = a;
-        if (/regi.es de cor/i.test(t) && /LVL/i.test(t)) break;
         a = a.parentElement;
       }
-      if (card && found.indexOf(card) < 0) found.push(card);
+      if (card && found.indexOf(card) < 0 && /STATUS/i.test(card.innerText || "")) found.push(card);
     });
     var side = sideSpecies();
     found.forEach(function (c) {
@@ -65,7 +68,7 @@
     document.querySelectorAll("[class*=active],[class*=selected],[aria-current=true],[aria-selected=true]").forEach(function (e) {
       var t = (e.innerText || "").trim();
       var m = /^([A-Za-zÀ-ÿ' -]{3,30})\s*\n?\s*\d{1,4}$/.exec(t);
-      if (m && !best) best = m[1].trim();
+      if (m && !best && !/^(todas|todos|all|esp.cies)$/i.test(m[1].trim())) best = m[1].trim();
     });
     return best;
   }
@@ -154,7 +157,7 @@
   function fixKey(t) { return SITE + ":" + ARKC.cleanTitle(t); }
   function speciesOf(c) {
     if (!LIB) return -1;
-    var texts = c.kind === "se" ? [c.data && c.data.sp, c.title] : [c.data && c.data.sp, c.side];
+    var texts = c.kind === "se" ? [c.data && c.data.sp, c.title] : [c.data && c.data.sp].concat((c.data && c.data.names) || [], [c.side]);
     var fk = fixKey(texts.filter(Boolean)[0] || c.title || "");
     if (FIX[fk] != null) { var i = LIB.sp.indexOf(FIX[fk]); if (i >= 0) return i; }
     return ARKC.matchSpecies(texts, LIB.sp);
@@ -189,7 +192,7 @@
     LIB.sp.map(function (x) { return x; }).sort().forEach(function (x) { sel.appendChild(new Option(x, x)); });
     sel.onchange = function () { if (!sel.value) return; FIX[fixKey(d.sp || c.title || c.side || "")] = sel.value; chrome.storage.local.set({ spFix: FIX }); paint(); };
     if (spi < 0) {
-      box.appendChild(el("div", "arkc-w", "Não achei \"" + (d.sp || c.title) + "\" na sua biblioteca."));
+      box.appendChild(el("div", "arkc-w", (d.sp || c.title) ? "Não achei \"" + (d.sp || c.title) + "\" na sua biblioteca." : "Não consegui ler o nome do dino nesse card."));
       box.appendChild(sel);
       return box;
     }

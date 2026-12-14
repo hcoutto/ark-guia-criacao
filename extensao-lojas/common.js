@@ -49,8 +49,13 @@ var ARKC = (function () {
       var a = cleanTitle(t);
       if (!a) return;
       if (ALIAS[a]) a = ALIAS[a];
+      var VAR = ["aberrant", "alpha", "x", "tek", "brute", "corrupted", "enraged", "r", "summoned", "lost", "astral", "vr"];
+      var av = a.replace(/-/g, " ").split(" ").filter(function (w) { return VAR.indexOf(w) >= 0; });
       cand.forEach(function (c) {
         var sc = null;
+        // "Aberrant Ankylosaurus" não pode virar o Ankylosaurus comum (nem o contrário)
+        var cv = c.n.replace(/-/g, " ").split(" ").filter(function (w) { return VAR.indexOf(w) >= 0; });
+        if (av.join() !== cv.join()) return;
         if (c.n === a) sc = 0;
         else if ((" " + a + " ").indexOf(" " + c.n + " ") >= 0) sc = 1 + (a.length - c.n.length) / 50; // nome dentro do texto
         else {
@@ -124,7 +129,7 @@ var ARKC = (function () {
 
   /* ---------- OldManSurvivor: texto do card ---------- */
   // lines: innerText do card em linhas; rows: [{icon:"texto do ícone", pts, val}] (opcional)
-  var STOP = /^(lvl|status|regioes de cor|cor \/ variacao|cor|variacao|ovo|filhote|comprar|adicionar|carrinho|topo)$/;
+  var STOP = /^(lvl|status|regioes de cor|cor \/ variacao|cor|variacao|ovo|filhote|comprar|adicionar|carrinho|topo|em breve|esgotado|todas|especies|inicio|loja)$/;
   function parseOM(lines, rows) {
     var r = { sp: "", lvl: 0, sex: 0, st: {}, mut: {}, co: [0, 0, 0, 0, 0, 0], warn: [], vari: "" };
     lines = lines.map(function (l) { return String(l).trim(); }).filter(Boolean);
@@ -149,16 +154,15 @@ var ARKC = (function () {
     }
     var iV = lines.findIndex(function (l) { return /cor\s*\/\s*varia/i.test(l); });
     if (iV >= 0 && !r.vari && lines[iV + 1] && !/^\d+$/.test(lines[iV + 1])) r.vari = lines[iV + 1];
-    // espécie: primeira linha só de letras antes da grade/cores que não seja palavra fixa nem a variação
-    var lim = lines.findIndex(function (l) { return /regi.es de cor|^lvl/i.test(l); });
-    var cand = lines.slice(0, lim > 0 ? lim : lines.length).concat(lines);
-    for (var c = 0; c < cand.length; c++) {
-      var s = cand[c];
-      if (!/^[A-Za-zÀ-ÿ' -]{3,40}$/.test(s)) continue;
+    // espécie: linhas só de letras que não sejam palavras fixas, a variação ou a categoria; a primeira vira o nome
+    r.names = [];
+    lines.forEach(function (s) {
+      if (!/^[A-Za-zÀ-ÿ' .-]{3,40}$/.test(s)) return;
       var n = norm(s);
-      if (STOP.test(n) || n === norm(r.vari) || /farmador|guerra|transporte|categoria|status/.test(n)) continue;
-      r.sp = s; break;
-    }
+      if (!n || STOP.test(n) || n === norm(r.vari) || /farmador|guerra|transporte|categoria|status|suporte|boss|top /.test(n)) return;
+      if (r.names.indexOf(s) < 0) r.names.push(s);
+    });
+    r.sp = r.names[0] || "";
     var have = Object.keys(r.st);
     if (!have.length) r.warn.push("não achei os status no card");
     else if (r.lvl) {
