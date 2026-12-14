@@ -22,3 +22,9 @@
 .arkc-chip{display:inline-block;min-width:28px;text-align:center;border-radius:4px;padding:0 4px;font-weight:700;background:#555}
 .arkc-sel{width:100%;margin-top:6px;background:#0b1e3d;color:#cfe0ff;border:1px solid #2f5fb3;border-radius:6px;padding:3px;font-size:11.5px}
 .arkc-hl{outline:3px solid #3ddc84 !important;outline-offset:2px}
+.arkc-new-b{color:#3ddc84;font-weight:700;font-size:12.5px;margin-top:4px}
+.arkc-cg{display:grid;grid-template-columns:34px repeat(6,1fr);gap:3px;margin-top:6px;align-items:center}
+.arkc-cl{color:#9fb8e6;font-size:11px}
+.arkc-cg .arkc-chip{min-width:0;width:100%;font-size:11px;padding:1px 0}
+.arkc-dif{outline:2px solid #3ddc84;outline-offset:1px}
+div.arkc-up{font-size:11.5px;margin-top:4px}

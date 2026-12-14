@@ -193,34 +193,45 @@
       box.appendChild(sel);
       return box;
     }
-    var cmp = ARKC.compare(d, LIB, spi);
-    box.appendChild(el("div", "arkc-s", cmp.n ? "Você tem " + cmp.n + " " + spn + (cmp.better ? " · a loja é melhor em " + cmp.better + " status" : " · nenhum status melhor que os seus") : "Você não tem nenhum " + spn + "."));
-    if (cmp.better) hd.appendChild(el("span", "arkc-badge", "▲ " + cmp.better));
-    var tb = el("table", "arkc-tb"), tr = el("tr");
-    ["", "Loja", "Seu melhor", ""].forEach(function (h) { tr.appendChild(el("th", null, h)); }); tb.appendChild(tr);
-    var lastQ = "";
-    cmp.rows.forEach(function (r) {
-      if (!r.loja && !r.meu) return;
-      var t = el("tr");
-      t.appendChild(el("td", "arkc-k", r.n));
-      var lj = el("td", null, r.loja == null ? "—" : String(r.loja) + (d.mut && d.mut[r.k] ? " +" + d.mut[r.k] + "m" : "") + (d.inf && d.inf[r.k] ? "*" : ""));
-      t.appendChild(lj);
-      var me = el("td", null, r.meu == null ? "—" : String(r.meu)); me.title = r.quem; t.appendChild(me);
-      var df = el("td", r.d > 0 ? "arkc-up" : r.d < 0 ? "arkc-dn" : "arkc-eq", r.d == null ? "" : r.d > 0 ? "+" + r.d : r.d < 0 ? String(r.d) : "=");
-      t.appendChild(df); tb.appendChild(t);
-      if (r.meu && r.quem && r.quem !== lastQ) { lastQ = r.quem; var q = el("tr", "arkc-q"); var qq = el("td", null, "seu: " + r.quem); qq.colSpan = 4; q.appendChild(qq); tb.appendChild(q); }
-    });
-    box.appendChild(tb);
-    if (cmp.co.length) {
-      var cw = el("div", "arkc-cols");
-      cmp.co.forEach(function (x) {
-        var w = el("span", "arkc-ci" + (x.tem ? "" : " arkc-new"));
-        w.appendChild(el("span", null, "R" + x.reg + " ")); w.appendChild(colChip(x.c));
-        w.appendChild(el("span", null, x.tem ? " você tem" : " nova"));
-        if (x.quem) w.title = "Seu: " + x.quem;
-        cw.appendChild(w);
+    var cmp = ARKC.compareDino(d, LIB, spi);
+    var sx = function (e) { return e[2] === 1 ? " ♂" : e[2] === 2 ? " ♀" : ""; };
+    box.appendChild(el("div", "arkc-s", "Build da loja: " + (cmp.build || "?")));
+    if (!cmp.n) {
+      box.appendChild(el("div", "arkc-new-b", "Você não tem nenhum " + spn + "."));
+    } else if (!cmp.best) {
+      box.appendChild(el("div", "arkc-new-b", "Build novo para você"));
+      box.appendChild(el("div", "arkc-s", "Seus " + spn + " (" + cmp.n + ") têm: " + (cmp.others || []).slice(0, 4).join(" · ") + ((cmp.others || []).length > 4 ? " …" : "")));
+      hd.appendChild(el("span", "arkc-badge", "build novo"));
+    } else {
+      var b = cmp.best, me = b.e;
+      var up = cmp.rows.filter(function (r) { return r.d > 0; }).length;
+      if (!cmp.hasCombo) hd.appendChild(el("span", "arkc-badge", "cor nova"));
+      if (up) hd.appendChild(el("span", "arkc-badge", "▲ " + up));
+      box.appendChild(el("div", cmp.hasCombo ? "arkc-s" : "arkc-new-b", cmp.hasCombo
+        ? "Você já tem essa combinação de cores nesse build" + (cmp.same.filter(function (x) { return !x.cd.length; }).length > 1 ? " (" + cmp.same.filter(function (x) { return !x.cd.length; }).length + " dinos)" : "") + "."
+        : "Combinação de cores nova nesse build (" + b.cd.length + " região" + (b.cd.length > 1 ? "ões" : "") + " diferente" + (b.cd.length > 1 ? "s" : "") + " do seu mais parecido)."));
+      box.appendChild(el("div", "arkc-s", "Seu mais parecido: " + (me[1] || "sem nome") + sx(me) + " · " + cmp.same.length + " seu" + (cmp.same.length > 1 ? "s" : "") + " com esse build"));
+      var tb = el("table", "arkc-tb"), tr = el("tr");
+      ["", "Loja", me[1] ? me[1].slice(0, 14) : "Seu", ""].forEach(function (h) { tr.appendChild(el("th", null, h)); }); tb.appendChild(tr);
+      cmp.rows.forEach(function (r) {
+        var t = el("tr");
+        t.appendChild(el("td", "arkc-k", r.n));
+        t.appendChild(el("td", null, r.loja == null ? "?" : String(r.loja) + (d.mut && d.mut[r.k] ? " +" + d.mut[r.k] + "m" : "") + (d.inf && d.inf[r.k] ? "*" : "")));
+        t.appendChild(el("td", null, String(r.meu)));
+        var df = el("td", r.d > 0 ? "arkc-up" : r.d < 0 ? "arkc-dn" : "arkc-eq", r.d == null ? "" : r.d > 0 ? "+" + r.d : r.d < 0 ? String(r.d) : "=");
+        if (r.acimaTodos) df.title = "Maior que todos os seus desse build";
+        t.appendChild(df); tb.appendChild(t);
       });
-      box.appendChild(cw);
+      box.appendChild(tb);
+      var top = cmp.rows.filter(function (r) { return r.acimaTodos; }).map(function (r) { return r.n; });
+      if (top.length) box.appendChild(el("div", "arkc-up", "Melhor que todos os seus desse build em: " + top.join(", ")));
+      // 6 cores lado a lado
+      var cg = el("div", "arkc-cg");
+      cg.appendChild(el("span", "arkc-cl", "Loja"));
+      for (var i = 0; i < 6; i++) { var a = colChip(d.co[i] || 0); if (b.cd.indexOf(i) >= 0) a.classList.add("arkc-dif"); cg.appendChild(a); }
+      cg.appendChild(el("span", "arkc-cl", "Seu"));
+      for (var j = 0; j < 6; j++) { var m2 = colChip((me[4] || [])[j] || 0); if (b.cd.indexOf(j) >= 0) m2.classList.add("arkc-dif"); cg.appendChild(m2); }
+      box.appendChild(cg);
     }
     var warn = (d.warn || []).slice();
     if (d.inf && Object.keys(d.inf).length) warn.push("* deduzido pela soma dos pontos");

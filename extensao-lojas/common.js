@@ -164,6 +164,7 @@ var ARKC = (function () {
     else if (r.lvl) {
       var sum = 0; have.forEach(function (k) { sum += r.st[k]; });
       var rest = r.lvl - 1 - sum;
+      if (rest > 0) r.unk = rest;
       if (rest > 0) r.warn.push(rest + " pontos num status que a loja não mostra no resumo (comida ou oxigênio, veja no card)");
     }
     return r;
@@ -202,6 +203,48 @@ var ARKC = (function () {
     return out;
   }
 
-  return { ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
+  /* ---------- dino com dino: mesmo build e combinação das 6 cores ---------- */
+  function pts(e) { var w = e[3] || [], m = e[5] || [], o = {}; ST.forEach(function (s) { o[s.k] = (w[s.i] || 0) + (m[s.i] || 0); }); return o; }
+  function buildOf(st) { return ST.filter(function (s) { return (st[s.k] || 0) > 0; }).map(function (s) { return s.k; }); }
+  var LET = { HP: "H", St: "S", Ox: "O", Fo: "F", We: "W", Dm: "D", Sp: "M" };
+  function buildTxt(b, st) { return b.map(function (k) { return LET[k] + (st ? st[k] : ""); }).join(" "); }
+  // mesmo build: os mesmos status com pontos. Se a loja tem pontos num status que não mostrou (unk), aceita um status a mais com essa soma.
+  function sameBuild(sb, unk, mp) {
+    var mb = buildOf(mp);
+    if (!unk) return mb.length === sb.length && sb.every(function (k) { return mb.indexOf(k) >= 0; });
+    if (!sb.every(function (k) { return mb.indexOf(k) >= 0; })) return false;
+    var extra = mb.filter(function (k) { return sb.indexOf(k) < 0; }), sum = 0;
+    extra.forEach(function (k) { sum += mp[k]; });
+    return extra.length <= 1 && sum === unk;
+  }
+  // cor 0 = região sem cor: vale como coringa
+  function colDiff(a, b) { var d = []; for (var i = 0; i < 6; i++) { var x = a[i] || 0, y = (b || [])[i] || 0; if (x && y && x !== y) d.push(i); } return d; }
+  function compareDino(store, lib, spIdx) {
+    var all = lib.lib.filter(function (e) { return e[0] === spIdx; });
+    var sb = buildOf(store.st);
+    var out = { n: all.length, build: buildTxt(sb, store.st), same: [], best: null };
+    if (!sb.length) return out;
+    all.forEach(function (e) { var mp = pts(e); if (sameBuild(sb, store.unk, mp)) out.same.push({ e: e, p: mp, cd: colDiff(store.co, e[4]) }); });
+    if (!out.same.length) {
+      // outros builds que você tem dessa espécie (para mostrar)
+      var seen = {}; out.others = [];
+      all.forEach(function (e) { var mp = pts(e), t = buildTxt(buildOf(mp), mp); if (!seen[t]) { seen[t] = 1; out.others.push(t); } });
+      return out;
+    }
+    // o mais parecido: primeiro a cor (menos regiões diferentes), depois os status
+    out.same.forEach(function (x) { var d = 0; sb.forEach(function (k) { d += Math.abs((store.st[k] || 0) - (x.p[k] || 0)); }); x.sd = d; });
+    out.same.sort(function (a, b) { return a.cd.length - b.cd.length || a.sd - b.sd; });
+    var b = out.same[0];
+    out.best = b;
+    out.hasCombo = out.same.some(function (x) { return !x.cd.length; });
+    out.rows = sb.concat(store.unk && b ? buildOf(b.p).filter(function (k) { return sb.indexOf(k) < 0; }) : []).map(function (k) {
+      var lv = store.st[k] != null ? store.st[k] : null, me = b.p[k] || 0;
+      var top = 0; out.same.forEach(function (x) { if ((x.p[k] || 0) > top) top = x.p[k] || 0; });
+      return { k: k, n: BYK[k].n, loja: lv, meu: me, d: lv == null ? null : lv - me, acimaTodos: lv != null && lv > top };
+    });
+    return out;
+  }
+
+  return { compareDino: compareDino, ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
 })();
 if (typeof module !== "undefined") module.exports = ARKC;

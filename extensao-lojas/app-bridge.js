@@ -8,7 +8,7 @@
     var a; try { a = JSON.parse(raw); } catch (e) { return; }
     if (!a || !Array.isArray(a.lib) || !Array.isArray(a.sp) || !a.lib.length) return;
     last = raw;
-    var lib = { src: "app", sp: a.sp, lib: a.lib.map(function (e) { return [e[0], e[1], e[2], e[3], e[4]]; }), t: a.t || "", at: Date.now(), sig: raw.length + ":" + (a.t || "") + ":" + a.lib.length };
+    var lib = { src: "app", sp: a.sp, lib: a.lib.map(function (e) { return [e[0], e[1], e[2], e[3], e[4], e[7] && e[7].u || null]; }), t: a.t || "", at: Date.now(), sig: raw.length + ":" + (a.t || "") + ":" + a.lib.length };
     try { chrome.runtime.sendMessage({ type: "setLib", lib: lib }); } catch (e) {}
   }
   send();
