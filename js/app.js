@@ -1206,7 +1206,7 @@ xinit();
   var out=g("out");
   var tp=[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)});
   /* 5 abas: Hoje, Dinos, Lojas, Mundo, Bases. A engrenagem guarda ajustes e dados. Nada foi apagado, só mudou de lugar. */
-  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Taxas oficiais").concat(F("Itens e receitas"),F("Calculadora de receitas"),F("Mapa"),F("Notícias do ARK"),F("Status dos servidores"))],["srv","Bases",F("Minhas bases").concat(F("Vigia de bases"),F("Vencimentos"))],["cfg","Config",F("Taxas do servidor").concat(F("Mostrar na tela"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
+  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["srv","Bases",F("Minhas bases").concat(F("Vigia de bases"),F("Vencimentos"))],["fab","Fabricar",F("Itens e receitas").concat(F("Calculadora de receitas"))],["cfg","Config",F("Taxas do servidor").concat(F("Mostrar na tela"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
   var ALIAS={dino:"dinos",bib:"dinos",cores:"dinos",vig:"srv",res:"loja",news:"mundo",mapa:"mundo"};
   var tab="hoje";try{tab=localStorage.getItem("arkTab")||"hoje"}catch(e){}tab=ALIAS[tab]||tab;
   if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="hoje";var prev=tab;
@@ -1355,7 +1355,7 @@ rsRender();
 
 /* tema visual + ícones das abas */
 (function(){
-  var ic={"Hoje":"📅","Dinos":"🦖","Lojas":"🛒","Mundo":"🗺️","Breed":"🥚","Bases":"🏠","Loja":"🛒","Dino novo":"➕","Tudo":"☰","Notícias":"📰","Meus dinos":"🦖","Resgates":"🎁","Mapa":"🗺️"};
+  var ic={"Fabricar":"🔨","Hoje":"📅","Dinos":"🦖","Lojas":"🛒","Mundo":"🗺️","Breed":"🥚","Bases":"🏠","Loja":"🛒","Dino novo":"➕","Tudo":"☰","Notícias":"📰","Meus dinos":"🦖","Resgates":"🎁","Mapa":"🗺️"};
   [].forEach.call(document.querySelectorAll("#tabs .tbn"),function(b){var t=b.textContent;if(ic[t]){b.textContent="";var i=document.createElement("span");i.className="ti";i.textContent=ic[t];var l=document.createElement("span");l.className="tl";l.textContent=t;b.appendChild(i);b.appendChild(l)}});
   var cb=g("uidx");cb.checked=document.documentElement.getAttribute("data-ui")==="dx";
   cb.onchange=function(){var v=cb.checked?"dx":"std";document.documentElement.setAttribute("data-ui",v);try{localStorage.setItem("arkUi",v)}catch(e){}};
@@ -1568,7 +1568,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.57",MAX=20,DBP=null;
+  var APPV="2.1.58",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkOnde:"onde estão os dinos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
