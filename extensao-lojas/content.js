@@ -1,7 +1,7 @@
 /* ARK – Lojas x Minha biblioteca: painel ao vivo nas lojas OldManSurvivor e StreamElements */
 (function () {
   if (window.__arkc) return; window.__arkc = 1;
-  var SITE = /oldmansurvivor/.test(location.hostname) ? "om" : "se";
+  var SITE = /oldmansurvivor/.test(location.hostname) ? "om" : /cuboweb/.test(location.hostname) ? "ak" : "se";
   var LIB = null, OFF = false, FIX = {}, MIN = false;
   var cards = new Map(); // elemento -> {key, kind, data, title, img, ocr}
   var ocrState = {};     // url -> {st:"wait"|"ok"|"err", text, err}
@@ -72,6 +72,29 @@
     });
     return best;
   }
+  // Arkanos (cuboweb): cada card tem "Região 0" uma vez só
+  function scanAK() {
+    var found = [];
+    textNodes(/regi.o\s*0\b/i).forEach(function (n) {
+      var a = n, card = null;
+      while (a && a !== document.body) {
+        var t = a.innerText || "";
+        if (count(t, /regi.o\s*0\b/gi) > 1) break;
+        var r = a.getBoundingClientRect();
+        if (card && (r.width > innerWidth * 0.6 || r.height > 1100)) break;
+        card = a; a = a.parentElement;
+      }
+      if (card && found.indexOf(card) < 0 && /vida/i.test(card.innerText || "")) found.push(card);
+    });
+    found.forEach(function (c) {
+      var lines = (c.innerText || "").split("\n");
+      var key = "ak:" + lines.join("|").slice(0, 500);
+      var old = cards.get(c);
+      if (old && old.key === key) return;
+      var d = ARKC.parseAK(lines);
+      cards.set(c, { key: key, kind: "ak", data: d, title: d.sp });
+    });
+  }
   function bgUrl(e) { var b = getComputedStyle(e).backgroundImage; var m = /url\(["']?(.*?)["']?\)/.exec(b || ""); return m ? m[1] : ""; }
   function scanSE() {
     textNodes(/!redeem|redeem item|resgatar/i).forEach(function (n) {
@@ -98,7 +121,7 @@
   function scan() {
     if (!document.body) return;
     for (var k of Array.from(cards.keys())) if (!k.isConnected) cards.delete(k);
-    try { SITE === "om" ? scanOM() : scanSE(); } catch (e) { }
+    try { SITE === "om" ? scanOM() : SITE === "ak" ? scanAK() : scanSE(); } catch (e) { }
     paint();
   }
 
@@ -157,7 +180,7 @@
   function fixKey(t) { return SITE + ":" + ARKC.cleanTitle(t); }
   function speciesOf(c) {
     if (!LIB) return -1;
-    var texts = c.kind === "se" ? [c.data && c.data.sp, c.title] : [c.data && c.data.sp].concat((c.data && c.data.names) || [], [c.side]);
+    var texts = c.kind === "se" ? [c.data && c.data.sp, c.title] : c.kind === "ak" ? [c.data && c.data.sp] : [c.data && c.data.sp].concat((c.data && c.data.names) || [], [c.side]);
     var fk = fixKey(texts.filter(Boolean)[0] || c.title || "");
     if (FIX[fk] != null) { var i = LIB.sp.indexOf(FIX[fk]); if (i >= 0) return i; }
     return ARKC.matchSpecies(texts, LIB.sp);
@@ -186,13 +209,17 @@
     box.appendChild(hd);
     if (c.title && c.kind === "se") box.appendChild(el("div", "arkc-s", c.title));
     if (d.vari) box.appendChild(el("div", "arkc-s", "Variação: " + d.vari));
+    if (d.nome) box.appendChild(el("div", "arkc-s", "Nome na loja: " + d.nome));
     // escolher a espécie na mão
     var sel = el("select", "arkc-sel");
     sel.appendChild(new Option(spi >= 0 ? "Espécie certa? Trocar…" : "Não achei a espécie. Escolha:", ""));
     LIB.sp.map(function (x) { return x; }).sort().forEach(function (x) { sel.appendChild(new Option(x, x)); });
     sel.onchange = function () { if (!sel.value) return; FIX[fixKey(d.sp || c.title || c.side || "")] = sel.value; chrome.storage.local.set({ spFix: FIX }); paint(); };
     if (spi < 0) {
-      box.appendChild(el("div", "arkc-w", (d.sp || c.title) ? "Não achei \"" + (d.sp || c.title) + "\" na sua biblioteca." : "Não consegui ler o nome do dino nesse card."));
+      var nm0 = ARKC.cleanName ? ARKC.cleanName(d.sp || c.title || "") : (d.sp || c.title || "");
+      box.appendChild(el("div", "arkc-w", nm0 ? "Você não tem nenhum " + nm0 + " na biblioteca. Se tiver com outro nome, escolha abaixo." : "Não consegui ler o nome do dino nesse card."));
+      var bt = Object.keys(d.st || {}).length ? ARKC.compareDino(d, { lib: [] }, -1).build : "";
+      if (bt) box.appendChild(el("div", "arkc-s", "Build da loja: " + bt));
       box.appendChild(sel);
       return box;
     }

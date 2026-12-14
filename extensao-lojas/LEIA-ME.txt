@@ -1,7 +1,7 @@
 ARK – Lojas x Minha biblioteca (extensão do Chrome)
 
 O que faz
-- Nas lojas OldManSurvivor (oldmansurvivor.com.br/loja) e StreamElements (doongrachtome, torrez993 e outras),
+- Nas lojas OldManSurvivor (oldmansurvivor.com.br/loja), Arkanos (app.cuboweb.info/arkanos) e StreamElements (doongrachtome, torrez993 e outras),
   mostra um painel à direita com os dinos que estão na tela, comparando cada status com o seu melhor dino
   da mesma espécie na biblioteca do Smart Breeding. Verde (+) = a loja é melhor. Muda sozinho ao rolar a página.
 - Mostra também as cores de cada região: "nova" quando você ainda não tem aquela cor naquela região.

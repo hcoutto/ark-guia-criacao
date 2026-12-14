@@ -80,7 +80,7 @@ var ARKC = (function () {
     var r = { sp: "", lvl: 0, sex: 0, st: {}, mut: {}, co: [0, 0, 0, 0, 0, 0], warn: [] };
     var lines = String(text || "").split(/\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     lines.forEach(function (l) {
-      var m = /^(.*?)\(?\s*ASA\s*\)/i.exec(l); if (m && !r.sp) r.sp = m[1].replace(/\([^)]*$/, "").replace(/[^A-Za-z0-9() -]/g, "").trim();
+      var m = /^(.*?)\(?\s*ASA\s*\)/i.exec(l); if (m && !r.sp) r.sp = cleanName(m[1].replace(/[^A-Za-z0-9() -]/g, ""));
       m = /Level\s*[:.]?\s*(\d{1,4})/i.exec(l); if (m && !r.lvl) r.lvl = +m[1];
       if (/Level/i.test(l) && !r.sex) { var sx = /\|\s*(\S{1,3})\s*\|/.exec(l); if (sx) { if (/♂|&|7|d|o"/.test(sx[1])) r.sex = 1; else if (/♀|\?|Q|9|\+/.test(sx[1])) r.sex = 2; } }
     });
@@ -207,6 +207,47 @@ var ARKC = (function () {
     return out;
   }
 
+  /* ---------- Arkanos (app.cuboweb.info): texto do card ---------- */
+  var AK_LAB = [["HP", /^vida$/i], ["St", /^estamina$|^stamina$/i], ["Ox", /^oxig.nio$/i], ["Fo", /^comida$/i], ["We", /^peso$/i], ["Dm", /^dano$/i], ["Sp", /^velocidade$/i]];
+  function parseAK(lines) {
+    var r = { sp: "", lvl: 0, sex: 0, st: {}, mut: {}, co: [0, 0, 0, 0, 0, 0], warn: [], nome: "" };
+    lines = lines.map(function (l) { return String(l).trim(); }).filter(Boolean);
+    // cabeçalho: "240" + "Reaper King" (na mesma linha ou em duas)
+    var m = /^(\d{1,4})\s+([A-Za-zÀ-ÿ' .-]{3,40})$/.exec(lines[0] || "");
+    if (m) { r.lvl = +m[1]; r.sp = m[2].trim(); }
+    else if (/^\d{1,4}$/.test(lines[0] || "") && /^[A-Za-zÀ-ÿ' .-]{3,40}$/.test(lines[1] || "")) { r.lvl = +lines[0]; r.sp = lines[1]; }
+    var labIdx = function (re) { for (var i = 0; i < lines.length; i++) if (re.test(lines[i])) return i; return -1; };
+    // cores: o número logo depois de "Região N"
+    for (var k = 0; k < 6; k++) {
+      var i = labIdx(new RegExp("^regi.o\\s*" + k + "\\b", "i"));
+      if (i < 0) continue;
+      var mm = /regi.o\s*\d\s+(\d{1,3})$/i.exec(lines[i]);
+      if (mm) { r.co[k] = +mm[1]; continue; }
+      for (var j = i + 1; j < Math.min(lines.length, i + 3); j++) { if (/^regi.o/i.test(lines[j])) break; var n = /^(?:ARK ID\s*)?(\d{1,3})$/i.exec(lines[j]); if (n) { r.co[k] = +n[1]; break; } }
+    }
+    // nome do dino: a linha depois da última "Região"
+    var lastR = -1; lines.forEach(function (l, i) { if (/^regi.o\s*\d/i.test(l)) lastR = i; });
+    var q = lastR + 1;
+    if (lastR >= 0 && !/regi.o\s*\d\s+\d/i.test(lines[lastR]) && /^\d{1,3}$/.test(lines[q] || "")) q++; // pula o número da cor
+    if (lines[q] && !AK_LAB.some(function (L) { return L[1].test(lines[q]); })) r.nome = lines[q];
+    // status: "Vida" e depois "36" e "14.924,0" (ou tudo na mesma linha); sem pontos = 0
+    AK_LAB.forEach(function (L) {
+      for (var i = 0; i < lines.length; i++) {
+        var t = lines[i], m1 = /^([A-Za-zÀ-ÿ]+)\s*(.*)$/.exec(t);
+        if (!m1 || !L[1].test(m1[1])) continue;
+        var rest = (m1[2] + " " + (lines[i + 1] || "") + " " + (lines[i + 2] || "")).trim();
+        var m2 = /^(?:(\d{1,3})\s+)?([\d.]+,\d+\s*%?)/.exec(rest);
+        if (m2) { r.st[L[0]] = m2[1] ? +m2[1] : 0; break; }
+      }
+    });
+    if (!Object.keys(r.st).length) r.warn.push("não achei os status no card");
+    if (r.lvl) {
+      var sum = 0; Object.keys(r.st).forEach(function (k2) { sum += r.st[k2]; });
+      if (sum !== r.lvl - 1 && Object.keys(r.st).length >= 6) r.warn.push("soma dos pontos não bate com o nível " + r.lvl + " (pode ter mutação ou status escondido)");
+    }
+    return r;
+  }
+
   /* ---------- dino com dino: mesmo build e combinação das 6 cores ---------- */
   function pts(e) { var w = e[3] || [], m = e[5] || [], o = {}; ST.forEach(function (s) { o[s.k] = (w[s.i] || 0) + (m[s.i] || 0); }); return o; }
   function buildOf(st) { return ST.filter(function (s) { return (st[s.k] || 0) > 0; }).map(function (s) { return s.k; }); }
@@ -249,6 +290,7 @@ var ARKC = (function () {
     return out;
   }
 
-  return { compareDino: compareDino, ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
+  function cleanName(s) { return String(s || "").replace(/\(.*$/, "").replace(/(\s+[A-Za-z]{1,2})+\s*$/, "").trim(); }
+  return { cleanName: cleanName, parseAK: parseAK, compareDino: compareDino, ST: ST, norm: norm, matchSpecies: matchSpecies, parseSE: parseSE, parseOM: parseOM, compare: compare, cleanTitle: cleanTitle, iconKey: iconKey };
 })();
 if (typeof module !== "undefined") module.exports = ARKC;
