@@ -30,9 +30,10 @@
     var s=el("input");s.type="search";s.placeholder="Buscar item (ex.: Rex, Ração Superior, Azul)";s.value=q;s.className="its";s.oninput=function(){q=s.value;var p=s.selectionStart;draw();var n=box.querySelector(".its");n.focus();try{n.setSelectionRange(p,p)}catch(e){}};box.appendChild(s);
     var ch=el("div",null,"itcats");CT.forEach(function(c){var b=el("button",c[1],cat===c[0]?"on":"");b.onclick=function(){cat=c[0];draw()};ch.appendChild(b)});
     ["Recursos","Armas","Estruturas"].forEach(function(t){var b=el("button",t+" (em breve)","off");b.disabled=true;ch.appendChild(b)});box.appendChild(ch);
+    if(cat==="todos"&&!q.trim()){box.appendChild(el("small","Digite o nome do item ou toque num grupo acima.","itcnt"));box.appendChild(el("small","Dados e ícones: ARK Wiki (ark.wiki.gg), licença CC BY-NC-SA 4.0; imagens do jogo © Studio Wildcard.","itnote"));return}
     var L=list();box.appendChild(el("small",L.length+" itens"+(cat==="fav"&&!L.length?" · toque na ☆ de um item para guardar aqui":""),"itcnt"));
     var w=el("div",null,"itl");L.slice(0,80).forEach(function(x){w.appendChild(row(x))});box.appendChild(w);
     if(L.length>80)box.appendChild(el("small","Mostrando 80. Digite na busca para achar os outros.","itnote"));
     box.appendChild(el("small","Dados e ícones: ARK Wiki (ark.wiki.gg), licença CC BY-NC-SA 4.0; imagens do jogo © Studio Wildcard.","itnote"))}
-  draw();fetch("js/itens.json?v=2.1.62").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
+  draw();fetch("js/itens.json?v=2.1.63").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
 })();
