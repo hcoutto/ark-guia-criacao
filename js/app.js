@@ -1204,7 +1204,7 @@ xinit();
   var out=g("out");
   var tp=[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)});
   /* 5 abas: Hoje, Dinos, Lojas, Mundo, Bases. A engrenagem guarda ajustes e dados. Nada foi apagado, só mudou de lugar. */
-  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["srv","Bases",F("Minhas bases").concat(F("Vigia de bases"))],["cfg","Config",F("Taxas do servidor").concat(F("Mostrar na tela"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
+  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["srv","Bases",F("Minhas bases").concat(F("Vigia de bases"),F("Vencimentos"))],["cfg","Config",F("Taxas do servidor").concat(F("Mostrar na tela"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
   var ALIAS={dino:"dinos",bib:"dinos",cores:"dinos",vig:"srv",res:"loja",news:"mundo",mapa:"mundo"};
   var tab="hoje";try{tab=localStorage.getItem("arkTab")||"hoje"}catch(e){}tab=ALIAS[tab]||tab;
   if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="hoje";var prev=tab;
@@ -1528,15 +1528,27 @@ rsRender();
     R.forEach(function(r){try{sync(r)}catch(e){}if(r.done||!r.run||r.accM>=r.T1*60000)return;ev.push({t:now+r.rem,k:"i",l:(r.l?r.l+" ":"")+r.n})});
     BS.forEach(function(b){if(b.e)ev.push({t:b.e,k:"d",l:bsT(b)})});
     try{VG.forEach(function(v){if(v.e&&v.e>now-216e5)ev.push({t:v.e,k:"v",l:vgLbl(v)})})}catch(e){}
-    ev=ev.filter(function(e){return e.t<now+864e5}).sort(function(a,b){return a.t-b.t});var L=[];
+    ev=ev.filter(function(e){return e.t<now+1728e5}).sort(function(a,b){return a.t-b.t});var L=[];
     ev.forEach(function(e,i){var m=e.t-now;
       if(e.k==="d")L.push({w:m<36e5,t:"🏠 "+e.l+" cai "+(m<=0?"agora":"em "+lt(m)+" ("+hh(e.t)+")")+". Renove hoje."});
       else if(e.k==="v")L.push({w:m<36e5,t:"🔭 Base vigiada em "+e.l+(m<=0?" já pode ter caído":" cai em "+lt(m)+" ("+hh(e.t)+")")+"."});
       else{var hr=new Date(e.t).getHours();L.push({w:m<=0,t:"🥚 Imprint "+e.l+" "+(m<=0?"está pronto agora":"às "+hh(e.t)+" (em "+lt(m)+")")+(hr<6&&m>0?" · cai de madrugada, deixe o alarme ligado":"")})}
       var nx=ev[i+1];if(nx&&e.k==="i"&&nx.k==="i"&&nx.t-e.t<600000)L.push({w:true,t:"⚠ "+e.l+" e "+nx.l+" caem com "+lt(nx.t-e.t)+" de diferença: faça um e vá logo para o outro."})});
     var h=new Date().getHours();if(h>=21&&ev.some(function(e){return e.k==="i"&&new Date(e.t).getHours()<7}))L.push({w:false,t:"🌙 Tem imprint para a madrugada: confira se o aparelho vai estar com som ligado."});
-    el.innerHTML="";var tt=mk("b","Plano das próximas 24h");tt.style.cssText="display:block;margin-bottom:6px";el.appendChild(tt);
-    if(!L.length)el.appendChild(mk("div","Nada urgente nas próximas 24 horas.","pl"));else L.slice(0,8).forEach(function(x){el.appendChild(mk("div",x.t,"pl"+(x.w?" pw":"")))})}
+    el.innerHTML="";var tt=mk("b","Urgente (até 48h)");tt.style.cssText="display:block;margin-bottom:6px";el.appendChild(tt);
+    if(!L.length)el.appendChild(mk("div","Nada urgente.","pl"));else L.slice(0,8).forEach(function(x){el.appendChild(mk("div",x.t,"pl"+(x.w?" pw":"")))});sum()}
+  /* resumo: uma linha por assunto, um toque leva para a aba certa */
+  function sum(){var el=g("hjs");if(!el)return;var now=Date.now(),L=[];
+    var bs=BS.filter(function(b){return b.e}),nb=bs.map(function(b){return b.e}).sort(function(a,b){return a-b})[0];
+    if(BS.length)L.push(["srv","🏠 Bases: "+BS.length+(nb?", a próxima cai em "+(nb<=now?"agora":cdl(nb-now)):"")]);
+    var rr=R.filter(function(r){return !r.done&&r.run&&r.accM<r.T1*60000});if(rr.length){var nr=Math.min.apply(null,rr.map(function(r){return r.rem}));L.push(["dinos","🥚 Cronômetros: "+rr.length+" em andamento, o próximo em "+(nr<=0?"agora":cdl(nr))])}
+    var wv=Object.keys(LJ.cs||{}).filter(function(id){var x=LJ.cs[id];return x.en&&x.c>0&&isW(x.n,x.d)}).length,nw=(LJ.hist||[]).filter(function(h){return now-h.t<864e5}).length;
+    if(wv||nw)L.push(["loja","🛒 Lojas: "+(wv?wv+" dino"+(wv>1?"s":"")+" vigiado"+(wv>1?"s":"")+" à venda":"nenhum vigiado à venda")+(nw?" · "+nw+" novidade"+(nw>1?"s":"")+" hoje":"")]);
+    var pr=RS.filter(function(r){return !r.r}).length;if(pr)L.push(["loja","🎁 Resgates a receber: "+pr]);
+    var key=L.map(function(x){return x[1]}).join("|");if(el.dataset.k===key)return;el.dataset.k=key;el.innerHTML="";if(!L.length)return;
+    var tt=mk("b","Resumo");tt.style.cssText="display:block;margin:10px 0 6px";el.appendChild(tt);
+    L.forEach(function(x){var b=mk("button",x[1]+"  ›","hjsb");b.onclick=function(){try{window.goTab(x[0])}catch(e){}};el.appendChild(b)})}
+  function cdl(ms){var m=Math.round(ms/60000),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d?d+"d "+h+"h":h?h+"h "+m%60+"min":m+"min"}
   function hist(){var el=g("hjhl");if(!el)return;el.innerHTML="";
     if(!H.length){el.appendChild(mk("small","Ainda sem registros. Cada vez que você tocar em “Imprint feito” o app anota aqui."));return}
     var by={};H.forEach(function(x){var o=by[x.n]=by[x.n]||{n:0,late:0,lt:0,pc:0};o.n++;o.pc+=x.pc;if(x.late>0){o.lt++;o.late+=x.late}});
@@ -1554,7 +1566,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.51",MAX=20,DBP=null;
+  var APPV="2.1.52",MAX=20,DBP=null;
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkOnde:"onde estão os dinos",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1814,9 +1826,7 @@ rsRender();
     if(s2!==sig){sig=s2;el.innerHTML="";L.forEach(function(e,i){var row=mk("div",null,"hr"),lf=mk("div");lf.appendChild(mk("span",e.l));row.appendChild(lf);var rt=mk("div");rt.style.cssText="display:flex;align-items:center";var t=mk("span",null,"ht");t.dataset.i=i;rt.appendChild(t);
         if(e.k!=="save"){var c=mk("span",null,"hc");var ac=mk("button",e.k==="imprint"?"✔":"↻");ac.title=e.k==="imprint"?"Imprint feito":"Já renovei o decay";ac.onclick=function(){if(e.k==="imprint")window.hjImpDone(e.r);else window.hjRenew(e.b);sig="";draw();try{window.hjPlan()}catch(x){}};c.appendChild(ac);if(!inClaude){var b=mk("button","📅");b.title="Baixar lembrete (.ics) para o Calendário";b.onclick=function(){dl("lembrete-"+e.k+".ics",ics([e]))};c.appendChild(b)}var a=mk("a","G");a.href=gcal(e);a.target="_blank";a.rel="noopener";a.title="Adicionar ao Google Agenda";c.appendChild(a);rt.appendChild(c)}
         row.appendChild(rt);el.appendChild(row)});
-      var pr=RS.filter(function(r){return !r.r}).length;if(pr){var r2=mk("div",null,"hr");r2.appendChild(mk("span","Resgates a receber"));r2.appendChild(mk("span",String(pr),"ht"));el.appendChild(r2)}
-      var wv=Object.keys(LJ.cs||{}).filter(function(id){var x=LJ.cs[id];return x.en&&x.c>0&&isW(x.n,x.d)});wv.slice(0,5).forEach(function(id){var x=LJ.cs[id],r3=mk("div",null,"hr");r3.appendChild(mk("span","Vigiado na loja · "+x.n+" ("+(x.s||"Doon")+")"));r3.appendChild(mk("span",x.c+"/"+x.t,"ht"));el.appendChild(r3)});
-      if(!el.children.length)el.appendChild(mk("small","Nada marcado ainda. Crie um dino em andamento, uma base com timer ou um vigiado."));
+      if(!el.children.length)el.appendChild(mk("small","Nada marcado ainda. Crie um dino em andamento ou uma base com timer."));
       var x=g("hjx");x.innerHTML="";var tl=L.filter(function(e){return e.k!=="save"});if(tl.length&&!inClaude){var b2=mk("button","📅 Adicionar tudo ao calendário (.ics)");b2.style.cssText="width:auto;min-height:0;padding:7px 12px";b2.onclick=function(){dl("ark-lembretes.ics",ics(tl));g("hjm").textContent=tl.length+" lembretes no arquivo. Abra-o para adicionar ao Calendário."};x.appendChild(b2)}
       if(inClaude&&tl.length)g("hjm").textContent="Aqui no Claude o botão G abre o Google Agenda. O arquivo .ics para o Calendário do iPhone só sai no atalho ou no site."}
     [].forEach.call(el.querySelectorAll(".ht[data-i]"),function(t){var e=L[+t.dataset.i];if(!e)return;var m=e.t-now;t.textContent=m<=0?"agora":cd(m);t.className="ht"+(m<=0?" hn":m<3600000?" hd":"")})}

@@ -202,3 +202,5 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .fcpic canvas.fcimg{width:100%;height:auto;display:block;max-width:360px;margin:0 auto}
 
 #sxb a{color:#fff;text-decoration:underline;font-weight:600}#sxb>div+div{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.35)}
+
+.hjsb{display:block;width:100%;text-align:left;min-height:0;padding:9px 12px;margin:0 0 6px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-weight:600;cursor:pointer}

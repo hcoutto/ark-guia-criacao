@@ -12,7 +12,7 @@ var BTN="border:1px solid var(--bd);background:var(--card);color:var(--tx);borde
 
 function load(){
   if(D)return;W.textContent="Carregando os mapas…";
-  fetch("js/mapas.json?v=2.1.51").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
+  fetch("js/mapas.json?v=2.1.52").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
 }
 var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!D)load()})}):null;
 if(io)io.observe(W);else load();
