@@ -13,16 +13,17 @@
   function ico(file,fb,c){var s=el("span",fb,c);if(!file)return s;var i=new Image();i.alt="";i.decoding="async";i.onload=function(){s.textContent="";s.appendChild(i);s.classList.add("img")};i.src="https://ark.wiki.gg/images/thumb/"+file+"/60px-"+file;return s}
   function row(x){var r=el("div",null,"itr c-"+x.c),hd=el("div",null,"ith");
     var ic=ico(x.im,x.c==="sela"?"🐎":x.c==="racao"?"🥣":"🎨","itic");hd.appendChild(ic);if(x.hx){var sw=el("span",null,"itsw");sw.style.background=x.hx;sw.title=x.hx;hd.appendChild(sw)}
-    var nm=el("div",null,"itn");nm.appendChild(el("b",x.n));nm.appendChild(el("small",[x.lv?"nível "+x.lv:"",x.f?"família "+x.f:"",x.w&&x.w.length?x.w.slice(0,2).join(" · "):""].filter(Boolean).join(" · ")));hd.appendChild(nm);
+    var nm=el("div",null,"itn");nm.appendChild(el("b",x.n));nm.appendChild(el("small",[x.lv?"nível "+x.lv:"",x.f?"família "+x.f:""].filter(Boolean).join(" · ")));hd.appendChild(nm);
     var st=el("button",FV[x.en]?"★":"☆","itst"+(FV[x.en]?" on":""));st.title="Favorito";st.onclick=function(e){e.stopPropagation();if(FV[x.en])delete FV[x.en];else FV[x.en]=1;sfv();draw()};hd.appendChild(st);
     hd.onclick=function(){open[x.en]=!open[x.en];draw()};r.appendChild(hd);
     if(open[x.en]){var b=el("div",null,"itb"),qn=el("div",null,"itqn"),n=+(open[x.en+"#"]||1);
       qn.appendChild(el("small","Quantidade a fabricar"));var mi=el("button","−"),qi=el("input"),pl=el("button","+");qi.type="number";qi.min="1";qi.value=n;
       mi.onclick=function(){open[x.en+"#"]=Math.max(1,n-1);draw()};pl.onclick=function(){open[x.en+"#"]=n+1;draw()};qi.onchange=function(){open[x.en+"#"]=Math.max(1,+qi.value||1);draw()};
       qn.appendChild(mi);qn.appendChild(qi);qn.appendChild(pl);b.appendChild(qn);
-      var g=el("div",null,"itg");x.i.forEach(function(a){var c=el("div",null,"iti");c.appendChild(ico(a[2],"•","itii"));c.appendChild(el("b",(a[1]*n).toLocaleString("pt-BR")+"×"));c.appendChild(el("span",a[0]));g.appendChild(c)});b.appendChild(g);
-      if(x.y)b.appendChild(el("small","Cada receita faz "+x.y+" unidades.","itnote"));
-      if(x.w&&x.w.length)b.appendChild(el("small","Onde fabricar: "+x.w.join(", "),"itnote"));
+      var g=el("div",null,"itg");x.i.forEach(function(a){var c=el("div",null,"iti");c.appendChild(ico(a[2],"•","itii"));c.appendChild(el("b","×"+(a[1]*n).toLocaleString("pt-BR")));c.appendChild(el("span",a[0]));g.appendChild(c)});b.appendChild(g);
+      var fx=el("div",null,"itfx");function fc(l,v){if(v==null||v==="")return;var d=el("div");d.appendChild(el("small",l));d.appendChild(el("b",String(v)));fx.appendChild(d)}
+      fc("Nível",x.lv||null);fc("Pontos de engrama",x.ep||null);fc("Fabricado em",x.w&&x.w.length?x.w[0]:"");if(x.y)fc("Rende",x.y+" unidades");if(fx.children.length)b.appendChild(fx);
+      if(x.w&&x.w.length>1)b.appendChild(el("small","Também em: "+x.w.slice(1).join(", "),"itnote"));
       r.appendChild(b)}
     return r}
   function draw(){box.innerHTML="";if(!D){box.appendChild(el("small","Carregando itens…"));return}
@@ -33,5 +34,5 @@
     var w=el("div",null,"itl");L.slice(0,80).forEach(function(x){w.appendChild(row(x))});box.appendChild(w);
     if(L.length>80)box.appendChild(el("small","Mostrando 80. Digite na busca para achar os outros.","itnote"));
     box.appendChild(el("small","Dados e ícones: ARK Wiki (ark.wiki.gg), licença CC BY-NC-SA 4.0; imagens do jogo © Studio Wildcard.","itnote"))}
-  draw();fetch("js/itens.json?v=2.1.60").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
+  draw();fetch("js/itens.json?v=2.1.61").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
 })();
