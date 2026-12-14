@@ -10,7 +10,8 @@
 
   /* ---------- painel ---------- */
   var P = el("div", "arkc-panel"), H = el("div", "arkc-head"), B = el("div", "arkc-body");
-  var ttl = el("b", null, "Comparar com a biblioteca"), info = el("div", "arkc-info"), mn = el("button", "arkc-min", "–");
+  var VER = ""; try { VER = chrome.runtime.getManifest().version; } catch (e) {}
+  var ttl = el("b", null, "Comparar com a biblioteca" + (VER ? " · v" + VER : "")), info = el("div", "arkc-info"), mn = el("button", "arkc-min", "–");
   H.appendChild(ttl); H.appendChild(mn); P.appendChild(H); P.appendChild(info); P.appendChild(B);
   mn.onclick = function () { MIN = !MIN; chrome.storage.local.set({ min: MIN }); paint(); };
   function mount() { if (!P.isConnected && document.body) document.body.appendChild(P); }
@@ -298,9 +299,16 @@
   function paint() {
     if (paintQ) return; paintQ = requestAnimationFrame(function () { paintQ = 0; draw(); });
   }
+  // depois de atualizar/recarregar a extensão, o painel antigo que ficou na aba perde a ligação com ela
+  function alive() { try { return !!(chrome.runtime && chrome.runtime.id); } catch (e) { return false; } }
   function draw() {
     if (OFF) { P.remove(); return; }
     mount();
+    if (!alive()) {
+      B.textContent = ""; info.textContent = "";
+      B.appendChild(el("div", "arkc-w", "A extensão foi atualizada. Recarregue esta página (F5) para ela voltar a ler os dinos."));
+      return;
+    }
     P.classList.toggle("arkc-mini", MIN); mn.textContent = MIN ? "+" : "–";
     info.textContent = LIB ? "Biblioteca: " + LIB.lib.length + " dinos (" + (LIB.src === "app" ? "do app" : "do .asb") + ")" : "Sem biblioteca: abra o app ARK uma vez ou escolha o .asb no ícone da extensão.";
     B.textContent = "";
