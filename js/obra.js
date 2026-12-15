@@ -47,5 +47,5 @@
     var tt=el("div",null,"obres obtot");tt.appendChild(el("b","Total de recursos"));var g2=el("div",null,"itg");
     Object.keys(r.T).sort(function(a,b){return r.T[b]-r.T[a]}).forEach(function(k){var c=el("div",null,"iti");c.appendChild(ico(r.TI[k],"•","itii"));c.appendChild(el("b","×"+nf(r.T[k])));c.appendChild(el("span",k));g2.appendChild(c)});tt.appendChild(g2);box.appendChild(tt);
     box.appendChild(el("small","Paredes só na volta da base, em cada andar; teto cobrindo a base inteira em cada andar com teto. A parede 4x1 é a parede grande do jogo, da altura de 4 paredes. Custos: ARK Wiki (Metal Structures e Tek Structures), CC BY-NC-SA 4.0.","itnote"))}
-  draw();fetch("js/obra.json?v=2.1.65").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os custos agora."))});
+  draw();fetch("js/obra.json?v=2.1.66").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os custos agora."))});
 })();

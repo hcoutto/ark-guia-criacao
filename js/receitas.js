@@ -8,15 +8,21 @@
     ["Mejoberry",.01,.01,.0525,.035,.01],["Amarberry",.01,.01,.0375,.025,.01],["Azulberry",.01,.01,.0375,.025,.01],["Tintoberry",.01,.01,.0375,.025,.01],["Narcoberry",.01,-.1,.1,.01,.01],["Stimberry",.01,.125,.0375,-.25,.01],["Seiva de cacto",.01,.01,.0375,.025,.01],
     ["Vegetais (plantação)",.055,.01,.06,.5,.02],["Mel",.11,.01,.2,.01,.02],["Bolo de vegetais",.1,.01,.1,.01,.02],["Ovo",.8,.8,.8,.01,.3],["Ração",.01,3,2.25,-1,.05],["Sementes",.01,.01,.01,.01,.01],["Flor rara",.01,.01,.01,.01,1],
     ["Cogumelo raro",.01,1,.01,.01,.01],["Cogumelo Aggeravic",.05,.2,.1,0,.1],["Cogumelo aquático",.01,.1,.05,.2,.01],["Cogumelo Ascerbic",.01,-.1,.1,.01,.01],["Cogumelo Auric",.01,.5,.0375,-.25,.01],["Poeira de elemento",.1,.1,.1,.1,.01]];
-  var S={n:"",dr:false,cs:100,ch:false,it:[[0,30],[8,30]]};try{var s0=JSON.parse(localStorage.getItem("arkRec")||"null");if(s0&&s0.it)S=s0}catch(e){}
+  var S={n:"",dr:false,cs:100,lv:105,man:false,ch:false,it:[[0,30],[8,30]]};try{var s0=JSON.parse(localStorage.getItem("arkRec")||"null");if(s0&&s0.it)S=Object.assign(S,s0)}catch(e){}
   function sv(){try{localStorage.setItem("arkRec",JSON.stringify(S))}catch(e){}}
   function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
   function f2(v){return (Math.round(v*100)/100).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})}
-  function k(){return Math.max(0,((+S.cs||0)/100+(S.ch?1:0))*1.5625-.3125)*5}
+  /* habilidade máxima com todos os pontos em artesanato: 100% + 10% por nível acima do 1.
+     Conferido com a ARK Wiki (Custom Consumable): nível 110 dá 1290% e nível 140 dá 1590%, já com +100% da Pimenta focal. */
+  function hab(){return S.man?(+S.cs||0):100+10*Math.max(0,(+S.lv||1)-1)}
+  function k(){return Math.max(0,(hab()/100+(S.ch?1:0))*1.5625-.3125)*5}
   function draw(){box.innerHTML="";var K=k();
     var top=el("div",null,"rctop");
     var tp=el("div",null,"rcseg");[["Comida",false],["Bebida",true]].forEach(function(o){var b=el("button",o[0],S.dr===o[1]?"on":"");b.onclick=function(){S.dr=o[1];sv();draw()};tp.appendChild(b)});top.appendChild(tp);
-    var cl=el("label",null,"rcf");cl.appendChild(el("small","Habilidade de artesanato (%)"));var ci=el("input");ci.type="number";ci.min="0";ci.value=S.cs;ci.onchange=function(){S.cs=+ci.value||0;sv();draw()};cl.appendChild(ci);top.appendChild(cl);
+    var cl=el("label",null,"rcf");cl.appendChild(el("small","Nível do personagem"));var li=el("input");li.type="number";li.min="1";li.value=S.lv;li.disabled=S.man;li.onchange=function(){S.lv=Math.max(1,Math.floor(+li.value||1));sv();draw()};cl.appendChild(li);
+    cl.appendChild(el("em","Artesanato: "+hab().toLocaleString("pt-BR")+"%"+(S.man?" (à mão)":" (tudo em artesanato)")+(S.ch?" + 100% da pimenta":"")));top.appendChild(cl);
+    var ml=el("label",null,"rcf rcck");var mc=el("input");mc.type="checkbox";mc.checked=S.man;mc.onchange=function(){S.man=mc.checked;if(S.man&&!(S.cs>0))S.cs=hab();sv();draw()};ml.appendChild(mc);ml.appendChild(document.createTextNode(" Ajustar à mão"));top.appendChild(ml);
+    if(S.man){var hl2=el("label",null,"rcf");hl2.appendChild(el("small","Habilidade de artesanato (%)"));var ci=el("input");ci.type="number";ci.min="0";ci.value=S.cs;ci.onchange=function(){S.cs=+ci.value||0;sv();draw()};hl2.appendChild(ci);top.appendChild(hl2)}
     var hl=el("label",null,"rcf rcck");var hc=el("input");hc.type="checkbox";hc.checked=S.ch;hc.onchange=function(){S.ch=hc.checked;sv();draw()};hl.appendChild(hc);hl.appendChild(document.createTextNode(" Pimenta focal (+100%)"));top.appendChild(hl);
     box.appendChild(top);
     var col=S.dr?4:3,tb=el("table",null,"rctb"),hd=el("tr");["Ingrediente","❤ Vida","⚡ Vigor",S.dr?"💧 Água":"🍖 Comida","⚖ Peso na receita"].forEach(function(h){hd.appendChild(el("th",h))});tb.appendChild(hd);

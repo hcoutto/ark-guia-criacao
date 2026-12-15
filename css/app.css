@@ -255,3 +255,4 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .obhint{flex-basis:100%;display:block;color:var(--mut);font-size:.75rem}
 .rctips{margin-top:14px}.rctips>b{display:block;margin-bottom:6px}.rctip{padding:10px 12px;border:1px solid var(--bd);border-left:4px solid #0052a5;border-radius:12px;margin-bottom:8px;background:linear-gradient(135deg,rgba(0,82,165,.08),transparent)}
 .rctip>b{display:block}.rctip small{display:block;color:var(--mut)}.rcres{display:block;font-weight:700;color:#2f8cff;margin:4px 0}.rcwhy{font-size:.75rem}.rctip button{width:auto;min-height:0;padding:7px 12px;margin-top:6px}
+.rcf em{display:block;font-style:normal;font-size:.75rem;font-weight:700;color:#2f8cff;margin-top:3px}
