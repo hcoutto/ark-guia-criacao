@@ -3,7 +3,7 @@
 (function(){
   var CD=null,LD=null,PN={};
   function load(){if(CD)return Promise.resolve(CD);if(LD)return LD;
-    LD=fetch("js/comida.json?v=2.1.66").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
+    LD=fetch("js/comida.json?v=2.1.67").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
   function n(x){return String(x||"").toLowerCase().replace(/[^a-z]/g,"")}
   var AL={compy:"Compsognathus",dilophosaur:"Dilophosaurus",pachy:"Pachycephalosaurus",quetzal:"Quetzalcoatlus",sarco:"Sarcosuchus",spino:"Spinosaurus",therizinosaur:"Therizinosaurus",gasbags:"Gasbag",plesiosaur:"Plesiosaurus",reaperking:"Reaper"};
   function sp(name){if(!CD)return null;var K={};Object.keys(CD.c).forEach(function(k){K[n(k)]=k});
@@ -50,4 +50,82 @@
   window.cmdPanel=function(r,box){var d=el("div",null,"cmp");box.appendChild(d);var o={r:r,el:d};PN[r.id]=o;draw(o);if(!CD)load().then(function(){draw(o)})};
   setInterval(function(){Object.keys(PN).forEach(function(k){var o=PN[k];if(!document.body.contains(o.el)){delete PN[k];return}draw(o)})},30000);
   load().then(function(){try{if(typeof rb==="function"){rb();rt()}}catch(e){}});
+  /* ===== Calculadora de criação: qualquer dino, com as taxas do servidor, comida por dia e simulação do cocho.
+     Mesmas fórmulas do ARK Breeding Calculator (Crumplecorn, MIT), refeitas aqui. ===== */
+  var ORD=["Peixe cru","Peixe cru (carniceiro)","Peixe cozido","Carne crua","Frutinhas","Carne cozida","Mejoberry","Vegetais","Ração","Flor rara","Quitina","Carne estragada","Leite de wyvern","Mutagênico","Cristal primordial","Âmbar-gris","Veneno de Nameless","Carne crua (carniceiro)","Bolsa de sangue","Enxofre","Vegetais (Archelon)","Biotoxina","Frutinhas (Archelon)"];
+  var TT={n:["Cocho comum",4],t:["Cocho Tek",100],s:["Sem redução",1]};
+  var CC=null;try{CC=JSON.parse(localStorage.getItem("arkCalc")||"null")}catch(e){}
+  if(!CC||typeof CC!=="object")CC={n:"Rex",p:0,fd:"",wt:0,auto:true,mat:1,hat:1,co:1,loss:0,tt:"n",cl:[],st:{}};
+  function ccSv(){try{localStorage.setItem("arkCalc",JSON.stringify(CC))}catch(e){}}
+  function rates(){if(CC.auto){try{var e=eff(Date.now());return{mat:e.mat||1,hat:e.hat||1,co:+CC.co||1}}catch(x){}}return{mat:+CC.mat||1,hat:+CC.hat||1,co:+CC.co||1}}
+  function lib(name){var k=n(name);if(typeof L==="undefined")return null;for(var i=0;i<L.length;i++)if(!L[i].u&&n(L[i].n)===k)return L[i];return null}
+  function names(){if(typeof L==="undefined"||!CD)return[];return L.filter(function(x){return !x.u&&x.t>0&&sp(x.n)}).map(function(x){return x.n})}
+  function crt(name,R){var key=sp(name),lb=lib(name);if(!key||!lb||!(lb.t>0))return null;var c=CD.c[key],T=lb.t*60/R.mat,mx=c[1]*c[2]*R.co,mn=CD.min*c[2]*R.co,m={key:key,c:c,lb:lb,T:T,mx:mx,mn:mn,dc:(mx-mn)/T};
+    m.pts=function(a,b){b=Math.min(T,b);a=Math.max(0,a);if(b<=a)return 0;return (2*mx-m.dc*(a+b))/2*(b-a)};return m}
+  /* simulação segundo a segundo do cocho, como o jogo: cada filhote acumula fome e come o primeiro item que serve quando a fome passa o valor do item;
+     a cada "tempo de estragar" (x multiplicador do cocho) some 1 item de cada pilha daquela comida. Vai até 3 dias. */
+  function sim(list,stacks,mult,R){var S=[],st={},en={},tm={},fs=[],left=0,cr=[],t=0,eat=0,spo=0,last={};
+    ORD.forEach(function(f){var v=+stacks[f]||0,F=CD.f[f];if(!(v>0)||!F)return;var k=Math.ceil(v),part=v-Math.floor(v);
+      for(var j=0;j<k;j++)S.push({f:f,s:(j===k-1&&part>0)?Math.floor(F[1]*part):F[1],fd:F[0],sp:F[2]*mult})});
+    S=S.filter(function(x){return x.s>0});S.forEach(function(x,i){if(st[x.f]===undefined){st[x.f]=i;fs.push(x.f);tm[x.f]=x.sp}en[x.f]=i+1;left++});
+    list.forEach(function(e){var m=crt(e.n,R);if(!m)return;var ls=CD.l[m.c[0]]||[],p=Math.min(1,Math.max(0,(+e.p||0)/100));
+      for(var q=0;q<Math.max(1,Math.min(50,+e.q||1));q++)cr.push({m:m,r:m.mx-m.dc*p*m.T,h:0,sf:fs.filter(function(f){return ls.indexOf(f)>=0}),mu:m.c[4]||{},nm:e.n})});
+    if(!cr.length||!S.length)return null;
+    while(left>0&&t<259200){t++;
+      for(var i=0;i<cr.length;i++){var x=cr[i];if(x.r<x.m.mn)continue;x.r-=x.m.dc;x.h+=x.r;if(x.h<20)continue;var cur=S.length;
+        for(var j=0;j<x.sf.length;j++){var f=x.sf[j];while(st[f]<en[f]&&S[st[f]].s<=0)st[f]++;if(st[f]<en[f]&&st[f]<cur)cur=st[f]}
+        if(cur<S.length){var s=S[cur],v=s.fd*(x.mu[s.f]||1);if(v<x.h){last[x.nm]=t;s.s--;eat++;x.h-=v;if(!s.s)left--}}}
+      for(var k=0;k<fs.length;k++){var g=fs[k];if(--tm[g]>0)continue;tm[g]=S[en[g]-1].sp;for(var z=st[g];z<en[g];z++)if(S[z].s>0){S[z].s--;spo++;if(!S[z].s)left--}}}
+    return{t:t,eat:eat,spo:spo,last:last,cap:left>0}}
+  function fld(lb,inp,c){var w=el("label",null,"rcf"+(c?" "+c:""));w.appendChild(el("small",lb));w.appendChild(inp);return w}
+  function nin(v,step,min,max,on){var i=el("input");i.type="number";i.step=String(step||1);if(min!=null)i.min=String(min);if(max!=null)i.max=String(max);i.value=v;i.onchange=function(){var x=+i.value;if(isNaN(x))x=0;if(min!=null)x=Math.max(min,x);if(max!=null)x=Math.min(max,x);on(x)};return i}
+  function ccDraw(){var box=document.getElementById("ccw");if(!box)return;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando…"));return}
+    var R=rates(),NM=names(),m=crt(CC.n,R);
+    var top=el("div",null,"rctop");
+    var di=el("input");di.setAttribute("list","ccdl");di.value=CC.n;di.placeholder="Dino";di.autocomplete="off";var dl=el("datalist");dl.id="ccdl";NM.forEach(function(x){var o=el("option");o.value=x;dl.appendChild(o)});
+    di.onchange=function(){CC.n=di.value;CC.fd="";CC.wt=0;ccSv();ccDraw()};top.appendChild(fld("Dino",di));top.appendChild(dl);
+    if(m){var ls=CD.l[m.c[0]]||["Carne crua"];if(ls.indexOf(CC.fd)<0)CC.fd=ls[0];var fsel=el("select");ls.forEach(function(f){var o=el("option",f);o.value=f;fsel.appendChild(o)});fsel.value=CC.fd;fsel.onchange=function(){CC.fd=fsel.value;ccSv();ccDraw()};top.appendChild(fld("Comida",fsel))}
+    top.appendChild(fld("Maturação agora (%)",nin(CC.p,0.1,0,100,function(x){CC.p=x;ccSv();ccDraw()})));
+    if(m)top.appendChild(fld("Peso de adulto",nin(Math.round(+CC.wt||m.c[3]),1,1,null,function(x){CC.wt=x;ccSv();ccDraw()})));
+    box.appendChild(top);
+    var tx=el("div",null,"rctop");var ac=el("input");ac.type="checkbox";ac.checked=!!CC.auto;ac.onchange=function(){CC.auto=ac.checked;if(!CC.auto){var r=rates();CC.mat=r.mat;CC.hat=r.hat}ccSv();ccDraw()};
+    var al=el("label",null,"rcf rcck");al.appendChild(ac);al.appendChild(document.createTextNode("Taxas oficiais de agora"));tx.appendChild(al);
+    var mi=nin(R.mat,0.1,0.1,100,function(x){CC.mat=x;ccSv();ccDraw()}),hi=nin(R.hat,0.1,0.1,100,function(x){CC.hat=x;ccSv();ccDraw()});mi.disabled=hi.disabled=!!CC.auto;
+    tx.appendChild(fld("Maturação (x)",mi));tx.appendChild(fld("Chocar (x)",hi));tx.appendChild(fld("Consumo (x)",nin(R.co,0.1,0.1,100,function(x){CC.co=x;ccSv();ccDraw()})));box.appendChild(tx);
+    if(!m){box.appendChild(el("small",CC.n?"Não tenho os dados de "+CC.n+". Escolha um nome da lista.":"Escolha um dino."));ccTrough(box,R);return}
+    var F=CD.f[CC.fd],mu=fmult(m.c,CC.fd),per=F[0]*mu,wt=+CC.wt||m.c[3],p=Math.min(1,CC.p/100),t=p*m.T,T=m.T,bt=T/10,res=el("div",null,"cmp");
+    var inc=m.lb.i*60/R.hat;res.appendChild(row(m.lb.k==="g"?"Gestação":"Incubação",inc>0?dur(inc):"não sei","com chocar "+R.hat+"x"));
+    res.appendChild(row("Maturação total",dur(T),"bebê até 10%: "+dur(bt)+" · com maturação "+R.mat+"x"));
+    if(p>0)res.appendChild(row("Já passou",dur(t),"falta "+dur(T-t)+" para adulto"));
+    if(p<0.1)res.appendChild(row("Vira juvenil (come sozinho no cocho)","daqui a "+dur(bt-t),"precisa de "+nf(Math.ceil(m.pts(t,bt)/per))+" "+CC.fd.toLowerCase()+" até lá"));
+    res.appendChild(row("Comida até adulto",nf(Math.ceil(m.pts(t,T)/per))+" "+CC.fd.toLowerCase(),"do nascimento ao fim: "+nf(Math.ceil(m.pts(0,T)/per))+" · fase bebê: "+nf(Math.ceil(m.pts(0,bt)/per)),"big"));
+    if(p<1){var rh=m.pts(t,t+3600)/per;res.appendChild(row("Come agora",(rh>=10?nf(rh):(Math.round(rh*10)/10).toLocaleString("pt-BR"))+" por hora","≈ "+nf(rh*24)+" por dia no ritmo de agora"))}
+    if(p<1){var cap=Math.floor(wt*p/F[3]),cl=cap?lasts(m,t,cap,F,mu,1):0;res.appendChild(row("Cabe no inventário dele agora",cap?nf(cap):"quase nada",cap?"dura "+(cl===Infinity?"até virar adulto":dur(cl)):""))}
+    if(p<0.1){var q=p,hf=null;while(q<0.1){var cq=Math.floor(wt*q/F[3]);if(cq>0&&lasts(m,q*T,cq,F,mu,1)>=(0.1-q)*T){hf=q;break}q+=0.0005}if(hf==null)hf=0.1;
+      res.appendChild(hf<=p?row("Alimentar na mão","pode parar agora","um inventário cheio já aguenta até juvenil","ok"):row("Alimentar na mão até",(Math.round(hf*1000)/10).toLocaleString("pt-BR")+"%","daqui a "+dur((hf-p)*T)+"; depois disso um inventário cheio aguenta até juvenil","warn"))}
+    box.appendChild(res);
+    /* comida por dia, a partir do nascimento */
+    var dw=el("div",null,"rcwrap"),tb=el("table",null,"rctb"),hr=el("tr");["Dia","Comida","Itens"].forEach(function(h){hr.appendChild(el("th",h))});tb.appendChild(hr);
+    var day=1,cd=Math.floor(t/86400)+1,lf=1+(+CC.loss||0)/100;while(day<=30){var a=(day-1)*86400,fp=m.pts(a,day*86400);if(fp<=0)break;var tr=el("tr");if(day===cd&&p<1)tr.className="rctot";
+      tr.appendChild(el("td",day===cd&&p<1?day+" (agora)":String(day)));tr.appendChild(el("td",nf(fp*lf)));tr.appendChild(el("td",nf(Math.ceil(fp*lf/per))));tb.appendChild(tr);day++}
+    dw.appendChild(tb);var dh=el("div",null,"rctop");dh.appendChild(el("b","Comida por dia (desde o nascimento)"));dh.appendChild(fld("Perda extra (%)",nin(CC.loss||0,1,0,500,function(x){CC.loss=x;ccSv();ccDraw()})));box.appendChild(dh);box.appendChild(dw);
+    ccTrough(box,R)}
+  function ccTrough(box,R){var w=el("div",null,"cmp");w.appendChild(el("b","🪣 Cocho: quanto tempo dura"));
+    var tr=el("div",null,"rctop"),ts=el("select");Object.keys(TT).forEach(function(k){var o=el("option",TT[k][0]+(TT[k][1]>1?" (estraga "+TT[k][1]+"x mais devagar)":" (estraga no ritmo normal)"));o.value=k;ts.appendChild(o)});ts.value=TT[CC.tt]?CC.tt:"n";ts.onchange=function(){CC.tt=ts.value;ccSv();ccDraw()};tr.appendChild(fld("Tipo",ts));
+    var ab=el("button","+ Pôr "+(CC.n||"este dino")+" ("+(Math.round(CC.p*10)/10)+"%)");ab.type="button";ab.className="rcadd";ab.onclick=function(){if(!crt(CC.n,R))return;CC.cl.push({n:CC.n,p:CC.p,q:1});ccSv();ccDraw()};tr.appendChild(ab);w.appendChild(tr);
+    if(!CC.cl.length){w.appendChild(el("small","Ponha os filhotes que comem do cocho e as pilhas de comida para ver quanto tempo dura."));box.appendChild(w);return}
+    var diet={};CC.cl.forEach(function(e,i){var m=crt(e.n,R),r=el("div",null,"obxr");r.appendChild(el("span",e.n+(m?"":" (sem dados)")));
+      r.appendChild(fld("%",nin(e.p,0.1,0,100,function(x){e.p=x;ccSv();ccDraw()})));r.appendChild(fld("Qtd.",nin(e.q||1,1,1,50,function(x){e.q=x;ccSv();ccDraw()})));
+      var x=el("button","✕");x.type="button";x.className="rcx";x.onclick=function(){CC.cl.splice(i,1);ccSv();ccDraw()};r.appendChild(x);w.appendChild(r);
+      if(m)(CD.l[m.c[0]]||[]).forEach(function(f){diet[f]=1})});
+    var fw=el("div",null,"rctop");ORD.forEach(function(f){if(!diet[f])return;fw.appendChild(fld(f+" (pilhas de "+CD.f[f][1]+")",nin(CC.st[f]||0,0.5,0,600,function(x){CC.st[f]=x;ccSv();ccDraw()})))});w.appendChild(fw);
+    var o=sim(CC.cl,CC.st,TT[CC.tt]?TT[CC.tt][1]:4,R);
+    if(!o)w.appendChild(el("small","Ponha pelo menos uma pilha de comida que eles comem."));
+    else{w.appendChild(row("O cocho dura",o.t>=259200?"3 dias ou mais":dur(o.t),o.t>=259200?"a conta vai até 3 dias":"até acabar a última comida","big"));
+      w.appendChild(row("Comido / estragado",nf(o.eat)+" / "+nf(o.spo),"itens"));
+      var lt=Object.keys(o.last);if(CC.cl.length>1)lt.forEach(function(k){w.appendChild(row(k+" come até",dur(o.last[k]),""))});
+      CC.cl.forEach(function(e){if(!o.last[e.n])w.appendChild(row(e.n,"não comeu","nada do cocho serve para ele","warn"))})}
+    w.appendChild(el("small","Conta aproximada, segundo a segundo, como na calculadora do Crumplecorn (ARK Breeding Calculator, licença MIT). Não conta Maewing nem itens que aumentam a comida.","cmnote"));box.appendChild(w)}
+  window.ccDraw=ccDraw;
+  load().then(function(){ccDraw()});
 })();

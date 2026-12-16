@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.66">
-<script src="js/core.js?v=2.1.66"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.67">
+<script src="js/core.js?v=2.1.67"></script>
 </head>
 <body>
 <main>
@@ -138,6 +138,10 @@
   <button class="pri" id="radd">Começar a criar (usa as taxas atuais)</button>
   <div id="rls"></div>
   <p class="note">Use “Guardar” quando colocar o filhote na cryopod: a maturação e o imprint ficam pausados e voltam de onde pararam. Se o jogo mostrar outro valor, acerte nos campos “Ajustar”. A conta do imprint é uma estimativa (tempo de maturação ÷ intervalo).</p>
+</div>
+<div class="card">
+  <h2>Calculadora de criação</h2>
+  <div id="ccw"></div>
 </div>
 <div class="card gone" aria-hidden="true">
   <h2>Cruzamentos (status e cores)</h2>
@@ -347,15 +351,15 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.66"></script>
-<script src="js/app.js?v=2.1.66"></script>
-<script src="js/ficha.js?v=2.1.66"></script>
-<script src="js/comida.js?v=2.1.66"></script>
-<script src="js/taxas.js?v=2.1.66"></script>
-<script src="js/receitas.js?v=2.1.66"></script>
-<script src="js/itens.js?v=2.1.66"></script>
-<script src="js/obra.js?v=2.1.66"></script>
-<script src="js/mapa.js?v=2.1.66"></script>
+<script src="js/data.js?v=2.1.67"></script>
+<script src="js/app.js?v=2.1.67"></script>
+<script src="js/ficha.js?v=2.1.67"></script>
+<script src="js/comida.js?v=2.1.67"></script>
+<script src="js/taxas.js?v=2.1.67"></script>
+<script src="js/receitas.js?v=2.1.67"></script>
+<script src="js/itens.js?v=2.1.67"></script>
+<script src="js/obra.js?v=2.1.67"></script>
+<script src="js/mapa.js?v=2.1.67"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

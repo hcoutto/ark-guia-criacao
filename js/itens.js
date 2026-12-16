@@ -35,5 +35,5 @@
     var w=el("div",null,"itl");L.slice(0,80).forEach(function(x){w.appendChild(row(x))});box.appendChild(w);
     if(L.length>80)box.appendChild(el("small","Mostrando 80. Digite na busca para achar os outros.","itnote"));
     box.appendChild(el("small","Dados e ícones: ARK Wiki (ark.wiki.gg), licença CC BY-NC-SA 4.0; imagens do jogo © Studio Wildcard.","itnote"))}
-  draw();fetch("js/itens.json?v=2.1.66").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
+  draw();fetch("js/itens.json?v=2.1.67").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os itens agora."))});
 })();
