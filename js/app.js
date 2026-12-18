@@ -170,6 +170,14 @@ if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){var e=g(i);return 
     b.onkeydown=function(e){if(e.key==="Backspace"&&b.value===""&&i>0){B[i-1].focus();e.preventDefault()}else if(e.key==="Enter"){g("vgadd").click()}};
     b.onfocus=function(){try{b.select()}catch(e){}};b.onclick=function(){b.dataset.aj=""}});
   window.vgClear=function(){B.forEach(function(b){b.value=""});H.value="";upd()}})();
+/* Tidepup (assistente no PC) adiciona decay pela URL: ?tidepup_decay=1&s=6040&la=50.1&lo=60.5&d=4&h=5&mi=33&se=52&ow=Tribo&st=Base */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_decay")!=="1")return;
+  var ms=(((+q.get("d")||0)*24+(+q.get("h")||0))*60+(+q.get("mi")||0))*60000+(+q.get("se")||0)*1000;
+  if(ms<=0)return;var now=Date.now(),s=q.get("s")||"",la=q.get("la")||"",lo=q.get("lo")||"";
+  var dup=VG.some(function(v){return String(v.s||"")===s&&String(v.la||"")===la&&String(v.lo||"")===lo&&Math.abs(v.e-(now+ms))<36e5});
+  if(!dup){VG.push({id:now,m:vgMap(s),s:s,la:la,lo:lo,mt:q.get("mt")||"m",n:q.get("n")||"",st:q.get("st")||"",ow:q.get("ow")||"",e:now+ms,a:now});svg2();VGD=true;
+    setTimeout(function(){try{ring("Vigia de bases","Tidepup adicionou: "+vgLbl(VG[VG.length-1]),true)}catch(e){}},800)}
+  history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 setInterval(vgTick,1000);
 var SV=[];try{SV=JSON.parse(localStorage.getItem("arkSave")||"[]")}catch(e){}
 function ssv2(){try{localStorage.setItem("arkSave",JSON.stringify(SV))}catch(e){}}
