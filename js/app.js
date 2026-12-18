@@ -1313,6 +1313,13 @@ function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!
     if(cs.length){cs.forEach(function(c){ondeSet(c,base,faixa)});ring("Onde está","Tidepup registrou "+cs.length+" dino(s) em "+base,true)}
     else ring("Onde está","Não achei esse dino na biblioteca para registrar o local",true)}catch(e){}},2500);
   history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
+/* Estoque inteiro num servidor: ?tidepup_estoque=5877 marca toda a biblioteca nesse cofre */
+(function(){try{var q=new URLSearchParams(location.search);var srv=q.get("tidepup_estoque");if(!srv)return;
+  setTimeout(function(){try{var lib=(window.AS&&AS.lib)||[];var n=0;
+    lib.forEach(function(c){ondeSet(c,srv+" Extinction","");var nome=c[1]||"";if(nome&&typeof COF!=="undefined"&&!COF.some(function(y){return y.n===nome&&y.v===srv})){COF.push({t:"dino",v:srv,n:nome,l:srv});n++}});
+    if(typeof cofSave==="function")cofSave();if(typeof cofRender==="function")cofRender();
+    ring("Cofres","Estoque da biblioteca marcado no "+srv+": "+lib.length+" dinos",true)}catch(e){}},3500);
+  history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 window.addEventListener("storage",function(e){if(e.key==="arkOnde"){try{ONDE=JSON.parse(e.newValue||"{}")||{}}catch(x){}}});
 /* Meus dinos e cores */
 var CMSP=null,CMF={a:1,b:1,c:1,o:0};try{var cf0=JSON.parse(localStorage.getItem("arkCmF")||"null");if(cf0)CMF=cf0}catch(e){}
