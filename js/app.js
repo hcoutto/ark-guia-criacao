@@ -1268,6 +1268,13 @@ function ondeKey(c){var x=c[7]||{},id=c[6]||x.id;return id?"id:"+id:(AS.sp[c[0]]
 function ondeGet(c){return ONDE[ondeKey(c)]||null}
 function ondeTxt(c){var o=ondeGet(c);return o?[o.f,o.b].filter(Boolean).join(" · "):""}
 function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!b&&!f)delete ONDE[k];else ONDE[k]={b:b,f:f||""};try{localStorage.setItem("arkOnde",JSON.stringify(ONDE))}catch(e){}try{window.bibDraw&&window.bibDraw()}catch(e){}}
+/* Tidepup registra onde o dino esta: ?tidepup_onde=1&nome=45.F&base=6040 Astraeos&faixa=Criacao */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_onde")!=="1")return;
+  var nome=(q.get("nome")||"").trim().toLowerCase(),base=q.get("base")||"",faixa=q.get("faixa")||"";
+  setTimeout(function(){try{var cs=(window.AS&&AS.lib||[]).filter(function(c){return (c[1]||"").toLowerCase().indexOf(nome)>=0});
+    if(cs.length){cs.forEach(function(c){ondeSet(c,base,faixa)});ring("Onde está","Tidepup registrou "+cs.length+" dino(s) em "+base,true)}
+    else ring("Onde está","Não achei esse dino na biblioteca para registrar o local",true)}catch(e){}},2500);
+  history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 window.addEventListener("storage",function(e){if(e.key==="arkOnde"){try{ONDE=JSON.parse(e.newValue||"{}")||{}}catch(x){}}});
 /* Meus dinos e cores */
 var CMSP=null,CMF={a:1,b:1,c:1,o:0};try{var cf0=JSON.parse(localStorage.getItem("arkCmF")||"null");if(cf0)CMF=cf0}catch(e){}
