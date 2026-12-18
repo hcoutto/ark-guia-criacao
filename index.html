@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.68">
-<script src="js/core.js?v=2.1.68"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.69">
+<script src="js/core.js?v=2.1.69"></script>
 </head>
 <body>
 <main>
@@ -163,6 +163,18 @@
   <button class="pri" id="xcmp">Comparar</button>
   <div id="xcres"></div>
   <p class="note">Como o jogo herda: para cada status, o filhote tem 55% de chance de vir com o nível do pai que tem o maior valor e 45% de vir com o do outro. Cada região de cor vem de um dos pais, 50% para cada, e existe uma pequena chance de a cor mudar sozinha (mutação de cor). As porcentagens aqui ignoram mutações. Pais em cooldown aparecem marcados. Se mandar uma biblioteca nova (.asb), toque em “Escolher arquivo” de novo.</p>
+</div>
+<div class="card" id="cfc">
+  <h2>Cofres-espelho</h2>
+  <small style="display:block;margin-bottom:8px;color:var(--mut)">5877 Extinction x 6040 Astraeos (criação no 5674 The Center). O que está nos dois, o que falta espelhar e os casais incompletos.</small>
+  <div class="g2">
+    <div><label>Tipo</label><select id="cft" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="dino">Dino matriz</option><option value="bp">BP</option><option value="recurso">Recurso</option></select></div>
+    <div><label>Cofre</label><select id="cfv" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="5877">5877 Extinction</option><option value="6040">6040 Astraeos</option><option value="5674">5674 The Center</option></select></div>
+  </div>
+  <input id="cfn" placeholder="Nome (ex.: Rex 45.F H60 S20, BP Sela Rex, Metal)" style="margin-top:8px">
+  <input id="cfl" placeholder="Onde está (ex.: geladeira cryo 2, cofre de BPs)" style="margin-top:8px">
+  <button class="pri" id="cfadd">Guardar no cofre</button>
+  <div id="cfls" style="margin-top:10px"></div>
 </div>
 <div class="card">
   <h2>Minhas bases e decay</h2>
@@ -351,15 +363,15 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.68"></script>
-<script src="js/app.js?v=2.1.68"></script>
-<script src="js/ficha.js?v=2.1.68"></script>
-<script src="js/comida.js?v=2.1.68"></script>
-<script src="js/taxas.js?v=2.1.68"></script>
-<script src="js/receitas.js?v=2.1.68"></script>
-<script src="js/itens.js?v=2.1.68"></script>
-<script src="js/obra.js?v=2.1.68"></script>
-<script src="js/mapa.js?v=2.1.68"></script>
+<script src="js/data.js?v=2.1.69"></script>
+<script src="js/app.js?v=2.1.69"></script>
+<script src="js/ficha.js?v=2.1.69"></script>
+<script src="js/comida.js?v=2.1.69"></script>
+<script src="js/taxas.js?v=2.1.69"></script>
+<script src="js/receitas.js?v=2.1.69"></script>
+<script src="js/itens.js?v=2.1.69"></script>
+<script src="js/obra.js?v=2.1.69"></script>
+<script src="js/mapa.js?v=2.1.69"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

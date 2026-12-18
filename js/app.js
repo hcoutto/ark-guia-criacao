@@ -534,6 +534,34 @@ function rt(){
   });
   if(sv)sr();
 }
+
+/* Cofres-espelho 5877 Extinction x 6040 Astraeos (criacao 5674) */
+var COF=[];try{COF=JSON.parse(localStorage.getItem("arkCofres")||"[]")}catch(e){COF=[]}
+function cofSave(){try{localStorage.setItem("arkCofres",JSON.stringify(COF))}catch(e){}}
+function cofKey(x){return (x.t||"")+"|"+String(x.n||"").trim().toLowerCase().replace(/\s+/g," ")}
+function cofRender(){
+  var el=g("cfls");if(!el)return;el.innerHTML="";
+  if(!COF.length){el.appendChild(mk("small","Nada registrado ainda. Guarde pelo formulário acima ou pelo Tidepup (Alt+G no jogo)."));return}
+  var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,v:{}};by[k].v[x.v]=x});
+  var falta=[],ok=[];
+  Object.keys(by).forEach(function(k){var e=by[k];if(e.v["5877"]&&e.v["6040"])ok.push(e);else falta.push(e)});
+  function linha(e){var d=mk("div",null,"dl");var onde=["5877","6040","5674"].filter(function(v){return e.v[v]}).map(function(v){return v+(e.v[v].l?" · "+e.v[v].l:"")}).join("  |  ");
+    d.appendChild(mk("div",(e.t==="bp"?"BP · ":e.t==="recurso"?"Recurso · ":"")+e.n));d.appendChild(mk("small",onde));
+    var rm=mk("button","Remover");rm.onclick=function(){COF=COF.filter(function(x){return cofKey(x)!==cofKey(e)});cofSave();cofRender()};d.appendChild(rm);return d}
+  el.appendChild(mk("b","Falta espelhar ("+falta.length+")"));falta.forEach(function(e){el.appendChild(linha(e))});
+  el.appendChild(mk("b","Nos dois cofres ("+ok.length+")"));ok.forEach(function(e){el.appendChild(linha(e))});
+  var casais={};COF.filter(function(x){return x.t==="dino"}).forEach(function(x){var sp=String(x.n).split(" ")[0].toLowerCase();casais[sp]=casais[sp]||{};if(/\.m\b/i.test(x.n))casais[sp].m=1;if(/\.f\b/i.test(x.n))casais[sp].f=1});
+  var inc=Object.keys(casais).filter(function(sp){return !(casais[sp].m&&casais[sp].f)});
+  if(inc.length)el.appendChild(mk("small","Casais incompletos (falta macho ou fêmea): "+inc.join(", ")));
+}
+(function(){var b=g("cfadd");if(!b)return;b.onclick=function(){var n=g("cfn").value.trim();if(!n)return;
+  COF.push({t:g("cft").value,v:g("cfv").value,n:n,l:g("cfl").value.trim()});cofSave();g("cfn").value="";g("cfl").value="";cofRender()};cofRender()})();
+/* Tidepup registra no cofre: ?tidepup_cofre=1&nome=...&cofre=6040&local=...&tipo=dino */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_cofre")!=="1")return;
+  var x={t:q.get("tipo")||"dino",v:q.get("cofre")||"",n:q.get("nome")||"",l:q.get("local")||""};
+  if(x.n&&x.v&&!COF.some(function(y){return cofKey(y)===cofKey(x)&&y.v===x.v})){COF.push(x);cofSave()}
+  setTimeout(function(){cofRender();try{ring("Cofres","Tidepup guardou "+x.n+" no cofre "+x.v,true)}catch(e){}},600);
+  history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 /* Tidepup manda bebe para Criacao em andamento: ?tidepup_bebe=1&n=Rex&mat=4.7&care=6240&ip=25&l=apelido */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_bebe")!=="1")return;
   var nome=(q.get("n")||"").trim(),l=L.filter(function(x){return x.n.toLowerCase()===nome.toLowerCase()})[0]
