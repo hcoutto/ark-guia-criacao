@@ -1317,6 +1317,7 @@ function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!
 (function(){try{var q=new URLSearchParams(location.search);var srv=q.get("tidepup_estoque");if(!srv)return;
   setTimeout(function(){try{var lib=(window.AS&&AS.lib)||[];var n=0;
     lib.forEach(function(c){ondeSet(c,srv+" Extinction","");var nome=c[1]||"";if(nome&&typeof COF!=="undefined"&&!COF.some(function(y){return y.n===nome&&y.v===srv})){COF.push({t:"dino",v:srv,n:nome,l:srv});n++}});
+    var bebes=0;try{(typeof R!=="undefined"?R:[]).forEach(function(r){var nome=(r.l||r.n||"").trim();if(nome&&typeof COF!=="undefined"&&!COF.some(function(y){return y.n===nome&&y.v===srv})){COF.push({t:"filhote",v:srv,n:nome,l:srv+" criação"});bebes++}})}catch(e){}
     if(typeof cofSave==="function")cofSave();if(typeof cofRender==="function")cofRender();
     ring("Cofres","Estoque da biblioteca marcado no "+srv+": "+lib.length+" dinos",true)}catch(e){}},3500);
   history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
