@@ -552,12 +552,14 @@ function cofRender(){
   if(!COF.length){el.appendChild(mk("small","Nada registrado ainda. Guarde pelo formulário acima ou pelo Tidepup (Alt+G no jogo)."));return}
   var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,v:{}};by[k].v[x.v]=x});
   var falta=[],ok=[];
-  Object.keys(by).forEach(function(k){var e=by[k];if(e.v["5877"]&&e.v["6040"])ok.push(e);else falta.push(e)});
+  Object.keys(by).forEach(function(k){var e=by[k];if(e.t==="venda"||e.t==="filhote"||e.t==="cor")return;if(e.v["5877"]&&e.v["6040"]&&e.v["5674"])ok.push(e);else falta.push(e)});
   function linha(e){var d=mk("div",null,"dl");var onde=["5877","6040","5674"].filter(function(v){return e.v[v]}).map(function(v){return v+(e.v[v].l?" · "+e.v[v].l:"")}).join("  |  ");
     d.appendChild(mk("div",(e.t==="bp"?"BP · ":e.t==="recurso"?"Recurso · ":"")+e.n));d.appendChild(mk("small",onde));
     var rm=mk("button","Remover");rm.onclick=function(){COF=COF.filter(function(x){return cofKey(x)!==cofKey(e)});cofSave();cofRender()};d.appendChild(rm);return d}
   el.appendChild(mk("b","Falta espelhar ("+falta.length+")"));falta.forEach(function(e){el.appendChild(linha(e))});
-  el.appendChild(mk("b","Nos dois cofres ("+ok.length+")"));ok.forEach(function(e){el.appendChild(linha(e))});
+  el.appendChild(mk("b","Nos três lugares ("+ok.length+")"));ok.forEach(function(e){el.appendChild(linha(e))});
+  ["venda","filhote","cor"].forEach(function(t){var lst=Object.keys(by).map(function(k){return by[k]}).filter(function(e){return e.t===t});
+    if(lst.length){el.appendChild(mk("b",(t==="venda"?"Para vender":t==="filhote"?"Filhotes crescendo":"Cores / coleção")+" ("+lst.length+")"));lst.forEach(function(e){el.appendChild(linha(e))})}});
   var casais={};COF.filter(function(x){return x.t==="dino"}).forEach(function(x){var sp=String(x.n).split(" ")[0].toLowerCase();casais[sp]=casais[sp]||{};if(/\.m\b/i.test(x.n))casais[sp].m=1;if(/\.f\b/i.test(x.n))casais[sp].f=1});
   var inc=Object.keys(casais).filter(function(sp){return !(casais[sp].m&&casais[sp].f)});
   if(inc.length)el.appendChild(mk("small","Casais incompletos (falta macho ou fêmea): "+inc.join(", ")));
