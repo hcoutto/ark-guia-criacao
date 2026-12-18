@@ -542,7 +542,7 @@ function rt(){
   var ex=R.filter(function(r){return r.n===l.n&&(r.l||"")===lab})[0];
   if(ex){sync(ex);if(care>0)ex.rem=care*1000;if(mat>=0&&mat<=100)ex.accM=mat/100*ex.T1*60000;if(ip>0)ex.ip=Math.min(100,ip);ex.run=true;ex.last=Date.now()}
   else R.push({v:2,id:Date.now(),n:l.n,l:lab,T1:l.t,accM:(mat>=0&&mat<=100?mat/100*l.t*60000:0),rem:(care>0?care*1000:eff(Date.now()).iv*60000),last:Date.now(),run:true,done:0,ip:Math.min(100,ip),ivc:null});
-  sr();rb();rt();setTimeout(function(){try{ring("Criação","Tidepup mandou vigiar: "+(lab?lab+" · ":"")+l.n,true)}catch(e){}},800);
+  sr();rb();rt();setTimeout(function(){try{ring("Criação","Tidepup mandou vigiar: "+(lab?lab+" · ":"")+l.n,true);var els=document.querySelectorAll("#rls .dl");if(els.length)els[els.length-1].scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},800);
   history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 g("radd").onclick=function(){
   var q=g("rn").value.trim().toLowerCase(),l=L.filter(function(x){return x.n.toLowerCase()===q})[0];
