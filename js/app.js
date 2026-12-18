@@ -537,7 +537,7 @@ function rt(){
 /* Tidepup manda bebe para Criacao em andamento: ?tidepup_bebe=1&n=Rex&mat=4.7&care=6240&ip=25&l=apelido */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_bebe")!=="1")return;
   var nome=(q.get("n")||"").trim(),l=L.filter(function(x){return x.n.toLowerCase()===nome.toLowerCase()})[0]
-    ||L.filter(function(x){return x.n.toLowerCase().indexOf(nome.toLowerCase())>=0||nome.toLowerCase().indexOf(x.n.toLowerCase())>=0})[0];
+    ||L.filter(function(x){return x.n.toLowerCase().indexOf(nome.toLowerCase())>=0||nome.toLowerCase().indexOf(x.n.toLowerCase())>=0}).sort(function(a,b){return a.n.length-b.n.length})[0];
   if(!l||l.u)return;var mat=parseFloat(String(q.get("mat")||"").replace(",",".")),care=+q.get("care")||0,ip=parseFloat(q.get("ip")||"")||0,lab=q.get("l")||"";
   var ex=R.filter(function(r){return r.n===l.n&&(r.l||"")===lab})[0];
   if(ex){sync(ex);if(care>0)ex.rem=care*1000;if(mat>=0&&mat<=100)ex.accM=mat/100*ex.T1*60000;if(ip>0)ex.ip=Math.min(100,ip);ex.run=true;ex.last=Date.now()}
