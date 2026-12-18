@@ -541,6 +541,14 @@ function cofSave(){try{localStorage.setItem("arkCofres",JSON.stringify(COF))}cat
 function cofKey(x){return (x.t||"")+"|"+String(x.n||"").trim().toLowerCase().replace(/\s+/g," ")}
 function cofRender(){
   var el=g("cfls");if(!el)return;el.innerHTML="";
+  var mp=g("cfmap");if(mp){var cnt=function(v){return COF.filter(function(x){return x.v===v}).length};
+    var box=function(x,y,t,sub,c){return '<g><rect x="'+x+'" y="'+y+'" width="150" height="64" rx="12" fill="'+c+'" opacity="0.16"/><rect x="'+x+'" y="'+y+'" width="150" height="64" rx="12" fill="none" stroke="'+c+'" stroke-width="2"/><text x="'+(x+75)+'" y="'+(y+26)+'" text-anchor="middle" font-size="15" font-weight="700" fill="currentColor">'+t+'</text><text x="'+(x+75)+'" y="'+(y+47)+'" text-anchor="middle" font-size="12" fill="currentColor">'+sub+'</text></g>'};
+    mp.innerHTML='<svg viewBox="0 0 560 210" style="width:100%;height:auto;color:var(--tx)">'
+      +'<path d="M280 74 L130 130 M280 74 L430 130" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'
+      +box(205,10,"5674 The Center","criação · "+cnt("5674")+" itens","#5cb88a")
+      +box(55,130,"5877 Extinction","cofre 1 · "+cnt("5877")+" itens","#3a7bd5")
+      +box(355,130,"6040 Astraeos","cofre 2 · "+cnt("6040")+" itens","#e59d00")
+      +'</svg>'}
   if(!COF.length){el.appendChild(mk("small","Nada registrado ainda. Guarde pelo formulário acima ou pelo Tidepup (Alt+G no jogo)."));return}
   var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,v:{}};by[k].v[x.v]=x});
   var falta=[],ok=[];
