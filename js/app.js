@@ -555,12 +555,13 @@ function cofRender(){
   Object.keys(by).forEach(function(k){var e=by[k];if(e.t==="venda"||e.t==="filhote"||e.t==="cor")return;if(e.v["5877"]&&e.v["6040"]&&e.v["5674"])ok.push(e);else falta.push(e)});
   function linha(e){var d=mk("div",null,"dl");var onde=["5877","6040","5674"].filter(function(v){return e.v[v]}).map(function(v){return v+(e.v[v].l?" · "+e.v[v].l:"")}).join("  |  ");
     d.appendChild(mk("div",(e.t==="bp"?"BP · ":e.t==="recurso"?"Recurso · ":"")+e.n));d.appendChild(mk("small",onde));
+    if(e.t==="dino"||e.t==="bp"||e.t==="recurso"){
     var lb=mk("label");lb.style.display="block";lb.appendChild(document.createTextNode("Cópia: "));
     var sel=document.createElement("select");sel.style.width="auto";sel.style.padding="6px";sel.style.borderRadius="8px";
     [["","falta fazer"],["crescendo","crescendo"],["pronto","pronto"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
     sel.value=e.st||(e.prio?"crescendo":"");
     sel.onchange=function(){COF.forEach(function(x){if(cofKey(x)===cofKey(e)){x.st=sel.value;x.prio=sel.value==="crescendo"}});cofSave();cofRender()};
-    lb.appendChild(sel);d.appendChild(lb);
+    lb.appendChild(sel);d.appendChild(lb);}
     var rm=mk("button","Remover");rm.onclick=function(){COF=COF.filter(function(x){return cofKey(x)!==cofKey(e)});cofSave();cofRender()};d.appendChild(rm);return d}
   el.appendChild(mk("b","Falta espelhar ("+falta.length+") — por espécie"));
   var cresc=falta.filter(function(e){return e.st==="crescendo"||e.prio});
