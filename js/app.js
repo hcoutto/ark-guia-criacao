@@ -192,7 +192,7 @@ setTimeout(estRender,800);setInterval(estRender,5000);
   if(!b||!window.showOpenFilePicker){if(st)st.textContent="Neste aparelho, o estoque chega pela sincronizacao da conta.";if(b)b.style.display="none";return}
   var H=null,seen=0;
   function ler(){if(!H)return;H.getFile().then(function(f){if(f.lastModified===seen)return;seen=f.lastModified;return f.text()}).then(function(t){
-    if(!t)return;var d=JSON.parse(t);
+    if(!t)return;var d=JSON.parse(t);EST={};
     Object.keys(d).forEach(function(k){var v=d[k];EST[k]={q:Array.isArray(v)?v.reduce(function(a,b){return a+b},0):v,srv:"5877",t:Date.now()}});
     estSave();estRender();if(st)st.textContent="Estoque atualizado do arquivo do Tidepup.";
   }).catch(function(){})}
