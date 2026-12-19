@@ -39,17 +39,17 @@
     tips(K);
     box.appendChild(el("small","Multiplicador desta habilidade: "+f2(K/5)+"×. Fórmula e valores: ARK Wiki (Custom Consumable).","rcnote"))}
   /* dicas: só combinações calculadas com a mesma fórmula; a "inicial barata" segue a sugestão da wiki (frutinhas, carne cozida e cogumelos de Aberration) */
-  var TP=[["Mais vida",false,[["Ovo",10],["Carne nobre cozida",30]],"O ovo é o ingrediente com mais vida por unidade (0,8); a carne nobre cozida é a melhor carne (0,33)."],
-    ["Mais vigor",false,[["Cogumelo raro",30]],"O cogumelo raro dá 1 de vigor por unidade, o maior entre os comuns."],
-    ["Mais comida",false,[["Carne nobre cozida",40],["Mejoberry",40]],"Sem ração nem ovo, que custam caro: a carne nobre cozida dá 0,29 de comida e a Mejoberry é a frutinha que mais dá."],
-    ["Mais água (bebida)",true,[["Vegetais (plantação)",40],["Mejoberry",40]],"Os vegetais da plantação dão 0,5 de água por unidade, o maior valor da tabela."],
-    ["Mais leve",false,[["Poeira de elemento",100]],"A poeira de elemento dá um pouco de tudo e pesa quase nada."],
-    ["Inicial barata",false,[["Mejoberry",40],["Carne cozida",20],["Cogumelo aquático",20]],"Sugestão da wiki para começar: frutinhas, carne cozida e cogumelos de Aberration."]];
+  var TP=[["Mais vida (leve)",false,[["Carne nobre cozida",40]],"Sem ovo: o ovo pesa 0,3 cada e deixa a receita pesada. A carne nobre cozida dá 0,33 de vida e pesa quase nada."],
+    ["Mais vigor (leve)",false,[["Cogumelo raro",30]],"O cogumelo raro dá 1 de vigor por unidade e pesa quase nada."],
+    ["Mais comida (leve)",false,[["Carne nobre cozida",30],["Mejoberry",30]],"Sem ração nem ovo: carne nobre cozida e Mejoberry, os dois leves."],
+    ["Mais água (bebida leve)",true,[["Vegetais (plantação)",20],["Mejoberry",20]],"Os vegetais da plantação dão 0,5 de água por unidade; metade da quantidade para não pesar."],
+    ["Mais leve",false,[["Poeira de elemento",50]],"A poeira de elemento dá um pouco de tudo e pesa quase nada."],
+    ["Inicial barata e leve",false,[["Mejoberry",20],["Carne cozida",10],["Cogumelo aquático",10]],"Sugestão da wiki para começar, com quantidades menores para a receita ficar leve."]];
   function idx(n){for(var j=0;j<I.length;j++)if(I[j][0]===n)return j;return -1}
   function tips(K){var w=el("div",null,"rctips");w.appendChild(el("b","Dicas de combinações"));
-    TP.forEach(function(t){var c=el("div",null,"rctip"),col=t[1]?4:3,s=[0,0,0];t[2].forEach(function(a){var d=I[idx(a[0])];s[0]+=d[1]*a[1];s[1]+=d[2]*a[1];s[2]+=d[col]*a[1]});
+    TP.forEach(function(t){var c=el("div",null,"rctip"),col=t[1]?4:3,s=[0,0,0,0];t[2].forEach(function(a){var d=I[idx(a[0])];s[0]+=d[1]*a[1];s[1]+=d[2]*a[1];s[2]+=d[col]*a[1];s[3]+=d[5]*a[1]});var peso=.1+.2*s[3];
       c.appendChild(el("b",t[0]));c.appendChild(el("small",t[2].map(function(a){return a[1]+" "+a[0]}).join(" + ")));
-      c.appendChild(el("span","Com a sua habilidade: vida "+f2(1+s[0]*K)+" · vigor "+f2(1+s[1]*K)+" · "+(t[1]?"água ":"comida ")+f2(1+s[2]*K),"rcres"));
+      c.appendChild(el("span","Com a sua habilidade: vida "+f2(1+s[0]*K)+" · vigor "+f2(1+s[1]*K)+" · "+(t[1]?"água ":"comida ")+f2(1+s[2]*K)+" · peso "+f2(peso)+(peso>.5?" (pesada!)":""),"rcres"));
       c.appendChild(el("small",t[3],"rcwhy"));var b=el("button","Usar esta receita","pri");b.onclick=function(){S.dr=t[1];S.it=t[2].map(function(a){return [idx(a[0]),a[1]]});sv();draw();try{box.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}};c.appendChild(b);w.appendChild(c)});
     w.appendChild(el("small","Com pouca habilidade de artesanato a receita pode render menos que os ingredientes. A wiki sugere subir a habilidade (Mindwipe e Pimenta focal) antes de criar a receita, porque vale a habilidade de quando a receita foi feita.","rcnote"));
     box.appendChild(w)}
