@@ -1340,7 +1340,7 @@ function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!
 /* Estoque inteiro num servidor: ?tidepup_estoque=5877 marca toda a biblioteca nesse cofre */
 (function(){try{var q=new URLSearchParams(location.search);var srv=q.get("tidepup_estoque");if(!srv)return;
   setTimeout(function(){try{var lib=(window.AS&&AS.lib)||[];var n=0;
-    lib.forEach(function(c){ondeSet(c,srv+" Extinction","");var nome=c[1]||"",sp=(AS.sp&&AS.sp[c[0]])||"";if(nome&&typeof COF!=="undefined"){var ex=COF.filter(function(y){return y.n===nome&&y.v===srv})[0];if(ex){if(sp)ex.sp=sp}else{COF.push({t:"dino",v:srv,n:nome,l:srv,sp:sp});n++}}});
+    lib.forEach(function(c){ondeSet(c,srv+" Extinction","");var nome=c[1]||"",sp=(typeof c[0]==="string"?c[0]:((AS.sp&&AS.sp[c[0]])||""));if(nome&&typeof COF!=="undefined"){var ex=COF.filter(function(y){return y.n===nome&&y.v===srv})[0];if(ex){if(sp)ex.sp=sp}else{COF.push({t:"dino",v:srv,n:nome,l:srv,sp:sp});n++}}});
     var bebes=0;try{(typeof R!=="undefined"?R:[]).forEach(function(r){var nome=(r.l||r.n||"").trim();if(!nome||typeof COF==="undefined")return;var ex=COF.filter(function(y){return y.n===nome&&y.v===srv})[0];if(ex){ex.t="filhote";ex.l=srv+" criação"}else{COF.push({t:"filhote",v:srv,n:nome,l:srv+" criação"})}bebes++})}catch(e){}
     if(typeof cofSave==="function")cofSave();if(typeof cofRender==="function")cofRender();
     ring("Cofres","Estoque da biblioteca marcado no "+srv+": "+lib.length+" dinos",true)}catch(e){}},3500);
