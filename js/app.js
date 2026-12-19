@@ -1857,7 +1857,7 @@ rsRender();
     if(o&&o.c===MARK&&o.d&&!sessionStorage.getItem("arkKeepTry")){sessionStorage.setItem("arkKeepTry","1");if(!Object.keys(gB()).length)o.nf=1;localStorage.setItem(CK,JSON.stringify(o));location.reload();return}
     if(window.PasswordCredential&&navigator.credentials)navigator.credentials.get({password:true,mediation:"silent"}).then(function(c){if(c&&c.password&&!(cfg.c===MARK))gate(true,c)}).catch(function(){})})}
   if(!(window.claude&&claude.use)){var l=g("sbon");if(l){l.disabled=true;st("sbst","Só aparece aqui quando o app é aberto pelo Claude.")}}
-  setTimeout(run,2500);setInterval(run,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)run()});
+  setTimeout(run,2500);setInterval(function(){if(!document.hidden)run()},300000);document.addEventListener("visibilitychange",function(){if(!document.hidden)run()});
 })();
 
 /* Resumo do que venceu fora, busca única e aviso no Discord */
