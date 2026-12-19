@@ -185,6 +185,7 @@ function estRender(){var el=document.getElementById("estlist");if(!el)return;var
   history.replaceState(null,"",location.pathname);
 }}catch(e){}})();
 setTimeout(estRender,800);setInterval(estRender,5000);
+(function(){var b=document.getElementById("estzero");if(b)b.onclick=function(){if(confirm("Zerar todo o estoque de recursos?")){EST={};estSave();estRender()}}})();
 
 /* Estoque pelo arquivo do Tidepup (igual Smart Breeding): site le o arquivo conectado */
 (function(){var b=document.getElementById("estfile"),st=document.getElementById("estfilest");
