@@ -4,7 +4,7 @@
 var W=document.getElementById("mpw");if(!W)return;
 var D=null,MP=null,ST={m:"island",off:{},best:0,dino:"",bp:"",img:1},VB=null,SEL=null;
 try{var s0=JSON.parse(localStorage.getItem("arkMapa")||"null");if(s0)ST=Object.assign(ST,s0);ST.dino="";ST.bp=""}catch(e){}
-function sv(){try{localStorage.setItem("arkMapa",JSON.stringify({m:ST.m,off:ST.off,best:ST.best,img:ST.img}))}catch(e){}}
+function sv(){try{localStorage.setItem("arkMapa",JSON.stringify({m:ST.m,off:ST.off,best:ST.best,img:ST.img,bases:ST.bases}))}catch(e){}}
 function el(t,txt,css){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(css)e.style.cssText=css;return e}
 var NS="http://www.w3.org/2000/svg";function se(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);return e}
 function cc(p){return "Lat "+p[0].toFixed(1)+", Lon "+p[1].toFixed(1)}
@@ -74,6 +74,7 @@ function draw(reset){
     var d=el("span",null,"width:10px;height:10px;border-radius:50%;border:1px solid #888;background:"+r[1]);b.appendChild(d);b.appendChild(document.createTextNode(r[0]));
     b.onclick=function(){if(ST.off[t])delete ST.off[t];else ST.off[t]=1;sv();draw()};U.chips.appendChild(b)});
   var bb=el("button",ST.best?"⭐ Só os melhores: sim":"⭐ Só os melhores: não",BTN+(ST.best?";background:var(--ac);color:#fff;border-color:var(--ac)":""));bb.onclick=function(){ST.best=ST.best?0:1;sv();draw()};U.chips.appendChild(bb);
+  var bb2=el("button",ST.bases===0?"🏠 Bases: não":"🏠 Bases: sim",BTN+(ST.bases!==0?";background:var(--ac);color:#fff;border-color:var(--ac)":""));bb2.onclick=function(){ST.bases=ST.bases===0?1:0;sv();draw()};U.chips.appendChild(bb2);
   if(MP.img){var ib=el("button",ST.img?"🗺️ Imagem do mapa: sim":"🗺️ Imagem do mapa: não",BTN+(ST.img?";background:var(--ac);color:#fff;border-color:var(--ac)":""));ib.onclick=function(){ST.img=ST.img?0:1;sv();draw()};U.chips.appendChild(ib)}
   // dino
   U.dres.innerHTML="";var dz=dinoZones();
@@ -119,6 +120,7 @@ function draw(reset){
 
   // bases marcadas pelo Tidepup (Vigia de bases): pinos no mapa
   try{
+    if(ST.bases===0)throw 0;
     var vg=JSON.parse(localStorage.getItem("arkVigia")||"[]");
     var srvMapa={"5877":"extinction","6040":"astraeos","5674":"center"};
     vg.forEach(function(b){
