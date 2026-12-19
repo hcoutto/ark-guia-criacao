@@ -563,7 +563,7 @@ function cofRender(){
     sel.onchange=function(){COF.forEach(function(x){if(cofKey(x)===cofKey(e)){x.st=sel.value;x.prio=sel.value==="crescendo"}});cofSave();cofRender()};
     lb.appendChild(sel);d.appendChild(lb);}
     var rm=mk("button","Remover");rm.onclick=function(){COF=COF.filter(function(x){return cofKey(x)!==cofKey(e)});cofSave();cofRender()};d.appendChild(rm);return d}
-  el.appendChild(mk("b","Falta espelhar ("+falta.length+") — por espécie"));
+  var _fd=document.createElement("details");var _fs=document.createElement("summary");_fs.textContent="Falta espelhar ("+falta.length+") — por espécie (toque para abrir)";_fs.style.cursor="pointer";_fs.style.fontWeight="800";_fd.appendChild(_fs);el.appendChild(_fd);var _elOrig=el;el=_fd;
   var cresc=falta.filter(function(e){return e.st==="crescendo"||e.prio});
   if(cresc.length){el.appendChild(mk("b","Cópias crescendo ("+cresc.length+")"));cresc.forEach(function(e){el.appendChild(linha(e))})}
   var prontas=falta.filter(function(e){return e.st==="pronto"});
@@ -572,7 +572,7 @@ function cofRender(){
   Object.keys(grupos).sort().forEach(function(sp){var det=document.createElement("details");
     var sum=document.createElement("summary");sum.textContent=sp+" ("+grupos[sp].length+")";sum.style.cursor="pointer";sum.style.fontWeight="700";
     det.appendChild(sum);grupos[sp].forEach(function(e){det.appendChild(linha(e))});el.appendChild(det)});
-  el.appendChild(mk("b","Nos três lugares ("+ok.length+")"));ok.forEach(function(e){el.appendChild(linha(e))});
+  el=_elOrig;el.appendChild(mk("b","Nos três lugares ("+ok.length+")"));ok.forEach(function(e){el.appendChild(linha(e))});
   ["venda","filhote","cor"].forEach(function(t){var lst=Object.keys(by).map(function(k){return by[k]}).filter(function(e){return e.t===t});
     if(lst.length){el.appendChild(mk("b",(t==="venda"?"Para vender":t==="filhote"?"Filhotes crescendo":"Cores / coleção")+" ("+lst.length+")"));lst.forEach(function(e){el.appendChild(linha(e))})}});
   var casais={};COF.filter(function(x){return x.t==="dino"}).forEach(function(x){var sp=String(x.n).split(" ")[0].toLowerCase();casais[sp]=casais[sp]||{};if(/\.m\b/i.test(x.n))casais[sp].m=1;if(/\.f\b/i.test(x.n))casais[sp].f=1});
