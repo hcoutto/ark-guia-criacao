@@ -594,7 +594,7 @@ function pronRender(){var el=g("prls");if(!el)return;el.innerHTML="";var ks=Obje
 /* Tidepup conta prontos: ?tidepup_prontos=1&especie=Rex&conta=may&qtd=71 */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_prontos")!=="1")return;
   var esp=q.get("especie")||"",conta=q.get("conta")==="maya"?"maya":"may",qtd=parseInt(q.get("qtd")||"0",10)||0;
-  if(esp){PRON[esp]=PRON[esp]||{};PRON[esp][conta]=qtd;pronSave();setTimeout(pronRender,600)}
+  if(esp){PRON[esp]=PRON[esp]||{};PRON[esp][conta]=q.get("add")==="1"?(PRON[esp][conta]||0)+qtd:qtd;pronSave();setTimeout(pronRender,600)}
   history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 /* Tidepup registra no cofre: ?tidepup_cofre=1&nome=...&cofre=6040&local=...&tipo=dino */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_cofre")!=="1")return;
