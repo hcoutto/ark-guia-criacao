@@ -39,7 +39,8 @@
     tips(K);
     box.appendChild(el("small","Multiplicador desta habilidade: "+f2(K/5)+"×. Fórmula e valores: ARK Wiki (Custom Consumable).","rcnote"))}
   /* dicas: só combinações calculadas com a mesma fórmula; a "inicial barata" segue a sugestão da wiki (frutinhas, carne cozida e cogumelos de Aberration) */
-  var TP=[["Mais vida (leve)",false,[["Carne nobre cozida",40]],"Sem ovo: o ovo pesa 0,3 cada e deixa a receita pesada. A carne nobre cozida dá 0,33 de vida e pesa quase nada."],
+  var TP=[["Receita do Flavio",false,[["Cogumelo raro",5],["Poeira de elemento",5],["Carne crua",10]],"Do jeito que voce costuma usar: leve (peso 0,16) e com vida, vigor e comida equilibrados."],
+    ["Mais vida (leve)",false,[["Carne nobre cozida",40]],"Sem ovo: o ovo pesa 0,3 cada e deixa a receita pesada. A carne nobre cozida dá 0,33 de vida e pesa quase nada."],
     ["Mais vigor (leve)",false,[["Cogumelo raro",30]],"O cogumelo raro dá 1 de vigor por unidade e pesa quase nada."],
     ["Mais comida (leve)",false,[["Carne nobre cozida",30],["Mejoberry",30]],"Sem ração nem ovo: carne nobre cozida e Mejoberry, os dois leves."],
     ["Mais água (bebida leve)",true,[["Vegetais (plantação)",20],["Mejoberry",20]],"Os vegetais da plantação dão 0,5 de água por unidade; metade da quantidade para não pesar."],
