@@ -186,6 +186,20 @@ function estRender(){var el=document.getElementById("estlist");if(!el)return;var
 }}catch(e){}})();
 setTimeout(estRender,800);setInterval(estRender,5000);
 
+/* Estoque pelo arquivo do Tidepup (igual Smart Breeding): site le o arquivo conectado */
+(function(){var b=document.getElementById("estfile"),st=document.getElementById("estfilest");
+  if(!b||!window.showOpenFilePicker){if(st)st.textContent="Neste aparelho, o estoque chega pela sincronizacao da conta.";if(b)b.style.display="none";return}
+  var H=null,seen=0;
+  function ler(){if(!H)return;H.getFile().then(function(f){if(f.lastModified===seen)return;seen=f.lastModified;return f.text()}).then(function(t){
+    if(!t)return;var d=JSON.parse(t);
+    Object.keys(d).forEach(function(k){var v=d[k];EST[k]={q:Array.isArray(v)?v.reduce(function(a,b){return a+b},0):v,srv:"5877",t:Date.now()}});
+    estSave();estRender();if(st)st.textContent="Estoque atualizado do arquivo do Tidepup.";
+  }).catch(function(){})}
+  b.onclick=function(){window.showOpenFilePicker({types:[{description:"Estoque do Tidepup",accept:{"application/json":[".json"]}}],multiple:false})
+    .then(function(a){H=a[0];seen=0;ler();setInterval(ler,10000)}).catch(function(){})};
+})();
+
+
 /* Tidepup (assistente no PC) adiciona decay pela URL: ?tidepup_decay=1&s=6040&la=50.1&lo=60.5&d=4&h=5&mi=33&se=52&ow=Tribo&st=Base */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_decay")!=="1")return;
   var ms=(((+q.get("d")||0)*24+(+q.get("h")||0))*60+(+q.get("mi")||0))*60000+(+q.get("se")||0)*1000;
