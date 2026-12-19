@@ -256,3 +256,21 @@ h2::before{background:linear-gradient(180deg,var(--ac) 0 60%,#fff 60% 100%)}
 .rctips{margin-top:14px}.rctips>b{display:block;margin-bottom:6px}.rctip{padding:10px 12px;border:1px solid var(--bd);border-left:4px solid #0052a5;border-radius:12px;margin-bottom:8px;background:linear-gradient(135deg,rgba(0,82,165,.08),transparent)}
 .rctip>b{display:block}.rctip small{display:block;color:var(--mut)}.rcres{display:block;font-weight:700;color:#2f8cff;margin:4px 0}.rcwhy{font-size:.75rem}.rctip button{width:auto;min-height:0;padding:7px 12px;margin-top:6px}
 .rcf em{display:block;font-style:normal;font-size:.75rem;font-weight:700;color:#2f8cff;margin-top:3px}
+
+/* Tema futurista tek (19/12/2026) */
+:root{--bg:#050b18;--card:rgba(13,27,52,.82);--tx:#eaf4ff;--mut:#93b4d8;--ac:#2fb9ff;--bd:rgba(47,185,255,.35)}
+body{background:radial-gradient(900px 500px at 80% -10%,rgba(47,185,255,.22),transparent 60%),radial-gradient(700px 420px at -10% 30%,rgba(0,82,255,.16),transparent 60%),linear-gradient(180deg,#071224,#040912);background-attachment:fixed;color:var(--tx)}
+.card{background:linear-gradient(160deg,rgba(20,42,78,.88),rgba(8,18,38,.88));border:1px solid rgba(47,185,255,.4);border-radius:16px;box-shadow:0 0 0 1px rgba(47,185,255,.08),0 8px 28px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(6px)}
+h1{color:#fff;text-shadow:0 0 18px rgba(47,185,255,.65);letter-spacing:.02em}
+h2,.big,.sv{color:#6fd6ff;text-shadow:0 0 12px rgba(47,185,255,.5)}
+#tabs{background:rgba(5,11,24,.88);backdrop-filter:blur(8px);border-bottom:1px solid rgba(47,185,255,.35)}
+.tbn{background:rgba(13,27,52,.85);border-color:rgba(47,185,255,.35);color:var(--tx)}
+.tbn.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;border-color:#6fd6ff;box-shadow:0 0 16px rgba(47,185,255,.55)}
+button.pri{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;box-shadow:0 0 18px rgba(47,185,255,.45)}
+input,select{background:rgba(5,11,24,.85);border-color:rgba(47,185,255,.4);color:var(--tx)}
+.bar{background:rgba(147,180,216,.25)}
+.bar i{background:linear-gradient(90deg,#22d3ee,#2fb9ff,#2563eb);box-shadow:0 0 12px rgba(47,185,255,.8)}
+.dl{background:rgba(5,11,24,.6);border-color:rgba(47,185,255,.3)}
+.vp{background:rgba(13,27,52,.85);border-color:rgba(47,185,255,.35)}
+.vp.on{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff}
+a{color:#6fd6ff}
