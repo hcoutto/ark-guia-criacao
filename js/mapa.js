@@ -120,13 +120,22 @@ function draw(reset){
   // bases marcadas pelo Tidepup (Vigia de bases): pinos no mapa
   try{
     var vg=JSON.parse(localStorage.getItem("arkVigia")||"[]");
+    var srvMapa={"5877":"extinction","6040":"astraeos","5674":"center"};
     vg.forEach(function(b){
       var lat=parseFloat(b.lat||b.la), lon=parseFloat(b.lon||b.lo);
       if(isNaN(lat)||isNaN(lon))return;
-      var nome=(b.nome||b.name||b.tribo||b.owner||"Base")+" · "+(b.servidor||b.server||b.s||"");
+      // pino só no mapa certo: pelo mapa guardado ou pelo servidor conhecido
+      var bm=String(b.m||"").toLowerCase().replace(/[^a-z]/g,"");
+      var alvo=srvMapa[String(b.s||"").match(/\d{3,5}/)]||"";
+      var mapaNome=String(MP.n||"").toLowerCase().replace(/[^a-z]/g,"");
+      if(alvo&&alvo!==ST.m)return;
+      if(!alvo&&bm&&bm!==ST.m&&bm!==mapaNome&&mapaNome.indexOf(bm)<0&&bm.indexOf(mapaNome)<0)return;
+      var nome=(b.n||b.ow||b.st||b.nome||b.name||"Base")+" · "+(b.s||b.servidor||b.server||"");
+      var falta="";
+      if(b.e){var ms=b.e-Date.now();if(ms>0){var dd=Math.floor(ms/86400000),hh=Math.floor(ms%86400000/3600000);falta="Cai em "+(dd?dd+"d ":"")+hh+"h"}else falta="Já caiu (decay vencido)"}
       var pin=se("circle",{cx:lon,cy:lat,r:2.2*k,fill:"#e63946",stroke:"#fff","stroke-width":0.5*k,style:"cursor:pointer"});
       var ti2=se("title");ti2.textContent="🏠 "+nome+" (Lat "+lat.toFixed(1)+", Lon "+lon.toFixed(1)+")";pin.appendChild(ti2);
-      pin.__p=[lat,lon,"base","🏠 "+nome,"Base marcada pelo Tidepup",0];
+      pin.__p=[lat,lon,"base","🏠 "+nome,(falta?falta+" · ":"")+"Base marcada pelo Tidepup",0];
       s.appendChild(pin);
       var tx2=se("text",{x:lon+2.6*k,y:lat+0.8*k,"font-size":2.4*k,fill:"#e63946","font-weight":700});tx2.textContent="🏠";s.appendChild(tx2);
     });
