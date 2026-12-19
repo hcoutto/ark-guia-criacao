@@ -566,6 +566,21 @@ function cofRender(){
 }
 (function(){var b=g("cfadd");if(!b)return;b.onclick=function(){var n=g("cfn").value.trim();if(!n)return;
   COF.push({t:g("cft").value,v:g("cfv").value,n:n,l:g("cfl").value.trim()});cofSave();g("cfn").value="";g("cfl").value="";cofRender()};cofRender()})();
+/* Prontos (imprint, crescidos): contagem por especie e conta May/Maya */
+var PRON={};try{PRON=JSON.parse(localStorage.getItem("arkProntos")||"{}")}catch(e){PRON={}}
+function pronSave(){try{localStorage.setItem("arkProntos",JSON.stringify(PRON))}catch(e){}}
+function pronRender(){var el=g("prls");if(!el)return;el.innerHTML="";var ks=Object.keys(PRON).sort();
+  if(!ks.length){el.appendChild(mk("small","Nenhuma contagem ainda."));return}
+  ks.forEach(function(k){var e=PRON[k],d=mk("div",null,"dl");
+    d.appendChild(mk("div",k+" — May: "+(e.may||0)+" · Maya: "+(e.maya||0)+" · Total: "+((e.may||0)+(e.maya||0))));
+    var rm=mk("button","Remover");rm.onclick=function(){delete PRON[k];pronSave();pronRender()};d.appendChild(rm);el.appendChild(d)})}
+(function(){var b=g("pradd");if(!b)return;b.onclick=function(){var n=g("prn").value.trim();if(!n)return;
+  PRON[n]=PRON[n]||{};PRON[n][g("prc").value]=Math.max(0,parseInt(g("prq").value||"0",10)||0);pronSave();pronRender()};pronRender()})();
+/* Tidepup conta prontos: ?tidepup_prontos=1&especie=Rex&conta=may&qtd=71 */
+(function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_prontos")!=="1")return;
+  var esp=q.get("especie")||"",conta=q.get("conta")==="maya"?"maya":"may",qtd=parseInt(q.get("qtd")||"0",10)||0;
+  if(esp){PRON[esp]=PRON[esp]||{};PRON[esp][conta]=qtd;pronSave();setTimeout(pronRender,600)}
+  history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 /* Tidepup registra no cofre: ?tidepup_cofre=1&nome=...&cofre=6040&local=...&tipo=dino */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_cofre")!=="1")return;
   var x={t:q.get("tipo")||"dino",v:q.get("cofre")||"",n:q.get("nome")||"",l:q.get("local")||""};

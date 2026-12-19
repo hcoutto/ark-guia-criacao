@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.1.74">
-<script src="js/core.js?v=2.1.74"></script>
+<link rel="stylesheet" href="css/app.css?v=2.1.75">
+<script src="js/core.js?v=2.1.75"></script>
 </head>
 <body>
 <main>
@@ -175,6 +175,14 @@
   <input id="cfl" placeholder="Onde está (ex.: geladeira cryo 2, cofre de BPs)" style="margin-top:8px">
   <button class="pri" id="cfadd">Guardar no cofre</button>
   <div id="cfmap" style="margin:10px 0"></div>
+  <b style="display:block;margin-top:12px">Prontos por espécie e conta</b>
+  <small style="display:block;margin-bottom:6px;color:var(--mut)">Dinos com imprint e crescidos: só a contagem, por personagem (May / Maya).</small>
+  <div class="g2">
+    <input id="prn" placeholder="Espécie (ex.: Rex)">
+    <div style="display:flex;gap:6px"><select id="prc" style="flex:1;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"><option value="may">May</option><option value="maya">Maya</option></select><input id="prq" type="number" min="0" placeholder="Qtd" style="width:80px"></div>
+  </div>
+  <button class="pri" id="pradd">Salvar contagem</button>
+  <div id="prls" style="margin-top:8px"></div>
   <div id="cfls" style="margin-top:10px"></div>
 </div>
 <div class="card">
@@ -364,15 +372,15 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.1.74"></script>
-<script src="js/app.js?v=2.1.74"></script>
-<script src="js/ficha.js?v=2.1.74"></script>
-<script src="js/comida.js?v=2.1.74"></script>
-<script src="js/taxas.js?v=2.1.74"></script>
-<script src="js/receitas.js?v=2.1.74"></script>
-<script src="js/itens.js?v=2.1.74"></script>
-<script src="js/obra.js?v=2.1.74"></script>
-<script src="js/mapa.js?v=2.1.74"></script>
+<script src="js/data.js?v=2.1.75"></script>
+<script src="js/app.js?v=2.1.75"></script>
+<script src="js/ficha.js?v=2.1.75"></script>
+<script src="js/comida.js?v=2.1.75"></script>
+<script src="js/taxas.js?v=2.1.75"></script>
+<script src="js/receitas.js?v=2.1.75"></script>
+<script src="js/itens.js?v=2.1.75"></script>
+<script src="js/obra.js?v=2.1.75"></script>
+<script src="js/mapa.js?v=2.1.75"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
