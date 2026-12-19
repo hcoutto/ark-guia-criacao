@@ -326,3 +326,13 @@ main{max-width:980px;padding:18px 16px 110px}
 .card{margin-bottom:14px}
 .card.co{padding:14px 18px;opacity:.92}
 .card.co h2,.card.co .ch{margin:0;font-size:1.05rem}
+
+/* Leitura mais facil */
+:root{--tx:#ffffff;--mut:#c3d0e0;--bd:#3a4658}
+body{font-size:17px;line-height:1.55}
+.card{background:linear-gradient(165deg,#1c2432,#141b27)}
+small,.note{color:#c3d0e0;font-size:.9rem}
+a{color:#38e1ff}
+.row span:first-child{color:#c3d0e0}
+input,select{font-size:1.05rem;color:#fff}
+h2{color:#ffb25e}
