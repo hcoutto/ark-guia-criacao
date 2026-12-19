@@ -177,8 +177,8 @@ function estSave(){try{localStorage.setItem("arkEstoqueRec",JSON.stringify(EST))
 function estRender(){var el=document.getElementById("estlist");if(!el)return;var ks=Object.keys(EST);
   if(!ks.length){el.innerHTML="<small style='color:var(--mut)'>Nada lido ainda. Abra uma dedicada no jogo e aperte Alt+Espaço.</small>";return}
   ks.sort(function(a,b){return EST[a].q-EST[b].q});
-  el.innerHTML=ks.map(function(k){var e=EST[k],baixo=e.q<5000;
-    return "<div style='padding:6px 0;border-bottom:1px solid var(--bd);font-size:.92rem'>"+(baixo?"⚠️ ":"")+"<b>"+k+"</b> — "+e.q.toLocaleString("pt-BR")+(e.srv?" · "+e.srv:"")+(baixo?" <small style='color:var(--mut)'>(farm sugerido)</small>":"")+"</div>"}).join("")}
+  var ICONES={"Metal Ingot": "🪙", "Metal": "⛏️", "Element": "✨", "Element Dust": "🌫️", "Black Pearl": "⚫", "Crystal": "💎", "Obsidian": "🖤", "Polymer": "🧴", "Organic Polymer": "🦑", "Cementing Paste": "🧱", "Silica Pearls": "🤍", "Oil": "🛢️", "Gasoline": "⛽", "Electronics": "🔌", "Sparkpowder": "💥", "Gunpowder": "🧨", "Charcoal": "⚫", "Stone": "🪨", "Wood": "🪵", "Thatch": "🌾", "Fiber": "🧵", "Hide": "🐄", "Chitin": "🦂", "Keratin": "🦏", "Pelt": "🧥", "Flint": "🔥", "Sand": "🏖️", "Clay": "🏺", "Sulfur": "🟡", "Rare Flower": "🌸", "Rare Mushroom": "🍄", "Sap": "🍯", "Ambergris": "🐋", "Blue Gem": "🔵", "Red Gem": "🔴", "Green Gem": "🟢"};el.innerHTML=ks.map(function(k){var e=EST[k],baixo=e.q<5000;
+    return "<div style='padding:6px 0;border-bottom:1px solid var(--bd);font-size:.92rem'>"+(baixo?"⚠️ ":"")+(ICONES[k]||"📦")+" <b>"+k+"</b> — "+e.q.toLocaleString("pt-BR")+(e.srv?" · "+e.srv:"")+(baixo?" <small style='color:var(--mut)'>(farm sugerido)</small>":"")+"</div>"}).join("")}
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_estoque_rec")==="1"){
   var r=q.get("r"),n=parseInt(q.get("q")||"0",10);
   if(r){EST[r]={q:isNaN(n)?0:n,srv:q.get("srv")||"",t:Date.now()};estSave()}
