@@ -550,18 +550,23 @@ function cofRender(){
       +box(355,130,"6040 Astraeos","cofre 2 · "+cnt("6040")+" itens","#e59d00")
       +'</svg>'}
   if(!COF.length){el.appendChild(mk("small","Nada registrado ainda. Guarde pelo formulário acima ou pelo Tidepup (Alt+G no jogo)."));return}
-  var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,sp:x.sp||"",prio:!!x.prio,v:{}};if(x.sp)by[k].sp=x.sp;if(x.prio)by[k].prio=true;by[k].v[x.v]=x});
+  var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,sp:x.sp||"",prio:!!x.prio,st:x.st||"",v:{}};if(x.sp)by[k].sp=x.sp;if(x.prio)by[k].prio=true;if(x.st)by[k].st=x.st;by[k].v[x.v]=x});
   var falta=[],ok=[];
   Object.keys(by).forEach(function(k){var e=by[k];if(e.t==="venda"||e.t==="filhote"||e.t==="cor")return;if(e.v["5877"]&&e.v["6040"]&&e.v["5674"])ok.push(e);else falta.push(e)});
   function linha(e){var d=mk("div",null,"dl");var onde=["5877","6040","5674"].filter(function(v){return e.v[v]}).map(function(v){return v+(e.v[v].l?" · "+e.v[v].l:"")}).join("  |  ");
     d.appendChild(mk("div",(e.t==="bp"?"BP · ":e.t==="recurso"?"Recurso · ":"")+e.n));d.appendChild(mk("small",onde));
-    var lb=mk("label");lb.style.display="block";var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!e.prio;cb.style.width="auto";
-    cb.onchange=function(){COF.forEach(function(x){if(cofKey(x)===cofKey(e))x.prio=cb.checked});cofSave();cofRender()};
-    lb.appendChild(cb);lb.appendChild(document.createTextNode(" tirando filhote para cópia"));d.appendChild(lb);
+    var lb=mk("label");lb.style.display="block";lb.appendChild(document.createTextNode("Cópia: "));
+    var sel=document.createElement("select");sel.style.width="auto";sel.style.padding="6px";sel.style.borderRadius="8px";
+    [["","falta fazer"],["crescendo","crescendo"],["pronto","pronto"]].forEach(function(o){var op=document.createElement("option");op.value=o[0];op.textContent=o[1];sel.appendChild(op)});
+    sel.value=e.st||(e.prio?"crescendo":"");
+    sel.onchange=function(){COF.forEach(function(x){if(cofKey(x)===cofKey(e)){x.st=sel.value;x.prio=sel.value==="crescendo"}});cofSave();cofRender()};
+    lb.appendChild(sel);d.appendChild(lb);
     var rm=mk("button","Remover");rm.onclick=function(){COF=COF.filter(function(x){return cofKey(x)!==cofKey(e)});cofSave();cofRender()};d.appendChild(rm);return d}
   el.appendChild(mk("b","Falta espelhar ("+falta.length+") — por espécie"));
-  var prio=falta.filter(function(e){return e.prio});
-  if(prio.length){el.appendChild(mk("b","Tirando filhote para cópia ("+prio.length+")"));prio.forEach(function(e){el.appendChild(linha(e))})}
+  var cresc=falta.filter(function(e){return e.st==="crescendo"||e.prio});
+  if(cresc.length){el.appendChild(mk("b","Cópias crescendo ("+cresc.length+")"));cresc.forEach(function(e){el.appendChild(linha(e))})}
+  var prontas=falta.filter(function(e){return e.st==="pronto"});
+  if(prontas.length){el.appendChild(mk("b","Cópias prontas, falta registrar no outro servidor ("+prontas.length+")"));prontas.forEach(function(e){el.appendChild(linha(e))})}
   var grupos={};falta.forEach(function(e){var sp=e.sp||"Sem espécie";(grupos[sp]=grupos[sp]||[]).push(e)});
   Object.keys(grupos).sort().forEach(function(sp){var det=document.createElement("details");
     var sum=document.createElement("summary");sum.textContent=sp+" ("+grupos[sp].length+")";sum.style.cursor="pointer";sum.style.fontWeight="700";
