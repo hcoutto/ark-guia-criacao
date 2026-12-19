@@ -117,7 +117,7 @@ function draw(reset){
     if(hb.indexOf(p)>=0)s.appendChild(se("circle",{cx:p[1],cy:p[0],r:R+0.9*k,fill:"none",stroke:"#9d4edd","stroke-width":0.6*k}));
     if(p===SEL){var ring=se("circle",{cx:p[1],cy:p[0],r:R+1.2*k,fill:"none",stroke:"#e63946","stroke-width":0.5*k});s.appendChild(ring)}});
   // melhores pontos
-  U.best.innerHTML="";U.best.appendChild(el("h3","Melhores pontos de farm","font-size:1rem;margin:10px 0 4px"));
+  U.best.innerHTML="";var _det=el("details");_det.appendChild(el("summary","Melhores pontos de farm, elemento e drops (toque para abrir)","cursor:pointer;font-weight:700;padding:8px 0"));U.best.appendChild(_det);var _bestAlvo=U.best;U.best=_det;
   var bt={};MP.p.forEach(function(p){if(p[5])(bt[p[2]]=bt[p[2]]||[]).push(p)});
   Object.keys(D.r).forEach(function(t){if(!bt[t])return;var row=el("div",null,"padding:5px 0;border-bottom:1px solid var(--bd);font-size:.86rem");row.appendChild(el("b",D.r[t][0]+": "));
     bt[t].forEach(function(p,i){var a=el("a",p[3].replace(/^[^,]*, ?/,"")+" ("+p[0].toFixed(1)+", "+p[1].toFixed(1)+")");a.href="#";a.onclick=function(e){e.preventDefault();delete ST.off[t];pick(p);U.svg.scrollIntoView({block:"nearest",behavior:"smooth"})};if(i)row.appendChild(document.createTextNode(" · "));row.appendChild(a)});
@@ -127,7 +127,7 @@ function draw(reset){
   if(MP.en)eb.appendChild(el("div",MP.en,"font-size:.86rem;color:var(--mut);margin-bottom:4px"));
   ep.forEach(function(p){var row=el("div",null,"padding:4px 0;border-bottom:1px solid var(--bd);font-size:.86rem"),a=el("a",(p[2]==="od"?"📦 ":"✨ ")+p[3]+" ("+p[0].toFixed(1)+", "+p[1].toFixed(1)+")");a.href="#";
     a.onclick=function(e){e.preventDefault();delete ST.off[p[2]];pick(p);U.svg.scrollIntoView({block:"nearest",behavior:"smooth"})};row.appendChild(a);if(p[4])row.appendChild(el("div",p[4],"color:var(--mut);font-size:.8rem"));eb.appendChild(row)});
-  U.best.appendChild(eb);
+  U.best.appendChild(eb);U.best=_bestAlvo;
   // dinos de farm
   U.farm.innerHTML="";var sm=el("summary","Melhor dino para cada farm","cursor:pointer;font-weight:700");U.farm.appendChild(sm);
   D.f.forEach(function(f){var row=el("div",null,"padding:5px 0;border-bottom:1px solid var(--bd);font-size:.86rem");row.appendChild(el("b",f[0]+": "));row.appendChild(document.createTextNode(f[1]));if(f[2])row.appendChild(el("div",f[2],"color:var(--mut);font-size:.8rem"));U.farm.appendChild(row)});
