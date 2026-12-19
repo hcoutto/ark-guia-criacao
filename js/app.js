@@ -550,13 +550,22 @@ function cofRender(){
       +box(355,130,"6040 Astraeos","cofre 2 · "+cnt("6040")+" itens","#e59d00")
       +'</svg>'}
   if(!COF.length){el.appendChild(mk("small","Nada registrado ainda. Guarde pelo formulário acima ou pelo Tidepup (Alt+G no jogo)."));return}
-  var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,v:{}};by[k].v[x.v]=x});
+  var by={};COF.forEach(function(x){var k=cofKey(x);by[k]=by[k]||{n:x.n,t:x.t,sp:x.sp||"",prio:!!x.prio,v:{}};if(x.sp)by[k].sp=x.sp;if(x.prio)by[k].prio=true;by[k].v[x.v]=x});
   var falta=[],ok=[];
   Object.keys(by).forEach(function(k){var e=by[k];if(e.t==="venda"||e.t==="filhote"||e.t==="cor")return;if(e.v["5877"]&&e.v["6040"]&&e.v["5674"])ok.push(e);else falta.push(e)});
   function linha(e){var d=mk("div",null,"dl");var onde=["5877","6040","5674"].filter(function(v){return e.v[v]}).map(function(v){return v+(e.v[v].l?" · "+e.v[v].l:"")}).join("  |  ");
     d.appendChild(mk("div",(e.t==="bp"?"BP · ":e.t==="recurso"?"Recurso · ":"")+e.n));d.appendChild(mk("small",onde));
+    var lb=mk("label");lb.style.display="block";var cb=document.createElement("input");cb.type="checkbox";cb.checked=!!e.prio;cb.style.width="auto";
+    cb.onchange=function(){COF.forEach(function(x){if(cofKey(x)===cofKey(e))x.prio=cb.checked});cofSave();cofRender()};
+    lb.appendChild(cb);lb.appendChild(document.createTextNode(" tirando filhote para cópia"));d.appendChild(lb);
     var rm=mk("button","Remover");rm.onclick=function(){COF=COF.filter(function(x){return cofKey(x)!==cofKey(e)});cofSave();cofRender()};d.appendChild(rm);return d}
-  el.appendChild(mk("b","Falta espelhar ("+falta.length+")"));falta.forEach(function(e){el.appendChild(linha(e))});
+  el.appendChild(mk("b","Falta espelhar ("+falta.length+") — por espécie"));
+  var prio=falta.filter(function(e){return e.prio});
+  if(prio.length){el.appendChild(mk("b","Tirando filhote para cópia ("+prio.length+")"));prio.forEach(function(e){el.appendChild(linha(e))})}
+  var grupos={};falta.forEach(function(e){var sp=e.sp||"Sem espécie";(grupos[sp]=grupos[sp]||[]).push(e)});
+  Object.keys(grupos).sort().forEach(function(sp){var det=document.createElement("details");
+    var sum=document.createElement("summary");sum.textContent=sp+" ("+grupos[sp].length+")";sum.style.cursor="pointer";sum.style.fontWeight="700";
+    det.appendChild(sum);grupos[sp].forEach(function(e){det.appendChild(linha(e))});el.appendChild(det)});
   el.appendChild(mk("b","Nos três lugares ("+ok.length+")"));ok.forEach(function(e){el.appendChild(linha(e))});
   ["venda","filhote","cor"].forEach(function(t){var lst=Object.keys(by).map(function(k){return by[k]}).filter(function(e){return e.t===t});
     if(lst.length){el.appendChild(mk("b",(t==="venda"?"Para vender":t==="filhote"?"Filhotes crescendo":"Cores / coleção")+" ("+lst.length+")"));lst.forEach(function(e){el.appendChild(linha(e))})}});
@@ -1331,7 +1340,7 @@ function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!
 /* Estoque inteiro num servidor: ?tidepup_estoque=5877 marca toda a biblioteca nesse cofre */
 (function(){try{var q=new URLSearchParams(location.search);var srv=q.get("tidepup_estoque");if(!srv)return;
   setTimeout(function(){try{var lib=(window.AS&&AS.lib)||[];var n=0;
-    lib.forEach(function(c){ondeSet(c,srv+" Extinction","");var nome=c[1]||"";if(nome&&typeof COF!=="undefined"&&!COF.some(function(y){return y.n===nome&&y.v===srv})){COF.push({t:"dino",v:srv,n:nome,l:srv});n++}});
+    lib.forEach(function(c){ondeSet(c,srv+" Extinction","");var nome=c[1]||"",sp=(AS.sp&&AS.sp[c[0]])||"";if(nome&&typeof COF!=="undefined"){var ex=COF.filter(function(y){return y.n===nome&&y.v===srv})[0];if(ex){if(sp)ex.sp=sp}else{COF.push({t:"dino",v:srv,n:nome,l:srv,sp:sp});n++}}});
     var bebes=0;try{(typeof R!=="undefined"?R:[]).forEach(function(r){var nome=(r.l||r.n||"").trim();if(!nome||typeof COF==="undefined")return;var ex=COF.filter(function(y){return y.n===nome&&y.v===srv})[0];if(ex){ex.t="filhote";ex.l=srv+" criação"}else{COF.push({t:"filhote",v:srv,n:nome,l:srv+" criação"})}bebes++})}catch(e){}
     if(typeof cofSave==="function")cofSave();if(typeof cofRender==="function")cofRender();
     ring("Cofres","Estoque da biblioteca marcado no "+srv+": "+lib.length+" dinos",true)}catch(e){}},3500);
