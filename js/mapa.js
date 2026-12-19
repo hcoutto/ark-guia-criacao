@@ -116,6 +116,21 @@ function draw(reset){
     var ti=se("title");ti.textContent=p[3]+" ("+cc(p)+")";cir.appendChild(ti);s.appendChild(cir);
     if(hb.indexOf(p)>=0)s.appendChild(se("circle",{cx:p[1],cy:p[0],r:R+0.9*k,fill:"none",stroke:"#9d4edd","stroke-width":0.6*k}));
     if(p===SEL){var ring=se("circle",{cx:p[1],cy:p[0],r:R+1.2*k,fill:"none",stroke:"#e63946","stroke-width":0.5*k});s.appendChild(ring)}});
+
+  // bases marcadas pelo Tidepup (Vigia de bases): pinos no mapa
+  try{
+    var vg=JSON.parse(localStorage.getItem("arkVigia")||"[]");
+    vg.forEach(function(b){
+      var lat=parseFloat(b.lat||b.la), lon=parseFloat(b.lon||b.lo);
+      if(isNaN(lat)||isNaN(lon))return;
+      var nome=(b.nome||b.name||b.tribo||b.owner||"Base")+" · "+(b.servidor||b.server||b.s||"");
+      var pin=se("circle",{cx:lon,cy:lat,r:2.2*k,fill:"#e63946",stroke:"#fff","stroke-width":0.5*k,style:"cursor:pointer"});
+      var ti2=se("title");ti2.textContent="🏠 "+nome+" (Lat "+lat.toFixed(1)+", Lon "+lon.toFixed(1)+")";pin.appendChild(ti2);
+      pin.__p=[lat,lon,"base","🏠 "+nome,"Base marcada pelo Tidepup",0];
+      s.appendChild(pin);
+      var tx2=se("text",{x:lon+2.6*k,y:lat+0.8*k,"font-size":2.4*k,fill:"#e63946","font-weight":700});tx2.textContent="🏠";s.appendChild(tx2);
+    });
+  }catch(e){}
   // melhores pontos
   U.best.innerHTML="";var _det=el("details");_det.appendChild(el("summary","Melhores pontos de farm, elemento e drops (toque para abrir)","cursor:pointer;font-weight:700;padding:8px 0"));U.best.appendChild(_det);var _bestAlvo=U.best;U.best=_det;
   var bt={};MP.p.forEach(function(p){if(p[5])(bt[p[2]]=bt[p[2]]||[]).push(p)});
