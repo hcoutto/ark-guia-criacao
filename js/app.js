@@ -642,15 +642,18 @@ function pronRender(){var el=g("prls");if(!el)return;el.innerHTML="";var ks=Obje
   /* varios bebes de uma vez: &b=<JSON [{n,l,mat,care,ip},...]>; sem &b usa os parametros simples n,l,mat,care,ip */
   var lista=[];try{if(q.get("b"))lista=JSON.parse(q.get("b"))}catch(e){}
   if(!lista.length)lista=[{n:q.get("n"),l:q.get("l"),mat:q.get("mat"),care:q.get("care"),ip:q.get("ip")}];
-  var nomes=[],k=0;
+  var nomes=[],k=0,falhas=[],nz=function(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"")};
   lista.forEach(function(it){
   var nome=String(it.n||"").trim(),l=L.filter(function(x){return x.n.toLowerCase()===nome.toLowerCase()})[0]
+    ||L.filter(function(x){return nz(x.n)===nz(nome)})[0]
     ||L.filter(function(x){return x.n.toLowerCase().indexOf(nome.toLowerCase())>=0||nome.toLowerCase().indexOf(x.n.toLowerCase())>=0}).sort(function(a,b){return a.n.length-b.n.length})[0];
+  if(nome&&(!l||l.u))falhas.push(nome+(l?" (tempo não publicado)":" (não está na lista)"));
   if(!nome||!l||l.u)return;var mat=parseFloat(String(it.mat||"").replace(",",".")),care=+it.care||0,ip=parseFloat(it.ip||"")||0,lab=String(it.l||"");
   var ex=R.filter(function(r){return r.n===l.n&&(r.l||"")===lab})[0];
   if(ex){sync(ex);if(care>0)ex.rem=care*1000;if(mat>=0&&mat<=100)ex.accM=mat/100*ex.T1*60000;if(ip>0)ex.ip=Math.min(100,ip);ex.run=true;ex.last=Date.now()}
   else R.push({v:2,id:Date.now()+(k++),n:l.n,l:lab,T1:l.t,accM:(mat>=0&&mat<=100?mat/100*l.t*60000:0),rem:(care>0?care*1000:eff(Date.now()).iv*60000),last:Date.now(),run:true,done:0,ip:Math.min(100,ip),ivc:null});
   nomes.push((lab?lab+" · ":"")+l.n)});
+  if(falhas.length)setTimeout(function(){try{ring("Tidepup: não consegui adicionar",falhas.join(", ")+". Cadastre em “Adicionar dino novo” (com o tempo de maturação) e mande de novo.",true)}catch(e){}},1200);
   if(!nomes.length)return;
   sr();rb();rt();setTimeout(function(){try{ring("Criação","Tidepup mandou vigiar "+nomes.length+" bebê(s): "+nomes.slice(0,3).join(", ")+(nomes.length>3?"…":""),true);var els=document.querySelectorAll("#rls .dl");if(els.length)els[els.length-1].scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}},800);
   history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
