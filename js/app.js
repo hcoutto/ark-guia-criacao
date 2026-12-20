@@ -489,7 +489,11 @@ function ccvMin(){return CCV[0]*60+CCV[1]+CCV[2]/60}
 g("clk5").onclick=function(){CCV=[5,0,0];CCK.render(CCV)};g("clk8").onclick=function(){CCV=[8,0,0];CCK.render(CCV)};g("clkx").onclick=function(){CCV=[0,0,0];CCK.render(CCV)};
 
 var R=[];try{R=JSON.parse(localStorage.getItem("arkRaise")||"[]")}catch(e){}
-function sr(){try{localStorage.setItem("arkRaise",JSON.stringify(R))}catch(e){}}
+var RKN={};R.forEach(function(r){RKN[r.id]=1});
+/* varias abas abertas: traz para esta aba os bebes que outra aba criou (nao conhecidos aqui), para nao sobrescrever a lista */
+function rmerge(){var add=0;try{(JSON.parse(localStorage.getItem("arkRaise")||"[]")||[]).forEach(function(x){if(x&&x.id!=null&&!RKN[x.id]){RKN[x.id]=1;R.push(x);add++}})}catch(e){}R.forEach(function(r){RKN[r.id]=1});return add}
+function sr(){rmerge();try{localStorage.setItem("arkRaise",JSON.stringify(R))}catch(e){}}
+window.addEventListener("storage",function(e){if(e.key==="arkRaise"&&rmerge()){try{rb();rt()}catch(x){}}});
 R.forEach(function(r){if(r.v===2&&r.ivc>0&&r.ivc<20)r.ivc=null});
 R.forEach(function(r){
   if(r.v===2)return;var now=Date.now(),A=(r.acc||0)+(r.run?now-r.at:0);
