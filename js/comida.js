@@ -105,9 +105,9 @@
       res.appendChild(hf<=p?row("Alimentar na mão","pode parar agora","um inventário cheio já aguenta até juvenil","ok"):row("Alimentar na mão até",(Math.round(hf*1000)/10).toLocaleString("pt-BR")+"%","daqui a "+dur((hf-p)*T)+"; depois disso um inventário cheio aguenta até juvenil","warn"))}
     box.appendChild(res);
     /* comida por dia, a partir do nascimento */
-    var dw=el("div",null,"rcwrap"),tb=el("table",null,"rctb"),hr=el("tr");["Dia","Comida","Itens"].forEach(function(h){hr.appendChild(el("th",h))});tb.appendChild(hr);
-    var day=1,cd=Math.floor(t/86400)+1,lf=1+(+CC.loss||0)/100;while(day<=30){var a=(day-1)*86400,fp=m.pts(a,day*86400);if(fp<=0)break;var tr=el("tr");if(day===cd&&p<1)tr.className="rctot";
-      tr.appendChild(el("td",day===cd&&p<1?day+" (agora)":String(day)));tr.appendChild(el("td",nf(fp*lf)));tr.appendChild(el("td",nf(Math.ceil(fp*lf/per))));tb.appendChild(tr);day++}
+    var dw=el("div",null,"rcwrap"),tb=el("table",null,"rctb"),hr=el("tr");["Dia","Comida (itens)","Pilhas de "+F[1]].forEach(function(h){hr.appendChild(el("th",h))});tb.appendChild(hr);
+    var day=1,cd=Math.floor(t/86400)+1,lf=1+(+CC.loss||0)/100,cum=0;while(day<=30){var a=(day-1)*86400,fp=m.pts(a,day*86400);if(fp<=0)break;var tr=el("tr");if(day===cd&&p<1)tr.className="rctot";
+      var nc=Math.ceil((cum+fp)*lf/per),it=nc-Math.ceil(cum*lf/per);cum+=fp;tr.appendChild(el("td",day===cd&&p<1?day+" (agora)":String(day)));tr.appendChild(el("td",nf(it)));tr.appendChild(el("td",nf(Math.ceil(it/F[1]))));tb.appendChild(tr);day++}
     dw.appendChild(tb);var dh=el("div",null,"rctop");dh.appendChild(el("b","Comida por dia (desde o nascimento)"));dh.appendChild(fld("Perda extra (%)",nin(CC.loss||0,1,0,500,function(x){CC.loss=x;ccSv();ccDraw()})));box.appendChild(dh);box.appendChild(dw);
     ccTrough(box,R)}
   function ccTrough(box,R){var w=el("div",null,"cmp");w.appendChild(el("b","🪣 Cocho: quanto tempo dura"));
