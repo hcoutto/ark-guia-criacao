@@ -82,8 +82,9 @@
   function ccDraw(){var box=document.getElementById("ccw");if(!box)return;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando…"));return}
     var R=rates(),NM=names(),m=crt(CC.n,R);
     var top=el("div",null,"rctop");
-    var di=el("input");di.setAttribute("list","ccdl");di.value=CC.n;di.placeholder="Dino";di.autocomplete="off";var dl=el("datalist");dl.id="ccdl";NM.forEach(function(x){var o=el("option");o.value=x;dl.appendChild(o)});
-    di.onchange=function(){CC.n=di.value;CC.fd="";CC.wt=0;ccSv();ccDraw()};top.appendChild(fld("Dino",di));top.appendChild(dl);
+    var di=el("input");di.value=CC.n;di.placeholder="Digite o nome do dino";di.autocomplete="off";
+    di.onchange=function(){CC.n=di.value;CC.fd="";CC.wt=0;ccSv();ccDraw()};top.appendChild(fld("Dino",di));
+    if(window.arkDinoBusca)arkDinoBusca(di,NM);
     if(m){var ls=CD.l[m.c[0]]||["Carne crua"];if(ls.indexOf(CC.fd)<0)CC.fd=ls[0];var fsel=el("select");ls.forEach(function(f){var o=el("option",f);o.value=f;fsel.appendChild(o)});fsel.value=CC.fd;fsel.onchange=function(){CC.fd=fsel.value;ccSv();ccDraw()};top.appendChild(fld("Comida",fsel))}
     top.appendChild(fld("Maturação agora (%)",nin(CC.p,0.1,0,100,function(x){CC.p=x;ccSv();ccDraw()})));
     if(m)top.appendChild(fld("Peso de adulto",nin(Math.round(+CC.wt||m.c[3]),1,1,null,function(x){CC.wt=x;ccSv();ccDraw()})));
