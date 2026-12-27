@@ -175,19 +175,19 @@ if(g("vgadd"))g("vgadd").onclick=function(){var V=function(i){var e=g(i);return 
   window.vgClear=function(){B.forEach(function(b){b.value=""});H.value="";upd()}})();
 
 /* Estoque de recursos das dedicadas (Tidepup): ?tidepup_estoque_rec=1&r=Metal&q=12345&srv=5877 */
-var EST={};try{EST=JSON.parse(localStorage.getItem("arkEstoqueRec")||"{}")}catch(e){EST={}}
+var EST={};try{EST=JSON.parse(localStorage.getItem("arkEstoqueRec")||"{}");if(!EST||typeof EST!=="object"||Array.isArray(EST))EST={}}catch(e){EST={}}
 function estSave(){try{localStorage.setItem("arkEstoqueRec",JSON.stringify(EST))}catch(e){}}
 function estRender(){var el=document.getElementById("estlist");if(!el)return;var ks=Object.keys(EST);
   if(!ks.length){el.innerHTML="<small style='color:var(--mut)'>Nada lido ainda. Abra uma dedicada no jogo e aperte Alt+Espaço.</small>";return}
   ks.sort(function(a,b){return EST[a].q-EST[b].q});
   var ICONES={"Metal Ingot": "🪙", "Metal": "⛏️", "Element": "✨", "Element Dust": "🌫️", "Black Pearl": "⚫", "Crystal": "💎", "Obsidian": "🖤", "Polymer": "🧴", "Organic Polymer": "🦑", "Cementing Paste": "🧱", "Silica Pearls": "🤍", "Oil": "🛢️", "Gasoline": "⛽", "Electronics": "🔌", "Sparkpowder": "💥", "Gunpowder": "🧨", "Charcoal": "⚫", "Stone": "🪨", "Wood": "🪵", "Thatch": "🌾", "Fiber": "🧵", "Hide": "🐄", "Chitin": "🦂", "Keratin": "🦏", "Pelt": "🧥", "Flint": "🔥", "Sand": "🏖️", "Clay": "🏺", "Sulfur": "🟡", "Rare Flower": "🌸", "Rare Mushroom": "🍄", "Sap": "🍯", "Ambergris": "🐋", "Blue Gem": "🔵", "Red Gem": "🔴", "Green Gem": "🟢"};el.innerHTML=ks.map(function(k){var e=EST[k],baixo=e.q<5000;
-    return "<div style='padding:6px 0;border-bottom:1px solid var(--bd);font-size:.92rem'>"+(baixo?"⚠️ ":"")+"<img src=\"https://ark.wiki.gg/images/"+k.replace(/ /g,"_")+".png\" alt=\"\" style=\"width:28px;height:28px;vertical-align:middle;object-fit:contain\" onerror=\"this.outerHTML='📦'\"> <b>"+k+"</b> — "+e.q.toLocaleString("pt-BR")+(e.srv?" · "+e.srv:"")+(baixo?" <small style='color:var(--mut)'>(farm sugerido)</small>":"")+"</div>"}).join("")}
+    return "<div style='padding:6px 0;border-bottom:1px solid var(--bd);font-size:.92rem'>"+(baixo?"⚠️ ":"")+"<img src=\"https://ark.wiki.gg/images/"+encodeURIComponent(k.replace(/ /g,"_"))+".png\" alt=\"\" loading=\"lazy\" style=\"width:28px;height:28px;vertical-align:middle;object-fit:contain\"> <b>"+arkEsc(k)+"</b> — "+(+e.q||0).toLocaleString("pt-BR")+(e.srv?" · "+arkEsc(e.srv):"")+(baixo?" <small style='color:var(--mut)'>(farm sugerido)</small>":"")+"</div>"}).join("")}
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_estoque_rec")==="1"){
   var r=q.get("r"),n=parseInt(q.get("q")||"0",10);
-  if(r){EST[r]={q:isNaN(n)?0:n,srv:q.get("srv")||"",t:Date.now()};estSave()}
+  if(r&&r.length<=60&&!/^(__proto__|constructor|prototype)$/.test(r)){EST[r]={q:isNaN(n)?0:Math.max(0,n),srv:String(q.get("srv")||"").slice(0,30),t:Date.now()};estSave()}
   history.replaceState(null,"",location.pathname);
 }}catch(e){}})();
-setTimeout(estRender,800);setInterval(estRender,5000);
+setTimeout(estRender,800);setInterval(function(){if(!document.hidden)estRender()},5000);
 (function(){var b=document.getElementById("estzero");if(b)b.onclick=function(){if(confirm("Zerar todo o estoque de recursos?")){EST={};estSave();estRender()}}})();
 
 /* Estoque pelo arquivo do Tidepup (igual Smart Breeding): site le o arquivo conectado */
@@ -638,7 +638,7 @@ function pronRender(){var el=g("prls");if(!el)return;el.innerHTML="";var ks=Obje
 /* Tidepup conta prontos: ?tidepup_prontos=1&especie=Rex&conta=may&qtd=71 */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_prontos")!=="1")return;
   var esp=q.get("especie")||"",conta=q.get("conta")==="maya"?"maya":"may",qtd=parseInt(q.get("qtd")||"0",10)||0;
-  if(esp){PRON[esp]=PRON[esp]||{};PRON[esp][conta]=q.get("add")==="1"?(PRON[esp][conta]||0)+qtd:qtd;pronSave();setTimeout(pronRender,600)}
+  if(esp&&esp.length<=60&&!/^(__proto__|constructor|prototype)$/.test(esp)){PRON[esp]=PRON[esp]||{};PRON[esp][conta]=q.get("add")==="1"?(PRON[esp][conta]||0)+qtd:qtd;pronSave();setTimeout(pronRender,600)}
   history.replaceState(null,"",location.pathname+location.hash)}catch(e){}})();
 /* Tidepup registra no cofre: ?tidepup_cofre=1&nome=...&cofre=6040&local=...&tipo=dino */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_cofre")!=="1")return;
@@ -652,7 +652,7 @@ function pronRender(){var el=g("prls");if(!el)return;el.innerHTML="";var ks=Obje
   var lista=[];try{if(q.get("b"))lista=JSON.parse(q.get("b"))}catch(e){}
   if(!lista.length)lista=[{n:q.get("n"),l:q.get("l"),mat:q.get("mat"),care:q.get("care"),ip:q.get("ip")}];
   var nomes=[],k=0,falhas=[],nz=function(t){return String(t||"").toLowerCase().replace(/[^a-z0-9]/g,"")};
-  lista.forEach(function(it){
+  lista.slice(0,60).forEach(function(it){
   var nome=String(it.n||"").trim(),l=L.filter(function(x){return x.n.toLowerCase()===nome.toLowerCase()})[0]
     ||L.filter(function(x){return nz(x.n)===nz(nome)})[0]
     ||L.filter(function(x){return x.n.toLowerCase().indexOf(nome.toLowerCase())>=0||nome.toLowerCase().indexOf(x.n.toLowerCase())>=0}).sort(function(a,b){return a.n.length-b.n.length})[0];
@@ -748,8 +748,8 @@ function ldt(t){return new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"
 function ljNums(t){
   if(typeof ASB_COL==="undefined")return [];
   t=String(t||"").replace(/\b(?:lvl|lv|level|n[ií]vel)\s*\.?\s*\d+/gi," ").replace(/\d+\s*(?:lvl|lv|level)\b/gi," ");
-  var out=[],m,re=/(?<![\w.,])(\d{1,3})(?![\w.,%])/g;
-  while((m=re.exec(t))){var n=+m[1];if(n>=1&&n<=254&&ASB_COL[n]&&out.indexOf(n)<0)out.push(n)}
+  var out=[],m,re=/(^|[^\w.,])(\d{1,3})(?![\w.,%])/g;
+  while((m=re.exec(t))){var n=+m[2];if(n>=1&&n<=254&&ASB_COL[n]&&out.indexOf(n)<0)out.push(n)}
   return out
 }
 function ljSpecies(t){
@@ -763,15 +763,15 @@ function ljSpecies(t){
   return best
 }
 var LJSN={0:"Vida",1:"Estamina",3:"Oxigênio",4:"Comida",7:"Peso",8:"Dano",9:"Velocidade"};
-function ljStats(t){var st={},sx=0,re=/(?<![A-Za-zÀ-ú])(hp|vida|health|stam|stamina|st|ox|oxy|oxig[eê]nio|food|fo|comida|weight|peso|we|dmg|dano|damage|dm|speed|sp|vel|h|s|w|d)\s*[:=]?\s*(\d{1,3})(?!\d)/gi,
+function ljStats(t){var st={},sx=0,re=/(^|[^A-Za-zÀ-ú])(hp|vida|health|stam|stamina|st|ox|oxy|oxig[eê]nio|food|fo|comida|weight|peso|we|dmg|dano|damage|dm|speed|sp|vel|h|s|w|d)\s*[:=]?\s*(\d{1,3})(?!\d)/gi,
   map={hp:0,vida:0,health:0,h:0,stam:1,stamina:1,st:1,s:1,ox:3,oxy:3,"oxigênio":3,oxigenio:3,food:4,fo:4,comida:4,weight:7,peso:7,we:7,w:7,dmg:8,dano:8,damage:8,dm:8,d:8,speed:9,sp:9,vel:9};
-  var clean=String(t||"").replace(re,function(m,k,v){var i=map[k.toLowerCase()];if(i==null)return m;st[i]=Math.max(st[i]||0,+v);return" "});
-  if(/(?<![A-Za-zÀ-ú])(f|fêmea|femea|female)(?![A-Za-zÀ-ú])/i.test(clean))sx=2;else if(/(?<![A-Za-zÀ-ú])(m|macho|male)(?![A-Za-zÀ-ú])/i.test(clean))sx=1;if(/casal/i.test(clean))sx=0;
+  var clean=String(t||"").replace(re,function(m,pre,k,v){var i=map[k.toLowerCase()];if(i==null)return m;st[i]=Math.max(st[i]||0,+v);return pre+" "});
+  if(/(^|[^A-Za-zÀ-ú])(f|fêmea|femea|female)(?![A-Za-zÀ-ú])/i.test(clean))sx=2;else if(/(^|[^A-Za-zÀ-ú])(m|macho|male)(?![A-Za-zÀ-ú])/i.test(clean))sx=1;if(/casal/i.test(clean))sx=0;
   return{st:st,clean:clean,sx:sx}}
 /* cores da loja na ordem das regiões 0-5 (sem tirar repetidas); 1 número só = dino sólido nessa cor */
 function ljSlots(t){if(typeof ASB_COL==="undefined")return null;
   t=String(t||"").replace(/\b(?:lvl|lv|level|n[ií]vel)\s*\.?\s*\d+/gi," ").replace(/\d+\s*(?:lvl|lv|level)\b/gi," ");
-  var out=[],m,re=/(?<![\w.,])(\d{1,3})(?![\w.,%])/g;while((m=re.exec(t))){var n=+m[1];if(n>=0&&n<=255&&(ASB_COL[n]||n===0))out.push(n)}
+  var out=[],m,re=/(^|[^\w.,])(\d{1,3})(?![\w.,%])/g;while((m=re.exec(t))){var n=+m[2];if(n>=0&&n<=255&&(ASB_COL[n]||n===0))out.push(n)}
   if(out.length>=6)return{s:out.slice(0,6),k:"6"};if(out.length===1)return{s:[out[0],out[0],out[0],out[0],out[0],out[0]],k:"1"};if(out.length)return{s:out,k:"p"};return null}
 var LJST=[0,1,3,4,7,8,9];
 /* compara a loja dino com dino: mesma espécie e mesmo build (status com pontos), depois a combinação dos 6 slots de cor */
@@ -1394,7 +1394,7 @@ function ondeTxt(c){var o=ondeGet(c);return o?[o.f,o.b].filter(Boolean).join(" �
 function ondeSet(c,b,f){var k=ondeKey(c);b=String(b||"").trim().slice(0,60);if(!b&&!f)delete ONDE[k];else ONDE[k]={b:b,f:f||""};try{localStorage.setItem("arkOnde",JSON.stringify(ONDE))}catch(e){}try{window.bibDraw&&window.bibDraw()}catch(e){}}
 /* Tidepup registra onde o dino esta: ?tidepup_onde=1&nome=45.F&base=6040 Astraeos&faixa=Criacao */
 (function(){try{var q=new URLSearchParams(location.search);if(q.get("tidepup_onde")!=="1")return;
-  var nome=(q.get("nome")||"").trim().toLowerCase(),base=q.get("base")||"",faixa=q.get("faixa")||"";
+  var nome=(q.get("nome")||"").trim().toLowerCase(),base=q.get("base")||"",faixa=q.get("faixa")||"";if(nome.length<2)return;
   setTimeout(function(){try{var cs=(window.AS&&AS.lib||[]).filter(function(c){return (c[1]||"").toLowerCase().indexOf(nome)>=0});
     if(cs.length){cs.forEach(function(c){ondeSet(c,base,faixa)});ring("Onde está","Tidepup registrou "+cs.length+" dino(s) em "+base,true)}
     else ring("Onde está","Não achei esse dino na biblioteca para registrar o local",true)}catch(e){}},2500);
@@ -1824,7 +1824,7 @@ rsRender();
   function run(){touch();if(busy)return;var L=[DB,SP].filter(function(b){try{return b.on()}catch(e){return false}});if(!L.length)return;busy=true;
     var chain=Promise.resolve();
     L.forEach(function(b){var el=b.name==="db"?"sbst":"spst";chain=chain.then(function(){st(el,"Sincronizando…");return b.list().then(function(rem){var m=merge(rem);if(m.applied)changed=true;var n=Object.keys(m.push).length;return(n?b.put(rem,m.push):Promise.resolve()).then(function(){st(el,"Sincronizado às "+new Date().toLocaleTimeString("pt-BR").slice(0,5)+(m.applied?" · "+m.applied+" item(ns) recebido(s)":"")+(n?" · "+n+" enviado(s)":""))})})},function(e){st(el,"Erro: "+(e&&e.message||e))}).catch(function(e){st(el,"Erro: "+(e&&e.message||e))})});
-    chain.then(function(){busy=false;if(changed){var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing){location.reload();return}banner()}first=false})}
+    chain.then(function(){busy=false;window.__syncFrozen=false;if(changed){changed=false;var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(!typing){location.reload();return}banner()}first=false})}
   window.__syncHook=function(){clearTimeout(timer);timer=setTimeout(run,4000)};
   window.syncNow=run;
   function bind(id,prop,chk){var e=g(id);if(!e)return;if(chk)e.checked=!!cfg[prop];else e.value=cfg[prop]||"";e.onchange=function(){if(prop==="l"&&cfg.lp&&this.value.trim()&&this.value.trim().toLowerCase()!==String(cfg.lp).toLowerCase()&&Object.keys(gB()).length){this.value=cfg.l||cfg.lp;st("spst","Este aparelho está com os dados da conta "+cfg.lp+". Para entrar com outro login, toque em Sair da conta primeiro; assim os dados de cada um ficam separados.");return}cfg[prop]=chk?this.checked:(prop==="p"?this.value:this.value.trim());if(prop==="l"||prop==="p"){var sec=(cfg.l&&cfg.p&&cfg.p.length>=8)?cfg.l.toLowerCase()+"|"+cfg.p:"";if(sec){lock(sec);return}cfg.c="";cfg.d=null;st("spst",cfg.p&&cfg.p.length<8?"A senha precisa ter 8 ou mais caracteres.":"Informe login e senha.")}sc();if(chk||prop==="l"||prop==="p")run()}}

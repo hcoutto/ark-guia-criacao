@@ -14,7 +14,7 @@ function hexOf(id){var c=typeof ASB_COL!=="undefined"&&ASB_COL[id];return c?c[1]
 function nameOf(id){var c=typeof ASB_COL!=="undefined"&&ASB_COL[id];return c?c[0]:"cor "+id}
 function txc(h){var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return(r*299+g*587+b*114)/1000>140?"#000":"#fff"}
 function loadSpd(){if(SPD)return Promise.resolve(SPD);if(SPL)return SPL;
-  SPL=fetch("js/spdata.json?v=2.6.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){SPD=d;return d}).catch(function(){SPL=null;return null});return SPL}
+  SPL=fetch("js/spdata.json?v=2.6.1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){SPD=d;return d}).catch(function(){SPL=null;return null});return SPL}
 function spInfo(c){if(!SPD)return null;var k=AS.bp&&AS.bp[c[0]];if(k&&SPD[k])return SPD[k];var n=String(AS.sp[c[0]]||"").toLowerCase(),best=null;
   Object.keys(SPD).forEach(function(x){var s=SPD[x];if(String(s.n).toLowerCase()===n&&(!best||x.length<best.k.length))best={k:x,s:s}});return best?best.s:null}
 function mult(s){var m=(AS.m&&AS.m.s)||DEF_MULT,r=m[s];return r&&r.length===4?r:[1,1,1,1]}

@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.6.0">
-<script src="js/core.js?v=2.6.0"></script>
+<link rel="stylesheet" href="css/app.css?v=2.6.1">
+<script src="js/core.js?v=2.6.1"></script>
 </head>
 <body>
 <main>
@@ -28,7 +28,7 @@
 <script>
 (function(){function conta(){try{var cof=JSON.parse(localStorage.getItem("arkCofres")||"[]");var pron=JSON.parse(localStorage.getItem("arkProntos")||"{}");var raise=JSON.parse(localStorage.getItem("arkRaise")||"[]");
 function n(srv){return cof.filter(function(x){return String(x.cofre||x.srv||x.server||"").indexOf(srv)>=0}).length}
-var prontos=0;Object.keys(pron).forEach(function(k){prontos+=(pron[k].may||0)+(pron[k].maya||0)});
+var prontos=0;Object.keys(pron).forEach(function(k){prontos+=(+pron[k].may||0)+(+pron[k].maya||0)});
 var itens=[["5877 Extinction",n("5877")],["6040 Astraeos",n("6040")],["Prontos May+Maya",prontos],["Filhotes crescendo",raise.length]];
 document.getElementById("dash2").innerHTML=itens.map(function(i){return '<div class="kpi"><div class="n">'+i[1]+'</div><div class="l">'+i[0]+'</div></div>'}).join("")}catch(e){}}
 window.addEventListener("load",function(){conta();setInterval(function(){if(!document.hidden)conta()},5000)})})();
@@ -387,17 +387,17 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.6.0"></script>
-<script src="js/app.js?v=2.6.0"></script>
-<script src="js/ficha.js?v=2.6.0"></script>
-<script src="js/busca-dino.js?v=2.6.0"></script>
-<script src="js/comida.js?v=2.6.0"></script>
-<script src="js/taxas.js?v=2.6.0"></script>
-<script src="js/receitas.js?v=2.6.0"></script>
-<script src="js/itens.js?v=2.6.0"></script>
-<script src="js/obra.js?v=2.6.0"></script>
-<script src="js/mapa.js?v=2.6.0"></script>
-<script src="js/tidepup.js?v=2.6.0"></script>
+<script src="js/data.js?v=2.6.1"></script>
+<script src="js/app.js?v=2.6.1"></script>
+<script src="js/ficha.js?v=2.6.1"></script>
+<script src="js/busca-dino.js?v=2.6.1"></script>
+<script src="js/comida.js?v=2.6.1"></script>
+<script src="js/taxas.js?v=2.6.1"></script>
+<script src="js/receitas.js?v=2.6.1"></script>
+<script src="js/itens.js?v=2.6.1"></script>
+<script src="js/obra.js?v=2.6.1"></script>
+<script src="js/mapa.js?v=2.6.1"></script>
+<script src="js/tidepup.js?v=2.6.1"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
