@@ -25,7 +25,7 @@
     var r=o&&o.v,boost=r&&((r.tam&&r.tam>1.01)||Math.abs(r.mat-1)>.01);
     var base={std:1,smalltribes:2.5,arkpocalypse:3}[k[0]];if(r&&k[0]!=="std")boost=r.tam>base+.01;
     var h='<div class="txh"><span class="txd'+(boost?" on":"")+'"></span><b>'+k[1]+'</b>'+(r?'<span class="txb'+(boost?" on":"")+'">'+(boost?"IMPULSIONADO":"NORMAL")+'</span>':"")+(o&&o.L?'<small>'+since(o.L)+'</small>':"")+'</div>';
-    if(!r){c.innerHTML=h+'<small>'+(o&&o.err?"Não consegui ler agora: "+o.err:"Lendo…")+'</small>';return c}
+    if(!r){c.innerHTML=h+'<small>'+(o&&o.err?"Não consegui ler agora: "+arkEsc(o.err):"Lendo…")+'</small>';return c}
     var it=[["Domesticação",r.tam],["Colheita",r.har],["XP",r.xp],["Maturação",r.mat],["Chocar ovo",r.hat],["Intervalo de acasalamento",r.mi],["Intervalo de carinho",r.cud],["Imprint",r.imp]];
     h+='<div class="txg">'+it.map(function(i){var low=/Intervalo/.test(i[0]);return '<div><span class="txn'+(i[1]!=null&&(low?i[1]<.99:i[1]>1.01)?" up":"")+'">'+f(i[1])+'</span><small>'+i[0]+'</small></div>'}).join("")+'</div>';
     var D=days(o.L||[],r.tam),mx=Math.max.apply(null,D.map(function(x){return x[1]||1}).concat([1]));

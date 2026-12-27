@@ -10,8 +10,8 @@
   function nf(v){return Math.round(v).toLocaleString("pt-BR")}
   function ico(file,fb,c){var s=el("span",fb,c);if(!file)return s;var i=new Image();i.alt="";i.decoding="async";i.onload=function(){s.textContent="";s.appendChild(i);s.classList.add("img")};i.src="https://ark.wiki.gg/images/thumb/"+file+"/60px-"+file;return s}
   function im(p){return p.im||p.en.replace(/ /g,"_")+".png"}
-  function num(lb,k,min,help){var w=el("label",null,"obf");w.appendChild(el("small",lb));var i=el("input");i.type="number";i.min=String(min||0);i.value=S[k];i.onchange=function(){S[k]=Math.max(min||0,Math.floor(+i.value||0));sv();draw()};w.appendChild(i);if(help)w.appendChild(el("em",help));return w}
-  function seg(lb,k,ops){var w=el("div",null,"obf");w.appendChild(el("small",lb));var g=el("div",null,"rcseg");ops.forEach(function(o){var b=el("button",o[1],S[k]===o[0]?"on":"");b.onclick=function(){S[k]=o[0];sv();draw()};g.appendChild(b)});w.appendChild(g);return w}
+  function num(lb,k,min,help){var w=el("label",null,"obf");w.appendChild(el("small",lb));var i=el("input");i.type="number";i.min=String(min||0);i.inputMode="numeric";i.value=S[k];i.onchange=function(){S[k]=Math.max(min||0,Math.floor(+i.value||0));sv();draw()};w.appendChild(i);if(help)w.appendChild(el("em",help));return w}
+  function seg(lb,k,ops){var w=el("div",null,"obf");w.appendChild(el("small",lb));var g=el("div",null,"rcseg");ops.forEach(function(o){var b=el("button",o[1],S[k]===o[0]?"on":"");b.type="button";b.setAttribute("aria-pressed",S[k]===o[0]?"true":"false");b.onclick=function(){S[k]=o[0];sv();draw()};g.appendChild(b)});w.appendChild(g);return w}
   function calc(){var M=D.d[S.m],P=2*(S.w+S.l),F=S.f,pcs={};
     function add(k,n){if(n>0&&M[k])pcs[k]=(pcs[k]||0)+n}
     add("Foundation",S.w*S.l);add("Ceiling",S.w*S.l*S.c);
@@ -36,7 +36,7 @@
     dr.appendChild(el("small","Cada porta ocupa 1 parede; o portão de dino, 2 de largura por 3 de altura; o Behemoth, 8 por 8.","obhint"));box.appendChild(dr);
     var r=calc();
     var ex=el("div",null,"obx");ex.appendChild(el("b","Outras estruturas"));
-    S.x.forEach(function(x,j){var p=r.M[x[0]];if(!p)return;var row=el("div",null,"obxr");row.appendChild(ico(im(p),"▫","itii"));row.appendChild(el("span",p.n));var i=el("input");i.type="number";i.min="1";i.value=x[1];i.onchange=function(){x[1]=Math.max(1,Math.floor(+i.value||1));sv();draw()};row.appendChild(i);var rm=el("button","✕","rcx");rm.onclick=function(){S.x.splice(j,1);sv();draw()};row.appendChild(rm);ex.appendChild(row)});
+    S.x.forEach(function(x,j){var p=r.M[x[0]];if(!p)return;var row=el("div",null,"obxr");row.appendChild(ico(im(p),"▫","itii"));row.appendChild(el("span",p.n));var i=el("input");i.type="number";i.min="1";i.value=x[1];i.onchange=function(){x[1]=Math.max(1,Math.floor(+i.value||1));sv();draw()};row.appendChild(i);var rm=el("button","✕","rcx");rm.type="button";rm.setAttribute("aria-label","Tirar "+p.n+" da conta");rm.title="Tirar da conta";rm.onclick=function(){S.x.splice(j,1);sv();draw()};row.appendChild(rm);ex.appendChild(row)});
     var sel=el("select");var o0=el("option","+ Adicionar estrutura");o0.value="";sel.appendChild(o0);Object.keys(r.M).sort(function(a,b){return r.M[a].n<r.M[b].n?-1:1}).forEach(function(k){var o=el("option",r.M[k].n);o.value=k;sel.appendChild(o)});
     sel.onchange=function(){if(!sel.value)return;var f=S.x.filter(function(x){return x[0]===sel.value})[0];if(f)f[1]++;else S.x.push([sel.value,1]);sv();draw()};ex.appendChild(sel);box.appendChild(ex);
     var NM={door:"a porta",ddoor:"a porta dupla",dino:"o portão de dino (3 de altura)",beh:"o portão Behemoth (8 de altura)"};
@@ -47,5 +47,5 @@
     var tt=el("div",null,"obres obtot");tt.appendChild(el("b","Total de recursos"));var g2=el("div",null,"itg");
     Object.keys(r.T).sort(function(a,b){return r.T[b]-r.T[a]}).forEach(function(k){var c=el("div",null,"iti");c.appendChild(ico(r.TI[k],"•","itii"));c.appendChild(el("b","×"+nf(r.T[k])));c.appendChild(el("span",k));g2.appendChild(c)});tt.appendChild(g2);box.appendChild(tt);
     box.appendChild(el("small","Paredes só na volta da base, em cada andar; teto cobrindo a base inteira em cada andar com teto. A parede 4x1 é a parede grande do jogo, da altura de 4 paredes. Custos: ARK Wiki (Metal Structures e Tek Structures), CC BY-NC-SA 4.0.","itnote"))}
-  draw();fetch("js/obra.json?v=2.1.67").then(function(r){return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os custos agora."))});
+  draw();fetch("js/obra.json?v=2.6.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d;draw()}).catch(function(){box.innerHTML="";box.appendChild(el("small","Não consegui carregar os custos agora."))});
 })();

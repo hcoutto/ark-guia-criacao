@@ -3,7 +3,7 @@
 (function(){
   var CD=null,LD=null,PN={};
   function load(){if(CD)return Promise.resolve(CD);if(LD)return LD;
-    LD=fetch("js/comida.json?v=2.3.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
+    LD=fetch("js/comida.json?v=2.6.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
   function n(x){return String(x||"").toLowerCase().replace(/[^a-z]/g,"")}
   var AL={compy:"Compsognathus",dilophosaur:"Dilophosaurus",pachy:"Pachycephalosaurus",quetzal:"Quetzalcoatlus",sarco:"Sarcosuchus",spino:"Spinosaurus",therizinosaur:"Therizinosaurus",gasbags:"Gasbag",plesiosaur:"Plesiosaurus",reaperking:"Reaper"};
   function sp(name){if(!CD)return null;var K={};Object.keys(CD.c).forEach(function(k){K[n(k)]=k});
@@ -35,9 +35,9 @@
   function draw(o){var r=o.r,box=o.el,x;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando dados de comida…"));return}
     x=calc(r);var hd=el("div",null,"cmh");hd.appendChild(el("b","🍖 Comida do filhote"));box.appendChild(hd);
     if(!x){box.appendChild(el("small","Ainda não tenho dados de comida para "+r.n+". Em breve."));return}
-    var s=el("select","","cmsel");x.ls.forEach(function(f){var op=el("option",f);op.value=f;s.appendChild(op)});s.value=x.f;s.onchange=function(){r.fd=s.value;try{sr()}catch(e){}draw(o)};hd.appendChild(s);
+    var s=el("select","","cmsel");s.setAttribute("aria-label","Comida do filhote");x.ls.forEach(function(f){var op=el("option",f);op.value=f;s.appendChild(op)});s.value=x.f;s.onchange=function(){r.fd=s.value;try{sr()}catch(e){}draw(o)};hd.appendChild(s);
     if(x.m.p>=1){box.appendChild(el("small","Já é adulto: não precisa mais de comida de filhote."));return}
-    var w=el("input");w.type="number";w.min="1";w.value=Math.round(x.wt);w.className="cmw";w.title="Peso do dino adulto (aparece no inventário dele)";w.onchange=function(){var v=+w.value;r.wt=v>0?v:0;try{sr()}catch(e){}draw(o)};
+    var w=el("input");w.type="number";w.setAttribute("aria-label","Peso do dino adulto");w.inputMode="decimal";w.min="1";w.value=Math.round(x.wt);w.className="cmw";w.title="Peso do dino adulto (aparece no inventário dele)";w.onchange=function(){var v=+w.value;r.wt=v>0?v:0;try{sr()}catch(e){}draw(o)};
     var wr=row("Peso de adulto","","");wr.lastChild.innerHTML="";wr.lastChild.appendChild(w);box.appendChild(wr);
     box.appendChild(row("Comida até virar adulto",nf(Math.ceil(x.rest))+" "+x.f.toLowerCase(),"~"+nf(x.sp)+" estragam no cocho comum","big"));
     box.appendChild(row("Cabe no inventário dele agora",x.cap?nf(x.cap):"quase nada",x.cap?"dura "+(x.capL===Infinity?"até virar adulto":dur(x.capL))+"":"",""));
@@ -78,11 +78,11 @@
       for(var k=0;k<fs.length;k++){var g=fs[k];if(--tm[g]>0)continue;tm[g]=S[en[g]-1].sp;for(var z=st[g];z<en[g];z++)if(S[z].s>0){S[z].s--;spo++;if(!S[z].s)left--}}}
     return{t:t,eat:eat,spo:spo,last:last,cap:left>0}}
   function fld(lb,inp,c){var w=el("label",null,"rcf"+(c?" "+c:""));w.appendChild(el("small",lb));w.appendChild(inp);return w}
-  function nin(v,step,min,max,on){var i=el("input");i.type="number";i.step=String(step||1);if(min!=null)i.min=String(min);if(max!=null)i.max=String(max);i.value=v;i.onchange=function(){var x=+i.value;if(isNaN(x))x=0;if(min!=null)x=Math.max(min,x);if(max!=null)x=Math.min(max,x);on(x)};return i}
+  function nin(v,step,min,max,on){var i=el("input");i.type="number";i.inputMode="decimal";i.step=String(step||1);if(min!=null)i.min=String(min);if(max!=null)i.max=String(max);i.value=v;i.onchange=function(){var x=+i.value;if(isNaN(x))x=0;if(min!=null)x=Math.max(min,x);if(max!=null)x=Math.min(max,x);on(x)};return i}
   function ccDraw(){var box=document.getElementById("ccw");if(!box)return;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando…"));return}
     var R=rates(),NM=names(),m=crt(CC.n,R);
     var top=el("div",null,"rctop");
-    var di=el("input");di.value=CC.n;di.placeholder="Digite o nome do dino";di.autocomplete="off";
+    var di=el("input");di.type="search";di.setAttribute("aria-label","Dino da calculadora");di.value=CC.n;di.placeholder="Digite o nome do dino";di.autocomplete="off";
     di.onchange=function(){CC.n=di.value;CC.fd="";CC.wt=0;ccSv();ccDraw()};top.appendChild(fld("Dino",di));
     if(window.arkDinoBusca)arkDinoBusca(di,NM);
     if(m){var ls=CD.l[m.c[0]]||["Carne crua"];if(ls.indexOf(CC.fd)<0)CC.fd=ls[0];var fsel=el("select");ls.forEach(function(f){var o=el("option",f);o.value=f;fsel.appendChild(o)});fsel.value=CC.fd;fsel.onchange=function(){CC.fd=fsel.value;ccSv();ccDraw()};top.appendChild(fld("Comida",fsel))}
@@ -117,7 +117,7 @@
     if(!CC.cl.length){w.appendChild(el("small","Ponha os filhotes que comem do cocho e as pilhas de comida para ver quanto tempo dura."));box.appendChild(w);return}
     var diet={};CC.cl.forEach(function(e,i){var m=crt(e.n,R),r=el("div",null,"obxr");r.appendChild(el("span",e.n+(m?"":" (sem dados)")));
       r.appendChild(fld("%",nin(e.p,0.1,0,100,function(x){e.p=x;ccSv();ccDraw()})));r.appendChild(fld("Qtd.",nin(e.q||1,1,1,50,function(x){e.q=x;ccSv();ccDraw()})));
-      var x=el("button","✕");x.type="button";x.className="rcx";x.onclick=function(){CC.cl.splice(i,1);ccSv();ccDraw()};r.appendChild(x);w.appendChild(r);
+      var x=el("button","✕");x.type="button";x.className="rcx";x.setAttribute("aria-label","Tirar "+e.n+" da conta do cocho");x.title="Tirar da conta";x.onclick=function(){CC.cl.splice(i,1);ccSv();ccDraw()};r.appendChild(x);w.appendChild(r);
       if(m)(CD.l[m.c[0]]||[]).forEach(function(f){diet[f]=1})});
     var fw=el("div",null,"rctop");ORD.forEach(function(f){if(!diet[f])return;fw.appendChild(fld(f+" (pilhas de "+CD.f[f][1]+")",nin(CC.st[f]||0,0.5,0,600,function(x){CC.st[f]=x;ccSv();ccDraw()})))});w.appendChild(fw);
     var o=sim(CC.cl,CC.st,TT[CC.tt]?TT[CC.tt][1]:4,R);

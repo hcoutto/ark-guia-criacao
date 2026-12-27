@@ -14,7 +14,7 @@ function hexOf(id){var c=typeof ASB_COL!=="undefined"&&ASB_COL[id];return c?c[1]
 function nameOf(id){var c=typeof ASB_COL!=="undefined"&&ASB_COL[id];return c?c[0]:"cor "+id}
 function txc(h){var r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return(r*299+g*587+b*114)/1000>140?"#000":"#fff"}
 function loadSpd(){if(SPD)return Promise.resolve(SPD);if(SPL)return SPL;
-  SPL=fetch("js/spdata.json?v=1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){SPD=d;return d}).catch(function(){SPL=null;return null});return SPL}
+  SPL=fetch("js/spdata.json?v=2.6.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){SPD=d;return d}).catch(function(){SPL=null;return null});return SPL}
 function spInfo(c){if(!SPD)return null;var k=AS.bp&&AS.bp[c[0]];if(k&&SPD[k])return SPD[k];var n=String(AS.sp[c[0]]||"").toLowerCase(),best=null;
   Object.keys(SPD).forEach(function(x){var s=SPD[x];if(String(s.n).toLowerCase()===n&&(!best||x.length<best.k.length))best={k:x,s:s}});return best?best.s:null}
 function mult(s){var m=(AS.m&&AS.m.s)||DEF_MULT,r=m[s];return r&&r.length===4?r:[1,1,1,1]}
@@ -141,13 +141,14 @@ function radar(stats,lv,max){var n=stats.length;if(n<3)return"";var cx=90,cy=90,
   var rings=[.25,.5,.75,1].map(function(f){return'<circle cx="'+cx+'" cy="'+cy+'" r="'+(R*f)+'" fill="none" stroke="currentColor" stroke-opacity=".18"/>'}).join("");
   return'<svg viewBox="0 0 180 180" class="fcrad" role="img" aria-label="Gráfico dos níveis selvagens">'+rings+ax.join("")+'<polygon points="'+pts.join(" ")+'" fill="#2f6fd855" stroke="#2f6fd8" stroke-width="2"/>'+lb.join("")+'<text x="'+cx+'" y="176" font-size="9" text-anchor="middle" fill="currentColor" opacity=".7">borda = melhor da espécie</text></svg>'}
 /* ---------- ficha ---------- */
-function close(){var o=document.getElementById("fcov");if(o)o.remove();document.removeEventListener("keydown",ESC)}
-function open(c){if(!c)return;close();var ov=el("div",null,"fcov");ov.id="fcov";var bx=el("div",null,"fcbx");ov.appendChild(bx);document.body.appendChild(ov);
-  ov.onclick=function(e){if(e.target===ov)close()};ESC=function(e){if(e.key==="Escape")close()};document.addEventListener("keydown",ESC);
+var fcPrev=null;
+function close(){var o=document.getElementById("fcov");if(o)o.remove();document.body.style.overflow="";document.removeEventListener("keydown",ESC);if(fcPrev&&document.body.contains(fcPrev))fcPrev.focus();fcPrev=null}
+function open(c){if(!c)return;var fcAntes=document.activeElement;close();fcPrev=fcAntes;var ov=el("div",null,"fcov");ov.id="fcov";var bx=el("div",null,"fcbx");bx.setAttribute("role","dialog");bx.setAttribute("aria-modal","true");bx.setAttribute("aria-label","Ficha do dino");ov.appendChild(bx);document.body.appendChild(ov);
+  ov.onclick=function(e){if(e.target===ov)close()};document.body.style.overflow="hidden";ESC=function(e){if(e.key==="Escape")close();else if(e.key==="Tab"){var f=bx.querySelectorAll("button,a[href],input,select,textarea,[tabindex]:not([tabindex='-1'])");if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}};document.addEventListener("keydown",ESC);
   bx.appendChild(el("div","Carregando ficha…"));loadSpd().then(function(){render(bx,c)})}
 function render(bx,c){bx.innerHTML="";var sp=spInfo(c),x=c[7]||{},lw=c[3]||[],lu=x.u||[],ld=x.d||[],sib=AS.lib.filter(function(o){return o[0]===c[0]});
   var bred=!!x.b,tamed=x.te!=null||bred,te=bred?1:(x.te||0),ib=x.ib||0;
-  var hd=el("div",null,"fchd"),cl=el("button","✕","fccl");cl.setAttribute("aria-label","Fechar");cl.onclick=close;
+  var hd=el("div",null,"fchd"),cl=el("button","✕","fccl");cl.type="button";cl.setAttribute("aria-label","Fechar ficha");cl.onclick=close;setTimeout(function(){cl.focus()},0);
   var t=el("div");t.appendChild(el("b",(c[1]||"(sem nome)")+" "+(c[2]===1?"♂":c[2]===2?"♀":"")));var lvl=(lw[2]||0)+1+ld.reduce(function(a,b,i){return i===2?a:a+(b||0)},0);
   t.appendChild(el("small",AS.sp[c[0]]+" · nível "+lvl+(bred?" · criado":tamed?" · domado":"")));hd.appendChild(t);hd.appendChild(cl);bx.appendChild(hd);
   // stats a mostrar

@@ -12,7 +12,7 @@ var BTN="border:1px solid var(--bd);background:var(--card);color:var(--tx);borde
 
 function load(){
   if(D)return;W.textContent="Carregando os mapas…";
-  fetch("js/mapas.json?v=2.1.67").then(function(r){return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
+  fetch("js/mapas.json?v=2.6.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){D=j;build()}).catch(function(){W.textContent="Não consegui carregar os dados dos mapas. Confira a internet e abra a aba de novo.";D=null})
 }
 var io=("IntersectionObserver" in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&!D)load()})}):null;
 if(io)io.observe(W);else load();
@@ -24,25 +24,25 @@ function build(){
   var top=el("div",null,"display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px");
   U.sel=el("select",null,"flex:1 1 200px");D.m.forEach(function(m){var o=el("option",m.n);o.value=m.id;U.sel.appendChild(o)});
   if(!D.m.some(function(m){return m.id===ST.m}))ST.m=D.m[0].id;U.sel.value=ST.m;
-  U.sel.onchange=function(){ST.m=U.sel.value;ST.dino="";ST.bp="";SEL=null;sv();draw(true)};top.appendChild(U.sel);W.appendChild(top);
+  U.sel.setAttribute("aria-label","Escolher o mapa");U.sel.onchange=function(){ST.m=U.sel.value;ST.dino="";ST.bp="";SEL=null;sv();draw(true)};top.appendChild(U.sel);W.appendChild(top);
   U.note=el("small",null,"display:block;color:var(--mut);margin-bottom:6px");W.appendChild(U.note);
   U.chips=el("div",null,"display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px");W.appendChild(U.chips);
   var dr=el("div",null,"display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0");
   U.dino=el("input");U.dino.placeholder="Onde nasce? Digite um dino (ex.: Rex)";U.dino.style.cssText="flex:1 1 200px";U.dino.setAttribute("list","mpdl");U.dino.autocomplete="off";
-  U.dl=el("datalist");U.dl.id="mpdl";var cx=el("button","×",BTN);cx.title="Limpar";cx.onclick=function(){U.dino.value="";U.dl.innerHTML="";ST.dino="";draw()};
+  U.dl=el("datalist");U.dl.id="mpdl";var cx=el("button","×",BTN);cx.type="button";cx.title="Limpar";cx.setAttribute("aria-label","Limpar busca de dino no mapa");cx.onclick=function(){U.dino.value="";U.dl.innerHTML="";ST.dino="";draw()};
   U.dino.oninput=function(){sug(U.dl,MP.cr,U.dino.value);var v=U.dino.value.trim().toLowerCase();var hit=MP.cr.filter(function(c){return c.toLowerCase()===v})[0];ST.dino=hit||"";draw()};
   dr.appendChild(U.dino);dr.appendChild(cx);W.appendChild(dr);W.appendChild(U.dl);
   U.dres=el("div",null,"font-size:.86rem;margin-bottom:6px");W.appendChild(U.dres);
   var br=el("div",null,"display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0");
   U.bp=el("input");U.bp.placeholder="Onde cai a BP? Digite o item (ex.: Fabricated Sniper Rifle)";U.bp.style.cssText="flex:1 1 200px";U.bp.setAttribute("list","mpbl");U.bp.autocomplete="off";
-  U.bl=el("datalist");U.bl.id="mpbl";var bx=el("button","×",BTN);bx.title="Limpar";bx.onclick=function(){U.bp.value="";U.bl.innerHTML="";ST.bp="";draw()};
+  U.bl=el("datalist");U.bl.id="mpbl";var bx=el("button","×",BTN);bx.type="button";bx.title="Limpar";bx.setAttribute("aria-label","Limpar busca de BP no mapa");bx.onclick=function(){U.bp.value="";U.bl.innerHTML="";ST.bp="";draw()};
   U.bp.oninput=function(){var v=U.bp.value.trim().toLowerCase(),it=MP.lt?Object.keys(MP.lt.i):[];sug(U.bl,it,U.bp.value);ST.bp=it.filter(function(c){return c.toLowerCase()===v})[0]||"";draw()};
   br.appendChild(U.bp);br.appendChild(bx);W.appendChild(br);W.appendChild(U.bl);
   U.bres=el("div",null,"font-size:.86rem;margin-bottom:6px");W.appendChild(U.bres);
-  var box=el("div",null,"position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:none");
-  U.svg=se("svg",{width:"100%",style:"display:block;touch-action:none;aspect-ratio:1/1;max-height:78vh;cursor:grab"});box.appendChild(U.svg);
+  var box=el("div",null,"position:relative;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:var(--bg);touch-action:pan-y");
+  U.svg=se("svg",{width:"100%",role:"img","aria-label":"Mapa com pontos de recursos e dinos. Arraste para mover, use os botões + e − para aproximar e afastar, e toque num ponto para ver o nome.",style:"display:block;touch-action:pan-y;aspect-ratio:1/1;max-height:78vh;cursor:grab"});box.appendChild(U.svg);
   var zb=el("div",null,"position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:4px");
-  [["+",0.6],["−",1/0.6],["⟲",0]].forEach(function(z){var b=el("button",z[0],BTN+";padding:3px 9px;font-weight:700;opacity:.92");b.onclick=function(ev){ev.stopPropagation();zoom(z[1])};zb.appendChild(b)});
+  [["+",0.6,"Aproximar o mapa"],["−",1/0.6,"Afastar o mapa"],["⟲",0,"Voltar o mapa ao tamanho inicial"]].forEach(function(z){var b=el("button",z[0],BTN+";padding:3px 9px;font-weight:700;opacity:.92");b.type="button";b.setAttribute("aria-label",z[2]);b.title=z[2];b.onclick=function(ev){ev.stopPropagation();zoom(z[1])};zb.appendChild(b)});
   box.appendChild(zb);W.appendChild(box);pan();
   U.info=el("div",null,"min-height:1.4em;font-size:.88rem;margin:6px 0");W.appendChild(U.info);
   U.best=el("div");W.appendChild(U.best);
@@ -72,10 +72,10 @@ function draw(reset){
   var types=[];MP.p.forEach(function(p){if(types.indexOf(p[2])<0)types.push(p[2])});types.sort(function(a,b){return Object.keys(D.r).indexOf(a)-Object.keys(D.r).indexOf(b)});
   U.chips.innerHTML="";types.forEach(function(t){var r=D.r[t],on=!ST.off[t],b=el("button",null,BTN+";display:inline-flex;align-items:center;gap:5px;"+(on?"":"opacity:.45"));
     var d=el("span",null,"width:10px;height:10px;border-radius:50%;border:1px solid #888;background:"+r[1]);b.appendChild(d);b.appendChild(document.createTextNode(r[0]));
-    b.onclick=function(){if(ST.off[t])delete ST.off[t];else ST.off[t]=1;sv();draw()};U.chips.appendChild(b)});
-  var bb=el("button",ST.best?"⭐ Só os melhores: sim":"⭐ Só os melhores: não",BTN+(ST.best?";background:var(--ac);color:#fff;border-color:var(--ac)":""));bb.onclick=function(){ST.best=ST.best?0:1;sv();draw()};U.chips.appendChild(bb);
-  var bb2=el("button",ST.bases===0?"🏠 Bases: não":"🏠 Bases: sim",BTN+(ST.bases!==0?";background:var(--ac);color:#fff;border-color:var(--ac)":""));bb2.onclick=function(){ST.bases=ST.bases===0?1:0;sv();draw()};U.chips.appendChild(bb2);
-  if(MP.img){var ib=el("button",ST.img?"🗺️ Imagem do mapa: sim":"🗺️ Imagem do mapa: não",BTN+(ST.img?";background:var(--ac);color:#fff;border-color:var(--ac)":""));ib.onclick=function(){ST.img=ST.img?0:1;sv();draw()};U.chips.appendChild(ib)}
+    b.type="button";b.setAttribute("aria-pressed",on?"true":"false");b.onclick=function(){if(ST.off[t])delete ST.off[t];else ST.off[t]=1;sv();draw()};U.chips.appendChild(b)});
+  var bb=el("button",ST.best?"⭐ Só os melhores: sim":"⭐ Só os melhores: não",BTN+(ST.best?";background:var(--ac);color:var(--acx,#fff);border-color:var(--ac)":""));bb.type="button";bb.setAttribute("aria-pressed",(ST.best)?"true":"false");bb.onclick=function(){ST.best=ST.best?0:1;sv();draw()};U.chips.appendChild(bb);
+  var bb2=el("button",ST.bases===0?"🏠 Bases: não":"🏠 Bases: sim",BTN+(ST.bases!==0?";background:var(--ac);color:var(--acx,#fff);border-color:var(--ac)":""));bb2.type="button";bb2.setAttribute("aria-pressed",(ST.bases!==0)?"true":"false");bb2.onclick=function(){ST.bases=ST.bases===0?1:0;sv();draw()};U.chips.appendChild(bb2);
+  if(MP.img){var ib=el("button",ST.img?"🗺️ Imagem do mapa: sim":"🗺️ Imagem do mapa: não",BTN+(ST.img?";background:var(--ac);color:var(--acx,#fff);border-color:var(--ac)":""));ib.type="button";ib.setAttribute("aria-pressed",(ST.img)?"true":"false");ib.onclick=function(){ST.img=ST.img?0:1;sv();draw()};U.chips.appendChild(ib)}
   // dino
   U.dres.innerHTML="";var dz=dinoZones();
   if(ST.dino){var bs=MP.sp[ST.dino]||[];var t=el("div");t.appendChild(el("b",ST.dino+": "));

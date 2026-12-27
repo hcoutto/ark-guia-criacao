@@ -18,7 +18,7 @@
   function k(){return Math.max(0,(hab()/100+(S.ch?1:0))*1.5625-.3125)*5}
   function draw(){box.innerHTML="";var K=k();
     var top=el("div",null,"rctop");
-    var tp=el("div",null,"rcseg");[["Comida",false],["Bebida",true]].forEach(function(o){var b=el("button",o[0],S.dr===o[1]?"on":"");b.onclick=function(){S.dr=o[1];sv();draw()};tp.appendChild(b)});top.appendChild(tp);
+    var tp=el("div",null,"rcseg");[["Comida",false],["Bebida",true]].forEach(function(o){var b=el("button",o[0],S.dr===o[1]?"on":"");b.type="button";b.setAttribute("aria-pressed",S.dr===o[1]?"true":"false");b.onclick=function(){S.dr=o[1];sv();draw()};tp.appendChild(b)});top.appendChild(tp);
     var cl=el("label",null,"rcf");cl.appendChild(el("small","Nível do personagem"));var li=el("input");li.type="number";li.min="1";li.value=S.lv;li.disabled=S.man;li.onchange=function(){S.lv=Math.max(1,Math.floor(+li.value||1));sv();draw()};cl.appendChild(li);
     cl.appendChild(el("em","Artesanato: "+hab().toLocaleString("pt-BR")+"%"+(S.man?" (à mão)":" (tudo em artesanato)")+(S.ch?" + 100% da pimenta":"")));top.appendChild(cl);
     var ml=el("label",null,"rcf rcck");var mc=el("input");mc.type="checkbox";mc.checked=S.man;mc.onchange=function(){S.man=mc.checked;if(S.man&&!(S.cs>0))S.cs=hab();sv();draw()};ml.appendChild(mc);ml.appendChild(document.createTextNode(" Ajustar à mão"));top.appendChild(ml);
@@ -28,13 +28,13 @@
     var col=S.dr?4:3,tb=el("table",null,"rctb"),hd=el("tr");["Ingrediente","❤ Vida","⚡ Vigor",S.dr?"💧 Água":"🍖 Comida","⚖ Peso na receita"].forEach(function(h){hd.appendChild(el("th",h))});tb.appendChild(hd);
     var T=[0,0,0,0];
     S.it.forEach(function(x,i){var d=I[x[0]];if(!d)return;var tr=el("tr"),q=+x[1]||0,v=[d[1]*q*K,d[2]*q*K,d[col]*q*K,.2*d[5]*q];T[0]+=v[0];T[1]+=v[1];T[2]+=v[2];T[3]+=v[3];
-      var td=el("td",null,"rcin"),mn=el("button","−","rcq"),qi=el("input"),pl=el("button","+","rcq"),rm=el("button","✕","rcx");qi.type="number";qi.min="1";qi.value=q;
+      var td=el("td",null,"rcin"),mn=el("button","−","rcq"),qi=el("input"),pl=el("button","+","rcq"),rm=el("button","✕","rcx");mn.type=pl.type=rm.type="button";mn.setAttribute("aria-label","Diminuir "+d[0]);pl.setAttribute("aria-label","Aumentar "+d[0]);rm.setAttribute("aria-label","Tirar "+d[0]+" da receita");qi.type="number";qi.min="1";qi.inputMode="numeric";qi.setAttribute("aria-label","Quantidade de "+d[0]);qi.value=q;
       mn.onclick=function(){x[1]=Math.max(1,q-1);sv();draw()};pl.onclick=function(){x[1]=q+1;sv();draw()};qi.onchange=function(){x[1]=Math.max(1,+qi.value||1);sv();draw()};rm.onclick=function(){S.it.splice(i,1);sv();draw()};
       td.appendChild(mn);td.appendChild(qi);td.appendChild(pl);td.appendChild(el("span",d[0]));td.appendChild(rm);tr.appendChild(td);
       v.forEach(function(n,j){var c=el("td",f2(n),j<3?(n>0.5?"pos":n<0?"neg":""):"");tr.appendChild(c)});tb.appendChild(tr)});
     var tt=el("tr",null,"rctot");tt.appendChild(el("td","Total da receita"));[1+T[0],1+T[1],1+T[2],.1+T[3]].forEach(function(n){tt.appendChild(el("td",f2(n)))});tb.appendChild(tt);
     var wrap=el("div",null,"rcwrap");wrap.appendChild(tb);box.appendChild(wrap);
-    if(S.it.length<8){var ad=el("div",null,"rcadd"),sel=el("select");var o0=el("option","+ Adicionar ingrediente (até 8)");o0.value="";sel.appendChild(o0);
+    if(S.it.length<8){var ad=el("div",null,"rcadd"),sel=el("select");sel.setAttribute("aria-label","Adicionar ingrediente");var o0=el("option","+ Adicionar ingrediente (até 8)");o0.value="";sel.appendChild(o0);
       I.forEach(function(d,j){if(S.it.some(function(x){return x[0]===j}))return;var o=el("option",d[0]);o.value=j;sel.appendChild(o)});sel.onchange=function(){if(sel.value==="")return;S.it.push([+sel.value,10]);sv();draw()};ad.appendChild(sel);box.appendChild(ad)}
     tips(K);
     box.appendChild(el("small","Multiplicador desta habilidade: "+f2(K/5)+"×. Fórmula e valores: ARK Wiki (Custom Consumable).","rcnote"))}
