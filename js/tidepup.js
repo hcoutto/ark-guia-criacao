@@ -1,5 +1,6 @@
-/* Tidepup dentro do Ajuda ARK: conversa, enxerga os dados do site e avisa.
-   A chave do Gemini fica so neste aparelho (localStorage), nunca no site. */
+/* Tidepup dentro do Ajuda ARK: responde primeiro com os dados do proprio site;
+   se nao souber e houver chave do Gemini neste aparelho, busca fora com pesquisa.
+   A chave fica so neste aparelho (localStorage), nunca no site. */
 (function(){
 var css=document.createElement("style");
 css.textContent="#tpBtn{position:fixed;right:10px;bottom:10px;width:92px;z-index:9999;cursor:pointer;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}"
@@ -18,14 +19,15 @@ box.innerHTML='<div id="tpHead"><span>💙 Tidepup</span><span id="tpX" style="c
 +'<div id="tpMsgs"></div><div id="tpRow"><input id="tpIn" placeholder="Pergunta para o Tidepup..."><button id="tpSend">Enviar</button></div>';
 document.body.appendChild(btn);document.body.appendChild(box);
 var msgs=box.querySelector("#tpMsgs"),inp=box.querySelector("#tpIn");
-function add(txt,cls){var d=document.createElement("div");d.className=cls;d.textContent=txt;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function add(txt,cls){var d=document.createElement("div");d.className=cls;setTxt(d,txt);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function setTxt(d,txt){d.textContent="";String(txt).split(/(https:\/\/[^\s]+)/g).forEach(function(part){
+  if(/^https:\/\//.test(part)){var a=document.createElement("a");a.href=part;a.target="_blank";a.rel="noopener";a.textContent=part;d.appendChild(a)}
+  else d.appendChild(document.createTextNode(part))})}
 btn.onclick=function(){
   var open=box.style.display==="flex";
   box.style.display=open?"none":"flex";
   if(!open&&!msgs.children.length){
-    add("Oi, Flavio! Sou o Tidepup, agora moro aqui no Ajuda ARK também. Posso ver seus bebês, cofres e decays daqui. Pergunta qualquer coisa!","tp");
-    if(!localStorage.getItem("arkGeminiKey"))
-      add("Para eu pensar com IA, cola aqui a mesma chave do Gemini do tradutor (fica guardada só neste aparelho): é só enviar a chave como mensagem começando com chave:","tp");
+    add("Oi, Flavio! Sou o Tidepup. Pergunta de criação eu respondo com os dados do Ajuda ARK mesmo, sem precisar de chave. Se eu não souber, tento buscar fora e te digo com honestidade o que faltou.","tp");
   }
   if(!open)inp.focus();
 };
@@ -34,7 +36,7 @@ function contexto(){
   var c=[];
   try{
     var R=JSON.parse(localStorage.getItem("arkRaise")||"[]");
-    if(R.length)c.push("Bebês em criação: "+R.map(function(r){return (r.label||r.sp||"bebê")+" ("+(r.sp||"")+ ")"}).join("; "));
+    if(R.length)c.push("Bebês em criação: "+R.map(function(r){return (r.label||r.sp||"bebê")+" ("+(r.sp||"")+")"}).join("; "));
     var COF=JSON.parse(localStorage.getItem("arkCofres")||"[]");
     if(COF.length){
       var por={};COF.forEach(function(x){por[x.v]=(por[x.v]||0)+1});
@@ -49,26 +51,140 @@ function contexto(){
   }catch(e){}
   return c.join("\n");
 }
-function perguntar(q){
-  var key=localStorage.getItem("arkGeminiKey");
-  if(!key){add("Ainda não tenho a chave da IA neste aparelho. Envia: chave: SUA_CHAVE","tp");return}
-  var wait=add("Pensando...","tp");
-  var prompt="Você é o Tidepup, assistente azul e branco do Flavio no ARK: Survival Ascended. "
-    +"Ele joga sozinho, não fala inglês, tem três servidores: 5877 Extinction e 6040 Astraeos (cofres) e 5674 The Center (criação). "
-    +"Matrizes ele não dá imprint, deixa crescendo na Maeguana. Responda em português, curto, no máximo 4 frases.\n"
-    +"Dados atuais do Ajuda ARK dele:\n"+contexto()+"\nPergunta: "+q;
-  function tenta(modelos){
-    if(!modelos.length){wait.textContent="Não consegui pensar agora. Confere a chave e a internet.";return}
-    fetch("https://generativelanguage.googleapis.com/v1beta/models/"+modelos[0]+":generateContent?key="+encodeURIComponent(key),
-      {method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})})
-    .then(function(r){return r.json()})
-    .then(function(d){
-      var t=d&&d.candidates&&d.candidates[0]&&d.candidates[0].content.parts[0].text;
-      if(t)wait.textContent=t.trim();else tenta(modelos.slice(1));
-    }).catch(function(){tenta(modelos.slice(1))});
+/* ===== Respostas com os dados do proprio site (sem chave, sem internet) ===== */
+function tpNorm(x){return String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function tpLev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=0;j<=n;j++)d[0][j]=j;
+  for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+var TP_ALIAS={enigmasaru:"Enigmasaur",enigmasauro:"Enigmasaur",enigma:"Enigmasaur",sinomacrops:"Sinomacrops",synomacrops:"Sinomacrops",
+  rex:"Rex",giga:"Giganotosaurus",carno:"Carnotaurus",trike:"Triceratops",stego:"Stegosaurus",anky:"Ankylosaurus",argy:"Argentavis",
+  quetzal:"Quetzalcoatlus",theri:"Therizinosaur",yuty:"Yutyrannus",maeguana:"Maeguana",rhynio:"Rhyniognatha"};
+function tpDinos(){
+  var out=[],seen={};
+  try{if(typeof L!=="undefined")L.forEach(function(l){if(l&&l.n&&!seen[tpNorm(l.n)]){seen[tpNorm(l.n)]=1;out.push(l)}})}catch(e){}
+  return out;
+}
+function tpFindDino(q){
+  var nq=" "+tpNorm(q)+" ",dinos=tpDinos(),best=null,bestScore=0;
+  for(var a in TP_ALIAS){if(nq.indexOf(" "+a+" ")>-1){var alvo=TP_ALIAS[a];
+    for(var i=0;i<dinos.length;i++)if(tpNorm(dinos[i].n)===tpNorm(alvo))return dinos[i];}}
+  dinos.forEach(function(l){
+    var n=tpNorm(l.n);if(!n)return;
+    if(nq.indexOf(" "+n+" ")>-1){var sc=n.length+100;if(sc>bestScore){bestScore=sc;best=l}return}
+    /* nome escrito com erro de digitacao: compara palavra por palavra */
+    nq.trim().split(" ").forEach(function(w){
+      if(w.length<5)return;
+      n.split(" ").forEach(function(p){
+        if(p.length<5)return;
+        var d=tpLev(w,p),lim=p.length>=9?2:1;
+        if(d<=lim){var sc=p.length-d*3;if(sc>bestScore){bestScore=sc;best=l}}
+      });
+    });
+  });
+  return bestScore>=5?best:null;
+}
+var TP_FOOD=null,TP_FOOD_P=null;
+function tpFoodData(){
+  if(TP_FOOD)return Promise.resolve(TP_FOOD);
+  if(TP_FOOD_P)return TP_FOOD_P;
+  TP_FOOD_P=fetch("js/comida.json?v=2.4.0").then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){TP_FOOD=d;return d}).catch(function(){TP_FOOD_P=null;return null});
+  return TP_FOOD_P;
+}
+function tpFmtMin(min){min=Math.round(min);var d=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60;
+  return (d?d+"d ":"")+(h?h+"h ":"")+(m||(!d&&!h)?m+"min":"").trim()||"0min"}
+function tpFoodKey(CD,name){
+  if(!CD)return null;var k=tpNorm(name).replace(/ /g,""),found=null;
+  Object.keys(CD.c).forEach(function(x){if(tpNorm(x).replace(/ /g,"")===k)found=x});
+  if(found)return found;
+  var base=String(name).replace(/\s*\(.*\)$/,"").replace(/^(Tek |R-|Aberrant |X-)/,"");
+  k=tpNorm(base).replace(/ /g,"");
+  Object.keys(CD.c).forEach(function(x){if(tpNorm(x).replace(/ /g,"")===k)found=x});
+  return found;
+}
+function tpLocalFacts(l,CD){
+  var f=[],foods=null,total=null,foodName=null;
+  if(l.k==="e")f.push("ovo choca em "+tpFmtMin(l.i)+" (1x)");
+  else if(l.k==="m")f.push("gestação de "+tpFmtMin(l.i)+" (1x)");
+  if(l.t>0){f.push("cresce até adulto em "+tpFmtMin(l.t)+" (1x)");
+    f.push("vira juvenil e come no cocho com "+tpFmtMin(l.t*0.1));
+    f.push(Math.ceil(l.t/480)+" imprints para 100% no ritmo de 8h (1x)");}
+  var key=tpFoodKey(CD,l.n);
+  if(key&&CD){var c=CD.c[key];foods=(CD.l[c[0]]||[]).slice();
+    if(foods.length&&l.t>0&&CD.f[foods[0]]){
+      var T=l.t*60,mx=c[1]*c[2],mn=CD.min*c[2];
+      total=Math.ceil(((mx+mn)/2*T)/CD.f[foods[0]][0]);foodName=foods[0];
+    }}
+  if(!foods||!foods.length){
+    var DI={C:"carne crua, prime ou peixe, ou a ração preferida",H:"berries (Mejoberry rende mais), cultivos ou a ração preferida",
+      O:"carne e berries, ou a ração preferida",B:"bolsa de sangue ou carne crua",S:"uma comida própria especial"};
+    if(DI[l.d])foods=[DI[l.d]];
   }
-  tenta(["gemini-2.5-flash","gemini-2.0-flash"]);
+  return{facts:f,foods:foods,total:total,foodName:foodName};
+}
+function tpLocalAnswer(q){
+  var l=tpFindDino(q);if(!l)return Promise.resolve(null);
+  var nq=tpNorm(q);
+  var querComida=/come|comida|aliment|quitina|carne|frutinha|berry|berries|racao|cocho|fome|dieta/.test(nq);
+  var querTempo=/tempo|demora|choca|ovo|gestacao|cresce|matur|adulto|juvenil|imprint|quanto/.test(nq);
+  if(!querComida&&!querTempo)return Promise.resolve({dino:l,text:null});
+  return tpFoodData().then(function(CD){
+    var r=tpLocalFacts(l,CD),parts=[];
+    if(querComida){
+      if(r.foods&&r.foods.length===1)parts.push("O filhote de "+l.n+" come só "+r.foods[0].toLowerCase()+".");
+      else if(r.foods&&r.foods.length)parts.push("O filhote de "+l.n+" come: "+r.foods.join(", ").toLowerCase()+".");
+      else parts.push("Nos dados do Ajuda ARK ainda não tenho a comida do filhote de "+l.n+" cadastrada, então não vou inventar.");
+      if(r.total)parts.push("Até virar adulto são umas "+r.total.toLocaleString("pt-BR")+" "+r.foodName.toLowerCase()+" no ritmo normal (1x), pela conta da calculadora do site.");
+    }
+    if(querTempo&&r.facts.length)parts.push("Tempos dele: "+r.facts.join("; ")+".");
+    if(!parts.length)return{dino:l,text:null};
+    parts.push("(Resposta dos dados do próprio Ajuda ARK.)");
+    return{dino:l,text:parts.join(" ")};
+  });
+}
+function tpLinks(q,l){
+  var nome=l?l.n:q,slug=String(nome).trim().replace(/\s+/g,"_");
+  return "Para conferir fora do site: https://ark.wiki.gg/wiki/"+encodeURIComponent(slug)
+    +" e https://www.dododex.com/taming/"+encodeURIComponent(String(nome).trim().toLowerCase().replace(/\s+/g,"-"));
+}
+function tpFallback(q,local){
+  var base=(local&&local.text)?local.text+"\n":"";
+  return base+"Isso eu não achei nos dados do Ajuda ARK, e sem a busca de fora funcionando eu não vou inventar a resposta. "
+    +tpLinks(q,local&&local.dino)
+    +"\nSe quiser, pergunta para a Mayra aqui no chat que ela confere para você, ou manda a chave do Gemini começando com chave: para eu buscar fora sozinho.";
+}
+function perguntar(q){
+  var wait=add("Pensando...","tp");
+  tpLocalAnswer(q).then(function(local){
+    var nq=tpNorm(q);
+    var soSite=local&&local.text&&!/alem|outra coisa|tambem|transform|domestic|tame|onde|mapa|spawn|habilidade|ataque|selvagem/.test(nq);
+    if(soSite){setTxt(wait,local.text);return}
+    var key=localStorage.getItem("arkGeminiKey");
+    if(!key){setTxt(wait,tpFallback(q,local));return}
+    var prompt="Você é o Tidepup, assistente azul e branco do Flavio no ARK: Survival Ascended. "
+      +"Ele joga sozinho, não fala inglês, tem três servidores: 5877 Extinction e 6040 Astraeos (cofres) e 5674 The Center (criação). "
+      +"Matrizes ele não dá imprint, deixa crescendo na Maeguana. Responda em português, curto, no máximo 5 frases. "
+      +"Use primeiro os dados do Ajuda ARK abaixo. Se eles não responderem tudo, busque fora do site (wiki oficial do ARK, Dododex) antes de responder, "
+      +"diga de onde veio a informação e nunca invente número nem comida de filhote. Se não achar fonte confiável, diga com honestidade o que faltou.\n"
+      +"Dados do Ajuda ARK: "+((local&&local.text)||"sem dado local para esta pergunta")+"\n"
+      +"Dados atuais dele:\n"+contexto()+"\nPergunta: "+q;
+    var tentativas=[
+      {model:"gemini-2.5-flash",busca:true},{model:"gemini-2.5-flash",busca:false},
+      {model:"gemini-2.0-flash",busca:true},{model:"gemini-2.0-flash",busca:false}];
+    function tenta(i){
+      if(i>=tentativas.length){setTxt(wait,tpFallback(q,local));return}
+      var t=tentativas[i],body={contents:[{parts:[{text:prompt}]}]};
+      if(t.busca)body.tools=[{google_search:{}}];
+      fetch("https://generativelanguage.googleapis.com/v1beta/models/"+t.model+":generateContent?key="+encodeURIComponent(key),
+        {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+      .then(function(r){return r.json()})
+      .then(function(d){
+        var cand=d&&d.candidates&&d.candidates[0];
+        var txt=cand&&cand.content&&cand.content.parts&&cand.content.parts.map(function(p){return p.text||""}).join("").trim();
+        if(txt)setTxt(wait,txt);else tenta(i+1);
+      }).catch(function(){tenta(i+1)});
+    }
+    tenta(0);
+  }).catch(function(){setTxt(wait,tpFallback(q,null))});
 }
 function enviar(){
   var q=inp.value.trim();if(!q)return;inp.value="";
