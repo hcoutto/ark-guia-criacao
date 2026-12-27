@@ -1724,8 +1724,32 @@ rsRender();
     return ev;
   }
 
+  /* agrupa avisos iguais: mesma espécie + mesmo tipo viram uma linha só,
+     com a quantidade e o próximo horário (o item mais cedo manda na ação) */
+  function groupEv(ev){
+    var map={},out=[];
+    ev.forEach(function(e){
+      var sp=e.r?e.r.n:(e.k==="d"?"bases":e.k==="v"?"vigiadas":"");
+      var key=e.k+"|"+sp,o=map[key];
+      if(!o){o=map[key]={k:e.k,sp:sp,sev:e.sev,t:e.t,items:[e],tit:e.tit,sub:e.sub,r:e.r,b:e.b};out.push(o)}
+      else{o.items.push(e);o.sev=Math.min(o.sev,e.sev);
+        if(e.t<o.t){o.t=e.t;o.tit=e.tit;o.sub=e.sub;o.r=e.r;o.b=e.b}}
+    });
+    out.forEach(function(o){
+      var n=o.items.length;if(n<2)return;
+      var pre=o.tit.split(" · ")[0];
+      o.tit=pre+" · "+(o.r?o.sp:o.k==="d"?"bases":"bases vigiadas")+" ×"+n;
+      var last=Math.max.apply(null,o.items.map(function(e){return e.t}));
+      o.sub=n+(o.r?" bebês":" bases")+" · próximo: "+o.sub+
+        (last-o.t>36e5?" · último "+when(last):"");
+    });
+    out.sort(function(a,b){return a.sev-b.sev||a.t-b.t});
+    return out;
+  }
+
   function top(now,ev){
     var el=g("hjtop");if(!el)return;el.innerHTML="";
+    ev=groupEv(ev);
     var urg=ev.filter(function(e){return e.sev<=1}).length;
     var babies=R.filter(function(r){return r.T1>0&&r.accM<r.T1*60000});
     var mao=babies.filter(function(r){return r.run&&pct(r)<10}).length;
@@ -1756,10 +1780,11 @@ rsRender();
         at.appendChild(actBtn(a[0],function(){go(a[1])}))});
       el.appendChild(at);sum(now);return;
     }
-    ev.slice(0,10).forEach(function(e){
+    var gev=groupEv(ev);
+    gev.slice(0,10).forEach(function(e){
       var row=mk("div",null,"hj-item hj-sev"+e.sev),tx=mk("div",null,"hj-item-tx");
       tx.appendChild(mk("b",e.tit));tx.appendChild(mk("small",e.sub));row.appendChild(tx);
-      if(e.k==="i"&&e.r.rem<=9e5)row.appendChild(actBtn("Imprint feito",function(){window.hjImpDone(e.r)},"hj-act-ok"));
+      if(e.k==="i"&&e.r.rem<=9e5)row.appendChild(actBtn(e.items.length>1?"Imprint feito (próximo)":"Imprint feito",function(){window.hjImpDone(e.r)},"hj-act-ok"));
       else if(e.k==="d"){var key="d"+e.b.e;
         row.appendChild(actBtn(confirmKey===key&&now-confirmAt<6000?"Confirmar: visitei a base":"Visitei · renovar",function(){
           if(confirmKey===key&&Date.now()-confirmAt<6000){confirmKey="";window.hjRenew(e.b)}
@@ -1768,7 +1793,7 @@ rsRender();
       else row.appendChild(actBtn("Ver",function(){go("dinos")}));
       el.appendChild(row);
     });
-    if(ev.length>10)el.appendChild(mk("small","…e mais "+(ev.length-10)+" compromisso(s) nas próximas 48h. Veja em Dinos e Bases."));
+    if(gev.length>10)el.appendChild(mk("small","…e mais "+(gev.length-10)+" aviso(s) nas próximas 48h. Veja em Dinos e Bases."));
     var h=new Date().getHours();
     if(h>=21&&ev.some(function(e){return e.k==="i"&&new Date(e.t).getHours()<7}))
       el.appendChild(mk("div","🌙 Tem imprint para a madrugada: confira se o aparelho vai estar com som ligado.","hj-item hj-sev2"));
