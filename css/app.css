@@ -339,3 +339,25 @@ html{scroll-padding:84px 0 120px}
   .bbhb,.bbnb{min-height:36px!important}
 }
 @media(prefers-reduced-motion:reduce){#tpBtn img{animation:none!important}}
+
+/* ===== Hoje 2.7.0: central do dia ===== */
+.hj-tit{display:block;margin:14px 0 8px;font-size:1rem}
+#hjtop{margin-top:4px}
+.hj-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hj-chip{border:1px solid var(--bd);border-top:3px solid var(--ac);border-radius:14px;padding:10px;background:var(--bg);min-width:0}
+.hj-chip-urg{border-top-color:#d9503f}
+.hj-chip-n{font-size:1.45rem;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.hj-chip-l{color:var(--mut);font-size:.74rem;margin-top:4px;line-height:1.3;overflow-wrap:break-word}
+.hj-taxa{margin-top:8px;padding:8px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);font-size:.88rem;font-weight:600}
+.hj-item{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);margin-bottom:7px}
+.hj-item-tx{flex:1;min-width:0}
+.hj-item-tx b{display:block;overflow-wrap:break-word}
+.hj-item-tx small{display:block;margin-top:2px}
+.hj-sev0{border-color:#d9503f;box-shadow:inset 3px 0 0 #d9503f}
+.hj-sev1{border-color:#d9a21b;box-shadow:inset 3px 0 0 #d9a21b}
+.hj-act{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer;min-height:42px}
+.hj-act-ok{background:var(--ac);color:var(--acx,#fff);border-color:transparent}
+.hj-ok{padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.hj-atalhos{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.hj-atalhos .hj-act{width:100%}
+@media(max-width:640px){.hj-chips{grid-template-columns:repeat(2,1fr)}.hj-item{align-items:stretch;flex-direction:column}.hj-act{width:100%}}

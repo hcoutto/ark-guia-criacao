@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.6.1">
-<script src="js/core.js?v=2.6.1"></script>
+<link rel="stylesheet" href="css/app.css?v=2.7.0">
+<script src="js/core.js?v=2.7.0"></script>
 </head>
 <body>
 <main>
@@ -80,8 +80,10 @@ window.addEventListener("load",function(){conta();setInterval(function(){if(!doc
 <div class="card" id="hoje">
   <h2>Hoje<button id="hjqb" type="button" class="ico" aria-label="Buscar em tudo" title="Buscar em tudo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button></h2>
   <div id="hja"></div>
-  <input id="hjq" hidden type="search" placeholder="Buscar em tudo (dino, base, loja, biblioteca)" autocomplete="off" style="width:100%;margin-bottom:6px" aria-label="Buscar em tudo"><div id="hjqr"></div>
+  <div id="hjtop"></div>
+  <input id="hjq" hidden type="search" placeholder="Buscar em tudo (dino, base, loja, biblioteca)" autocomplete="off" style="width:100%;margin:8px 0 6px" aria-label="Buscar em tudo"><div id="hjqr"></div>
   <div id="hjp"></div>
+  <div id="hjbb"></div>
   <div id="hjs"></div>
   <div id="hjn"></div>
   <details style="margin-top:8px"><summary style="cursor:pointer;font-size:.88rem;font-weight:600">Histórico de imprint</summary><div id="hjhl" style="margin-top:6px"></div></details>
@@ -387,17 +389,17 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.6.1"></script>
-<script src="js/app.js?v=2.6.1"></script>
-<script src="js/ficha.js?v=2.6.1"></script>
-<script src="js/busca-dino.js?v=2.6.1"></script>
-<script src="js/comida.js?v=2.6.1"></script>
-<script src="js/taxas.js?v=2.6.1"></script>
-<script src="js/receitas.js?v=2.6.1"></script>
-<script src="js/itens.js?v=2.6.1"></script>
-<script src="js/obra.js?v=2.6.1"></script>
-<script src="js/mapa.js?v=2.6.1"></script>
-<script src="js/tidepup.js?v=2.6.1"></script>
+<script src="js/data.js?v=2.7.0"></script>
+<script src="js/app.js?v=2.7.0"></script>
+<script src="js/ficha.js?v=2.7.0"></script>
+<script src="js/busca-dino.js?v=2.7.0"></script>
+<script src="js/comida.js?v=2.7.0"></script>
+<script src="js/taxas.js?v=2.7.0"></script>
+<script src="js/receitas.js?v=2.7.0"></script>
+<script src="js/itens.js?v=2.7.0"></script>
+<script src="js/obra.js?v=2.7.0"></script>
+<script src="js/mapa.js?v=2.7.0"></script>
+<script src="js/tidepup.js?v=2.7.0"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
