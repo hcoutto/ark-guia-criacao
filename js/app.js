@@ -547,6 +547,13 @@ function rb(){
 var TK=0;
 function rt(){
   var sv=(++TK%60===0);
+  /* adulto (100% de maturacao) sai sozinho da lista de criacao */
+  var adultos=R.filter(function(r){sync(r);return r.T1>0&&r.accM>=r.T1*60000});
+  if(adultos.length){
+    adultos.forEach(function(r){chk("a"+r.id,true,"Adulto",((r.l?r.l+" · ":"")+r.n)+" chegou a 100% de maturação e saiu da lista de criação")});
+    R=R.filter(function(r){return adultos.indexOf(r)<0});
+    sr();rb();
+  }
   R.forEach(function(r){
     var o=RB[r.id];if(!o)return;
     sync(r);
@@ -565,7 +572,6 @@ function rt(){
     o.box.className="dl"+(due?" u":done?" x":"");
     chk("r"+r.id+":"+r.done,due&&r.run,"Imprint",nm+": hora de fazer o imprint",r.l||r.n);
     chk("a5"+r.id,!done&&r.run&&et<=300000,"Adulto",nm+" vira adulto em menos de 5 minutos");
-    chk("a"+r.id,done,"Adulto",nm+" chegou a 100% de maturação");
   });
   if(sv)sr();
 }
