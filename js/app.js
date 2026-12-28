@@ -530,10 +530,16 @@ function rb(){
     box.appendChild(mk("small","Toque nas horas, nos minutos ou nos segundos e digite só aquela parte (Enter confirma). Copie o “Wants Care In” do jogo."));
     if(window.cmdPanel)window.cmdPanel(r,box);
     var a=mk("div",null,"a"),pa=mk("button",r.run?"Guardar (pausar)":"Retomar"),im=mk("button","Imprint feito"),rm=mk("button","Remover");
+    /* dino matriz: ele não dá imprint, então sem avisos de imprint em lugar nenhum */
+    var ni=mk("button",r.noImp?"Sem imprint ✓ (matriz) — desfazer":"Não vou dar imprint (matriz)");
+    ni.type="button";ni.setAttribute("aria-pressed",r.noImp?"true":"false");
+    ni.title=r.noImp?"Voltar a receber avisos de imprint deste dino":"Marcar como dino matriz: sem avisos de imprint na aba Hoje nem no plano da sessão; só avisa quando ficar adulto";
+    if(r.noImp)ni.style.cssText="background:rgba(92,184,138,.18);border-color:#5cb88a;font-weight:700";
+    ni.onclick=function(){sync(r);r.noImp=!r.noImp;sr();rb();rt();try{window.hjPlan()}catch(e){}try{window.pushAlarms()}catch(e){}};
     pa.onclick=function(){sync(r);if(r.run){r.run=false}else{r.run=true;r.last=Date.now()}sr();rb();rt()};
     im.onclick=function(){sync(r);try{window.impLog(r)}catch(e){}r.ip=Math.min(100,(r.ip||0)+pcOf(r));r.done++;r.rem=ivOf(r)*60000;sr();rb();rt()};
     rm.onclick=function(){R=R.filter(function(y){return y!==r});sr();rb()};
-    a.appendChild(pa);a.appendChild(im);a.appendChild(rm);box.appendChild(a);
+    a.appendChild(pa);if(!r.noImp)a.appendChild(im);a.appendChild(ni);a.appendChild(rm);box.appendChild(a);
     var sy=mk("div",null,"sy");sy.appendChild(mk("small","Do jogo:"));
     var i1=document.createElement("input");i1.placeholder="Wants Care In (ex.: 01:46:20)";
     var i2=document.createElement("input");i2.placeholder="Maturation % (ex.: 4,7)";i2.setAttribute("inputmode","decimal");i1.style.width="190px";i2.style.width="170px";
@@ -553,27 +559,30 @@ function rt(){
   /* adulto (100% de maturacao) sai sozinho da lista de criacao */
   var adultos=R.filter(function(r){sync(r);return r.T1>0&&r.accM>=r.T1*60000});
   if(adultos.length){
-    adultos.forEach(function(r){chk("a"+r.id,true,"Adulto",((r.l?r.l+" · ":"")+r.n)+" chegou a 100% de maturação e saiu da lista de criação")});
+    adultos.forEach(function(r){var msg=((r.l?r.l+" · ":"")+r.n)+" chegou a 100% de maturação e saiu da lista de criação";
+      /* matriz sem imprint: o único aviso é o de adulto, mesmo se ficou adulto com o app fechado */
+      if(r.noImp&&!FIRED["a"+r.id]){FIRED["a"+r.id]=1;ring("Adulto",msg+" (dino matriz, sem imprint)")}
+      else chk("a"+r.id,true,"Adulto",msg)});
     R=R.filter(function(r){return adultos.indexOf(r)<0});
     sr();rb();
   }
   R.forEach(function(r){
     var o=RB[r.id];if(!o)return;
     sync(r);
-    var TM=r.T1*60000,p=Math.min(100,r.accM/TM*100),done=p>=100,due=!done&&r.rem<=0,nm=(r.l?r.l+" ":"")+r.n;
+    var TM=r.T1*60000,p=Math.min(100,r.accM/TM*100),done=p>=100,due=!done&&!r.noImp&&r.rem<=0,nm=(r.l?r.l+" ":"")+r.n;
     var et=eta(r);
     o.p.textContent=done?"Adulto! 100%":p.toFixed(1).replace(".",",")+"% · "+(r.run?"rodando":"guardado (pausado)")+" · adulto em "+cdx(et)+(r.run?" ("+fdt(Date.now()+et)+")":"");
     o.b.style.width=p+"%";
     var pc=pcOf(r);
-    o.i.textContent="Imprint: "+(r.ip||0).toFixed(1).replace(".",",")+"% ("+r.done+" feitos, cerca de "+Math.ceil(100/pc)+" no total) · intervalo "+fmt(ivOf(r))+(r.ivc?" (fixo)":"");
-    var ivm=ivOf(r)*60000,rem0=Math.max(0,r.rem),np=done?0:(rem0<et?Math.floor((et-rem0)/ivm)+1:0);o.pv.textContent=done?"":"Previsão: ainda dá para fazer ~"+np+" imprint"+(np===1?"":"s")+" · chega a ~"+Math.round(Math.min(100,(r.ip||0)+np*pc))+"% se fizer todos";
+    o.i.textContent=r.noImp?"Sem imprint (dino matriz): sem avisos de imprint — só avisa quando ficar adulto.":"Imprint: "+(r.ip||0).toFixed(1).replace(".",",")+"% ("+r.done+" feitos, cerca de "+Math.ceil(100/pc)+" no total) · intervalo "+fmt(ivOf(r))+(r.ivc?" (fixo)":"");
+    var ivm=ivOf(r)*60000,rem0=Math.max(0,r.rem),np=done?0:(rem0<et?Math.floor((et-rem0)/ivm)+1:0);o.pv.textContent=(done||r.noImp)?"":"Previsão: ainda dá para fazer ~"+np+" imprint"+(np===1?"":"s")+" · chega a ~"+Math.round(Math.min(100,(r.ip||0)+np*pc))+"% se fizer todos";
     var xm=Math.max(eff(Date.now()).mat,eff(Date.now()).hat),xt=(+xm.toFixed(2))+"x · ";
-    o.n.textContent=done?"Maturação completa, sem mais imprints":due?(r.run?"IMPRINT DISPONÍVEL AGORA":"Imprint disponível, mas o filhote está guardado (retome para fazer)"):xt+"Próximo imprint"+(r.run?"":" (pausado)");
-    o.k.style.display=done?"none":"flex";
-    var iv=ivOf(r)*60000,ip=Math.max(0,Math.min(100,(1-Math.max(0,r.rem)/iv)*100));o.ibw.style.display=o.il.style.display=done?"none":"block";o.ib.style.width=ip+"%";o.ib.style.background=due?"#ffb020":"#5cb88a";o.il.textContent=due?"Imprint pronto · "+r.done+" feitos":"próximo imprint · "+r.done+" feitos · "+Math.round(ip)+"%";
+    o.n.textContent=done?"Maturação completa, sem mais imprints":r.noImp?"Crescendo sem imprint (matriz)":due?(r.run?"IMPRINT DISPONÍVEL AGORA":"Imprint disponível, mas o filhote está guardado (retome para fazer)"):xt+"Próximo imprint"+(r.run?"":" (pausado)");
+    o.k.style.display=(done||r.noImp)?"none":"flex";
+    var iv=ivOf(r)*60000,ip=Math.max(0,Math.min(100,(1-Math.max(0,r.rem)/iv)*100));o.ibw.style.display=o.il.style.display=(done||r.noImp)?"none":"block";o.ib.style.width=ip+"%";o.ib.style.background=due?"#ffb020":"#5cb88a";o.il.textContent=due?"Imprint pronto · "+r.done+" feitos":"próximo imprint · "+r.done+" feitos · "+Math.round(ip)+"%";
     o.kc.render(secToHms(r.rem/1000));
     o.box.className="dl"+(due?" u":done?" x":"");
-    chk("r"+r.id+":"+r.done,due&&r.run,"Imprint",nm+": hora de fazer o imprint",r.l||r.n);
+    chk("r"+r.id+":"+r.done,due&&r.run&&!r.noImp,"Imprint",nm+": hora de fazer o imprint",r.l||r.n);
     chk("a5"+r.id,!done&&r.run&&et<=300000,"Adulto",nm+" vira adulto em menos de 5 minutos");
   });
   if(sv)sr();
@@ -1539,7 +1548,7 @@ rsRender();
   function snap(){
     var now=Date.now(),e=eff(now),o=[];
     o.push("Agora: "+new Date(now).toLocaleString("pt-BR")+". Taxas atuais: maturação "+e.mat+"x, chocar "+e.hat+"x, intervalo de imprint "+Math.round(e.iv)+" min"+(e.name?" ("+e.name+")":"")+".");
-    var rs=R.map(function(r){try{sync(r)}catch(x){}return "- "+r.n+": "+(r.accM>=r.T1*60000?"adulto":"próximo imprint em "+hms(r.rem))+(r.run?"":" (pausado)")+", imprints feitos: "+(r.ip||0)});
+    var rs=R.map(function(r){try{sync(r)}catch(x){}return "- "+r.n+": "+(r.accM>=r.T1*60000?"adulto":r.noImp?"crescendo sem imprint (dino matriz)":"próximo imprint em "+hms(r.rem))+(r.run?"":" (pausado)")+", imprints feitos: "+(r.ip||0)});
     o.push("Criações em andamento:\n"+(rs.join("\n")||"nenhuma"));
     var bs=BS.map(function(b){return "- "+bsT(b)+" ["+(b.mt==="t"?"Tek":b.mt==="c"?"personalizado":"Metal")+"]: "+(b.e?(b.e>now?"decay em "+hm(b.e-now):"decay JÁ VENCEU"):"sem timer")});
     o.push("Bases:\n"+(bs.join("\n")||"nenhuma"));
@@ -1705,13 +1714,13 @@ rsRender();
     var ev=[];
     R.forEach(function(r){try{sync(r)}catch(e){}if(r.T1<=0||r.accM>=r.T1*60000)return;
       var nome=(r.l?r.l+" · ":"")+r.n,p=pct(r);
-      if(r.run&&r.rem<1728e5)ev.push({t:now+r.rem,k:"i",r:r,sev:r.rem<=0?0:r.rem<36e5?1:2,
+      if(!r.noImp&&r.run&&r.rem<1728e5)ev.push({t:now+r.rem,k:"i",r:r,sev:r.rem<=0?0:r.rem<36e5?1:2,
         tit:"🥚 Imprint · "+nome,
         sub:(r.rem<=0?"pronto há "+lt(r.rem):"em "+lt(r.rem)+" ("+when(now+r.rem)+")")+" · "+Math.round(p)+"% de maturação · imprint em "+Math.round(r.ip||0)+"%"});
-      if(r.run){var iv2=ivOf(r)*60000,t2=r.rem+iv2;
+      if(!r.noImp&&r.run){var iv2=ivOf(r)*60000,t2=r.rem+iv2;
         if(t2>0&&t2<1728e5&&r.accM+t2*eff(now).mat<r.T1*60000)ev.push({t:now+t2,k:"i2",r:r,sev:3,
           tit:"🥚 Imprint seguinte · "+nome,sub:"em "+lt(t2)+" ("+when(now+t2)+") — já deixa o alarme pensado"})}
-      if(!r.run&&r.rem<=0)ev.push({t:now,k:"p",r:r,sev:2,tit:"🧊 Guardado com imprint pronto · "+nome,
+      if(!r.noImp&&!r.run&&r.rem<=0)ev.push({t:now,k:"p",r:r,sev:2,tit:"🧊 Guardado com imprint pronto · "+nome,
         sub:"está na cryopod/pausado com o imprint esperando — ao soltar, faça o care"});
       var tj=toPct(r,10);if(r.run&&tj>0&&tj<432e5)ev.push({t:now+tj,k:"j",r:r,sev:3,tit:"🍼 Vira juvenil · "+nome,sub:"em "+lt(tj)+" ("+when(now+tj)+") — passa a comer sozinho no cocho"});
       var ta=toPct(r,100);if(r.run&&ta>0&&ta<864e5)ev.push({t:now+ta,k:"a",r:r,sev:3,tit:"🎉 Fica adulto · "+nome,sub:"em "+lt(ta)+" ("+when(now+ta)+")"});
@@ -1811,7 +1820,7 @@ rsRender();
     list.forEach(function(r){var p=pct(r),k=r.n+"|"+(r.run?phase(p):"guardado");
       var o=groups[k]=groups[k]||{n:r.n,c:0,pmin:101,pmax:-1,run:0,mao:0,nextI:Infinity,nextA:Infinity,diet:diet(r)};
       o.c++;o.pmin=Math.min(o.pmin,p);o.pmax=Math.max(o.pmax,p);
-      if(r.run){o.run++;if(p<10)o.mao++;o.nextI=Math.min(o.nextI,r.rem);o.nextA=Math.min(o.nextA,toPct(r,100))}});
+      if(r.run){o.run++;if(p<10)o.mao++;if(!r.noImp)o.nextI=Math.min(o.nextI,r.rem);o.nextA=Math.min(o.nextA,toPct(r,100))}});
     Object.keys(groups).sort(function(a,b){return groups[a].nextI-groups[b].nextI}).slice(0,8).forEach(function(k){
       var o=groups[k],row=mk("div",null,"hj-item"+(o.mao?" hj-sev1":"")),tx=mk("div",null,"hj-item-tx");
       tx.appendChild(mk("b","🥚 "+o.n+(o.c>1?" ×"+o.c:"")+" · "+Math.round(o.pmin)+(o.c>1&&Math.round(o.pmax)!==Math.round(o.pmin)?"–"+Math.round(o.pmax):"")+"%"));
@@ -2041,7 +2050,7 @@ rsRender();
   function stamp(){try{localStorage.setItem(K,String(Date.now()))}catch(e){}}
   function hh(t){var d=new Date(t),x=function(n){return(n<10?"0":"")+n};return (Date.now()-t>432e5?x(d.getDate())+"/"+x(d.getMonth()+1)+" ":"")+x(d.getHours())+":"+x(d.getMinutes())}
   (function away(){var now=Date.now();if(!seen||now-seen<600000){stamp();return}
-    var ev=[];R.forEach(function(r){try{sync(r)}catch(e){}if(!r.run||r.accM>=r.T1*60000)return;var t=now+r.rem;if(t>seen&&t<=now)ev.push({t:t,l:"Imprint "+(r.l?r.l+" ":"")+r.n+" ficou pronto"})});
+    var ev=[];R.forEach(function(r){try{sync(r)}catch(e){}if(r.noImp||!r.run||r.accM>=r.T1*60000)return;var t=now+r.rem;if(t>seen&&t<=now)ev.push({t:t,l:"Imprint "+(r.l?r.l+" ":"")+r.n+" ficou pronto"})});
     BS.forEach(function(b){if(b.e&&b.e>seen&&b.e<=now)ev.push({t:b.e,l:"Decay da base "+bsT(b)+" venceu"})});
     ((LJ.hist)||[]).forEach(function(h){if(h.t>seen)ev.push({t:h.t,l:(h.w?"⭐ ":"")+h.l+": "+h.n+" · "+h.k.replace(/ · desde a última visita/,"")})});
     stamp();if(!ev.length)return;ev.sort(function(a,b){return a.t-b.t});
@@ -2082,7 +2091,9 @@ rsRender();
   function cloudOn(){var c=sc2();return !!(dc.cloud&&okU(dc.u)&&c.sp&&c.u&&c.k&&c.c&&c.c.length>=8)}
   var _ds=window.dcSend;window.dcSend=function(t,b){t=String(t);if(cloudOn()&&/^(Imprint|Decay|Adulto|Loja|⭐ Dino vigiado|Vigia de bases)/.test(t))return;if(cloudOn()&&SS.key&&/^Servidor (caiu|voltou)/.test(t))return;_ds(t,b)};
   function items2(){var now=Date.now(),o=[],H=36e5;
-    (dc.cat.cri?R:[]).forEach(function(r){try{sync(r)}catch(e){}if(!r.run||r.accM>=r.T1*60000)return;var iv=ivOf(r)*60000,left=r.T1*60000-r.accM,nm=(r.l?r.l+" ":"")+r.n;
+    (dc.cat.cri?R:[]).forEach(function(r){try{sync(r)}catch(e){}if(!r.run||r.accM>=r.T1*60000)return;var nm=(r.l?r.l+" ":"")+r.n;
+      if(r.noImp){var ea=eta(r);if(ea>0&&ea<30*864e5)o.push({t:now+ea,m:"🎉 Adulto: "+nm+" ficou adulto (dino matriz, sem imprint)"});return}
+      var iv=ivOf(r)*60000,left=r.T1*60000-r.accM;
       for(var i=0;i<4;i++){var d=r.rem+i*iv;if(d>left+iv)break;if(now+d>now-3e5)o.push({t:now+d,m:"🥚 Imprint: "+nm+" — hora de fazer o imprint"})}});
     (dc.cat.dec?BS:[]).forEach(function(b){if(!b.e)return;var L=bsT(b);[[864e5,"Decay em 24h"],[216e5,"Decay em 6h"],[H,"Decay em 1h"],[0,"Decay"]].forEach(function(x){var t=b.e-x[0];if(t>now)o.push({t:t,m:"🏠 "+x[1]+": "+L+(x[0]?" vai cair":" já pode ter caído")})})});
     (typeof VG!=="undefined"&&dc.cat.vig?VG:[]).forEach(function(v){if(!v.e)return;var L=vgLbl(v);[[H,"cai em 1 hora"],[6e5,"cai em 10 minutos"],[0,"já pode ter caído"]].forEach(function(x){var t=v.e-x[0];if(t>now)o.push({t:t,m:"🔭 Vigia de bases: base em "+L+" "+x[1]})})});
@@ -2113,7 +2124,9 @@ rsRender();
   function utc(t){return new Date(t).toISOString().replace(/[-:]|\.\d{3}/g,"")}
   function cd(ms){var s=Math.max(0,Math.round(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+"d "+h+"h":h?h+"h "+pad(m)+"min":m+"min "+pad(s%60)+"s"}
   function items(){var now=Date.now(),o=[];
-    R.forEach(function(r){try{sync(r)}catch(e){}if(r.accM>=r.T1*60000||!r.run)return;o.push({t:now+r.rem,k:"imprint",r:r,l:"Imprint · "+(r.l?r.l+" ":"")+r.n})});
+    R.forEach(function(r){try{sync(r)}catch(e){}if(r.accM>=r.T1*60000||!r.run)return;
+      if(r.noImp)o.push({t:now+eta(r),k:"adulto",r:r,l:"🎉 Fica adulto · "+(r.l?r.l+" ":"")+r.n+" (matriz, sem imprint)"});
+      else o.push({t:now+r.rem,k:"imprint",r:r,l:"Imprint · "+(r.l?r.l+" ":"")+r.n})});
     BS.forEach(function(b){if(b.e)o.push({t:b.e,k:"decay",b:b,l:"Decay · "+bsT(b)})});
     var sv=null;SV.forEach(function(v){var I=v.i*60000,nx=v.a+(Math.floor((now-v.a)/I)+1)*I;if(!sv||nx<sv.t)sv={t:nx,k:"save",l:"Próximo save · "+v.s}});if(sv)o.push(sv);
     return o.sort(function(a,b){return a.t-b.t})}
@@ -2126,7 +2139,7 @@ rsRender();
   var sig="";
   function draw(){var L=items(),now=Date.now(),s2=L.map(function(e){return e.k+e.t}).join("|");
     if(s2!==sig){sig=s2;el.innerHTML="";L.forEach(function(e,i){var row=mk("div",null,"hr"),lf=mk("div");lf.appendChild(mk("span",e.l));row.appendChild(lf);var rt=mk("div");rt.style.cssText="display:flex;align-items:center";var t=mk("span",null,"ht");t.dataset.i=i;rt.appendChild(t);
-        if(e.k!=="save"){var c=mk("span",null,"hc");var ac=mk("button",e.k==="imprint"?"✔":"↻");ac.title=e.k==="imprint"?"Imprint feito":"Já renovei o decay";ac.onclick=function(){if(e.k==="imprint")window.hjImpDone(e.r);else window.hjRenew(e.b);sig="";draw();try{window.hjPlan()}catch(x){}};c.appendChild(ac);if(!inClaude){var b=mk("button","📅");b.title="Baixar lembrete (.ics) para o Calendário";b.onclick=function(){dl("lembrete-"+e.k+".ics",ics([e]))};c.appendChild(b)}var a=mk("a","G");a.href=gcal(e);a.target="_blank";a.rel="noopener";a.title="Adicionar ao Google Agenda";c.appendChild(a);rt.appendChild(c)}
+        if(e.k!=="save"){var c=mk("span",null,"hc");if(e.k==="imprint"||e.k==="decay"){var ac=mk("button",e.k==="imprint"?"✔":"↻");ac.title=e.k==="imprint"?"Imprint feito":"Já renovei o decay";ac.onclick=function(){if(e.k==="imprint")window.hjImpDone(e.r);else window.hjRenew(e.b);sig="";draw();try{window.hjPlan()}catch(x){}};c.appendChild(ac)}if(!inClaude){var b=mk("button","📅");b.title="Baixar lembrete (.ics) para o Calendário";b.onclick=function(){dl("lembrete-"+e.k+".ics",ics([e]))};c.appendChild(b)}var a=mk("a","G");a.href=gcal(e);a.target="_blank";a.rel="noopener";a.title="Adicionar ao Google Agenda";c.appendChild(a);rt.appendChild(c)}
         row.appendChild(rt);el.appendChild(row)});
       if(!el.children.length)el.appendChild(mk("small","Nada marcado ainda. Crie um dino em andamento ou uma base com timer."));
       var x=g("hjx");x.innerHTML="";var tl=L.filter(function(e){return e.k!=="save"});if(tl.length&&!inClaude){var b2=mk("button","📅 Adicionar tudo ao calendário (.ics)");b2.style.cssText="width:auto;min-height:0;padding:7px 12px";b2.onclick=function(){dl("ark-lembretes.ics",ics(tl));g("hjm").textContent=tl.length+" lembretes no arquivo. Abra-o para adicionar ao Calendário."};x.appendChild(b2)}

@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.13.0">
-<script src="js/core.js?v=2.13.0"></script>
+<link rel="stylesheet" href="css/app.css?v=2.14.0">
+<script src="js/core.js?v=2.14.0"></script>
 </head>
 <body>
 <main>
@@ -151,7 +151,7 @@ window.addEventListener("load",function(){conta();setInterval(function(){if(!doc
   <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="clk5" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">5h (2x)</button><button type="button" id="clk8" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">8h (1x)</button><button type="button" id="clkx" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">Limpar</button></div></div>
   <button type="button" class="pri" id="radd">Começar a criar (usa as taxas atuais)</button>
   <div id="rls"></div>
-  <p class="note">Quando o dino chega a 100% e fica adulto, ele sai sozinho desta lista. Use “Guardar” quando colocar o filhote na cryopod: a maturação e o imprint ficam pausados e voltam de onde pararam. Se o jogo mostrar outro valor, acerte nos campos “Ajustar”. A conta do imprint é uma estimativa (tempo de maturação ÷ intervalo).</p>
+  <p class="note">Dino matriz, que você não vai dar imprint: toque em “Não vou dar imprint (matriz)” no cartão dele e ele para de aparecer nos avisos de imprint da aba Hoje e do plano da sessão e só avisa quando ficar adulto (a maturação continua contando). Quando o dino chega a 100% e fica adulto, ele sai sozinho desta lista. Use “Guardar” quando colocar o filhote na cryopod: a maturação e o imprint ficam pausados e voltam de onde pararam. Se o jogo mostrar outro valor, acerte nos campos “Ajustar”. A conta do imprint é uma estimativa (tempo de maturação ÷ intervalo).</p>
 </div>
 <div class="card">
   <h2>Calculadora de criação</h2>
@@ -395,20 +395,20 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.13.0"></script>
-<script src="js/app.js?v=2.13.0"></script>
-<script src="js/ficha.js?v=2.13.0"></script>
-<script src="js/busca-dino.js?v=2.13.0"></script>
-<script src="js/icones-itens.js?v=2.13.0">
-<script src="js/comida.js?v=2.13.0"></script>
-<script src="js/taxas.js?v=2.13.0"></script>
-<script src="js/receitas.js?v=2.13.0"></script>
-<script src="js/itens.js?v=2.13.0"></script>
-<script src="js/obra.js?v=2.13.0"></script>
-<script src="js/mapa.js?v=2.13.0"></script>
-<script src="js/estoque-bases.js?v=2.13.0"></script>
-<script src="js/sessao.js?v=2.13.0"></script>
-<script src="js/tidepup.js?v=2.13.0"></script>
+<script src="js/data.js?v=2.14.0"></script>
+<script src="js/app.js?v=2.14.0"></script>
+<script src="js/ficha.js?v=2.14.0"></script>
+<script src="js/busca-dino.js?v=2.14.0"></script>
+<script src="js/icones-itens.js?v=2.14.0">
+<script src="js/comida.js?v=2.14.0"></script>
+<script src="js/taxas.js?v=2.14.0"></script>
+<script src="js/receitas.js?v=2.14.0"></script>
+<script src="js/itens.js?v=2.14.0"></script>
+<script src="js/obra.js?v=2.14.0"></script>
+<script src="js/mapa.js?v=2.14.0"></script>
+<script src="js/estoque-bases.js?v=2.14.0"></script>
+<script src="js/sessao.js?v=2.14.0"></script>
+<script src="js/tidepup.js?v=2.14.0"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

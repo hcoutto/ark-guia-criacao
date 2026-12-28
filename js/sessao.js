@@ -63,7 +63,7 @@ function montar(tempoMin,servidor,meta,now){
   /* 1) urgente dentro da sessão (ou vencido) */
   var imp={};
   d.R.forEach(function(r){try{if(typeof sync==="function")sync(r)}catch(e){}
-    if(!r.run||r.T1<=0||r.accM>=r.T1*60000)return;
+    if(r.noImp||!r.run||r.T1<=0||r.accM>=r.T1*60000)return;
     if(r.rem<=tempoMin*60000){var o=imp[r.n]=imp[r.n]||{n:0,rem:Infinity};
       o.n++;o.rem=Math.min(o.rem,r.rem)}});
   Object.keys(imp).sort(function(a,b){return imp[a].rem-imp[b].rem}).forEach(function(n){
@@ -71,6 +71,17 @@ function montar(tempoMin,servidor,meta,now){
     add("urgente","🥚 Imprint · "+n+(o.n>1?" ×"+o.n:""),
       o.rem<=0?"pronto há "+lt(o.rem)+" — faça o care antes de qualquer coisa"
               :"em "+lt(o.rem)+" ("+hh(now+o.rem)+")",5,"dinos");
+  });
+  /* matriz sem imprint: só entra no plano quando fica adulto dentro da sessão */
+  var adu={};
+  d.R.forEach(function(r){try{if(typeof sync==="function")sync(r)}catch(e){}
+    if(!r.noImp||!r.run||r.T1<=0||r.accM>=r.T1*60000)return;
+    var ea=(typeof eta==="function")?eta(r):Infinity;
+    if(ea<=tempoMin*60000){var o=adu[r.n]=adu[r.n]||{n:0,ea:Infinity};o.n++;o.ea=Math.min(o.ea,ea)}});
+  Object.keys(adu).sort(function(a,b){return adu[a].ea-adu[b].ea}).forEach(function(n){
+    var o=adu[n];
+    add("urgente","🎉 Fica adulto · "+n+(o.n>1?" ×"+o.n:"")+" (matriz, sem imprint)",
+      "em "+lt(o.ea)+" ("+hh(now+o.ea)+") — é o único aviso dele",5,"dinos");
   });
   d.BS.forEach(function(b){if(!b.e)return;var m=b.e-now;
     if(m<864e5)add("urgente","🏠 Renovar decay · "+(typeof bsLabel==="function"?bsLabel(b):(b.s||"base")),
@@ -80,7 +91,7 @@ function montar(tempoMin,servidor,meta,now){
     if(m<tempoMin*60000&&m>-216e5)add("urgente","🔭 Base vigiada caindo · "+(typeof vgLbl==="function"?vgLbl(v):"base"),
       m<=0?"já pode ter caído — vale ir olhar":"cai em "+lt(m)+" ("+hh(v.e)+")",10,"srv",String(v.s||""))});
   /* imprint logo depois da sessão: aviso, não passo */
-  var depois=d.R.filter(function(r){return r.run&&r.T1>0&&r.accM<r.T1*60000&&
+  var depois=d.R.filter(function(r){return !r.noImp&&r.run&&r.T1>0&&r.accM<r.T1*60000&&
     r.rem>tempoMin*60000&&r.rem<(tempoMin+120)*60000})
     .sort(function(a,b){return a.rem-b.rem})[0];
   if(depois)avisos.push("⏰ Não comece nada longo no fim: imprint de "+depois.n+" às "+hh(now+depois.rem)+".");
