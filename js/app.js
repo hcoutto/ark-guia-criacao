@@ -1373,7 +1373,7 @@ xinit();
     c.appendChild(b)}
   new MutationObserver(addBtn).observe(out,{childList:true});addBtn();
 })();
-var BK=["arkTab","arkCalc","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde","arkFav","arkRec","arkObra","arkCofres","arkProntos","arkEstoqueRec","arkMapa","arkRecSalvas","arkOcultos","arkUi","arkImpHist","arkRes","arkCmF","arkCmReg","arkBibAuto","arkBibUni","arkLcs"];
+var BK=["arkTab","arkCalc","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde","arkFav","arkRec","arkObra","arkCofres","arkProntos","arkEstoqueRec","arkEstoqueBases","arkMapa","arkRecSalvas","arkOcultos","arkUi","arkImpHist","arkRes","arkCmF","arkCmReg","arkBibAuto","arkBibUni","arkLcs"];
 document.getElementById("bkg").onclick=function(){var o={};BK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});var t=document.getElementById("bk");t.value=JSON.stringify(o);t.select()};
 document.getElementById("bkr").onclick=function(){try{var o=JSON.parse(document.getElementById("bk").value);BK.forEach(function(k){if(typeof o[k]==="string")localStorage.setItem(k,o[k])});ring("Backup","restaurado. Recarregue a página (F5) para ver tudo.",true)}catch(e){ring("Backup","texto inválido, cole o backup completo.",true)}};
 try{var bs=JSON.parse(localStorage.getItem("arkBase")||"null");if(bs){g("mat").value=bs.m;g("hat").value=bs.h;g("cud").value=bs.c}}catch(e){}
@@ -1838,6 +1838,7 @@ rsRender();
         nw=(LJ.hist||[]).filter(function(h){return now-h.t<864e5}).length;
     if(wv||nw)L.push(["loja","🛒 Lojas: "+(wv?wv+" dino"+(wv>1?"s":"")+" vigiado"+(wv>1?"s":"")+" à venda":"nenhum vigiado à venda")+(nw?" · "+nw+" novidade"+(nw>1?"s":"")+" hoje":"")]);
     var pr=RS.filter(function(r){return !r.r}).length;if(pr)L.push(["loja","🎁 Resgates a receber: "+pr]);
+    try{var farm=window.arkEstoqueBasesResumo?window.arkEstoqueBasesResumo():"";if(farm)L.push(["est",farm])}catch(e){}
     try{var baixo=Object.keys(EST).filter(function(k){return EST[k]&&EST[k].q<5000}).sort(function(a,b){return EST[a].q-EST[b].q});
       if(baixo.length){var tmin=Math.min.apply(null,baixo.map(function(k){return EST[k].t||now}));L.push(["est","📦 Estoque baixo: "+baixo.slice(0,3).map(function(k){return k+" ("+EST[k].q.toLocaleString("pt-BR")+")"}).join(", ")+(baixo.length>3?" e mais "+(baixo.length-3):"")+(now-tmin>864e5?" · leitura de "+lt(now-tmin)+" atrás":"")])}}catch(e){}
     try{var tot=0;Object.keys(PRON||{}).forEach(function(k){tot+=(+PRON[k].may||0)+(+PRON[k].maya||0)});
