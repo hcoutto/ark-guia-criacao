@@ -92,7 +92,7 @@
   function maeguanaNote(comReserva){return el("small","Conta da Maeguana repondo 1 vez por dia."+(comReserva?" A reserva é calculada como se a comida principal acabasse logo que você sai; como eles comem a carne seca cozida por último, ela fica guardada até precisar.":"")+" Não conta o bônus de comida dela (depende dos pontos em comida) nem sal conservante, que dobra o tempo de estragar.","cmnote")}
   function row(lb,val,sub,cls){var d=el("div",null,"cmr"+(cls?" "+cls:""));d.appendChild(el("span",lb,"cml"));var v=el("span",null,"cmv");v.appendChild(el("b",val));if(sub)v.appendChild(el("small",sub));d.appendChild(v);return d}
   function draw(o){var r=o.r,box=o.el,x;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando dados de comida…"));return}
-    x=calc(r);var hd=el("div",null,"cmh");hd.appendChild(el("b","🍖 Comida do filhote"));box.appendChild(hd);
+    x=calc(r);var hd=el("div",null,"cmh");hd.appendChild(el("b","🍖 Comida do filhote"));if(x&&window.arkItemIcone)hd.appendChild(arkItemIcone(x.f));box.appendChild(hd);
     if(!x){box.appendChild(el("small","Ainda não tenho dados de comida para "+r.n+". Em breve."));return}
     var s=el("select","","cmsel");s.setAttribute("aria-label","Comida do filhote");x.ls.forEach(function(f){var op=el("option",flab(f));op.value=f;s.appendChild(op)});s.value=x.f;s.onchange=function(){r.fd=s.value;try{sr()}catch(e){}draw(o)};hd.appendChild(s);
     if(x.m.p>=1){box.appendChild(el("small","Já é adulto: não precisa mais de comida de filhote."));return}
@@ -186,7 +186,7 @@
       r.appendChild(fld("%",nin(e.p,0.1,0,100,function(x){e.p=x;ccSv();ccDraw()})));r.appendChild(fld("Qtd.",nin(e.q||1,1,1,50,function(x){e.q=x;ccSv();ccDraw()})));
       var x=el("button","✕");x.type="button";x.className="rcx";x.setAttribute("aria-label","Tirar "+e.n+" da conta da Maeguana");x.title="Tirar da conta";x.onclick=function(){CC.cl.splice(i,1);ccSv();ccDraw()};r.appendChild(x);w.appendChild(r);
       if(m)(CD.l[m.c[0]]||[]).forEach(function(f){diet[f]=1})});
-    var fw=el("div",null,"rctop");ORD.forEach(function(f){if(!diet[f])return;fw.appendChild(fld(f+" (pilhas de "+CD.f[f][1]+")",nin(CC.st[f]||0,0.5,0,600,function(x){CC.st[f]=x;ccSv();ccDraw()})))});w.appendChild(fw);
+    var fw=el("div",null,"rctop");ORD.forEach(function(f){if(!diet[f])return;var campo=fld(f+" (pilhas de "+CD.f[f][1]+")",nin(CC.st[f]||0,0.5,0,600,function(x){CC.st[f]=x;ccSv();ccDraw()}));if(window.arkItemIcone&&campo.firstChild)campo.firstChild.insertBefore(arkItemIcone(f),campo.firstChild.firstChild);fw.appendChild(campo)});w.appendChild(fw);
     var o=sim(CC.cl,CC.st,4,R); /* Maeguana: estrago 4x mais devagar */
     if(!o)w.appendChild(el("small","Ponha pelo menos uma pilha de comida que eles comem."));
     else{w.appendChild(row("A comida na Maeguana dura",o.t>=259200?"3 dias ou mais":dur(o.t),o.t>=259200?"a conta vai até 3 dias":"até acabar a última comida","big"));

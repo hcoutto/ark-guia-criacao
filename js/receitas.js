@@ -30,7 +30,7 @@
     S.it.forEach(function(x,i){var d=I[x[0]];if(!d)return;var tr=el("tr"),q=+x[1]||0,v=[d[1]*q*K,d[2]*q*K,d[col]*q*K,.2*d[5]*q];T[0]+=v[0];T[1]+=v[1];T[2]+=v[2];T[3]+=v[3];
       var td=el("td",null,"rcin"),mn=el("button","−","rcq"),qi=el("input"),pl=el("button","+","rcq"),rm=el("button","✕","rcx");mn.type=pl.type=rm.type="button";mn.setAttribute("aria-label","Diminuir "+d[0]);pl.setAttribute("aria-label","Aumentar "+d[0]);rm.setAttribute("aria-label","Tirar "+d[0]+" da receita");qi.type="number";qi.min="1";qi.inputMode="numeric";qi.setAttribute("aria-label","Quantidade de "+d[0]);qi.value=q;
       mn.onclick=function(){x[1]=Math.max(1,q-1);sv();draw()};pl.onclick=function(){x[1]=q+1;sv();draw()};qi.onchange=function(){x[1]=Math.max(1,+qi.value||1);sv();draw()};rm.onclick=function(){S.it.splice(i,1);sv();draw()};
-      td.appendChild(mn);td.appendChild(qi);td.appendChild(pl);td.appendChild(el("span",d[0]));td.appendChild(rm);tr.appendChild(td);
+      td.appendChild(mn);td.appendChild(qi);td.appendChild(pl);if(window.arkItemIcone)td.appendChild(arkItemIcone(d[0]));td.appendChild(el("span",d[0]));td.appendChild(rm);tr.appendChild(td);
       v.forEach(function(n,j){var c=el("td",f2(n),j<3?(n>0.5?"pos":n<0?"neg":""):"");tr.appendChild(c)});tb.appendChild(tr)});
     var tt=el("tr",null,"rctot");tt.appendChild(el("td","Total da receita"));[1+T[0],1+T[1],1+T[2],.1+T[3]].forEach(function(n){tt.appendChild(el("td",f2(n)))});tb.appendChild(tt);
     var wrap=el("div",null,"rcwrap");wrap.appendChild(tb);box.appendChild(wrap);

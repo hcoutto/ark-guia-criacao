@@ -236,7 +236,9 @@ function render(){
   nomes.forEach(function(nome){
     var it=b.items[nome],row=document.createElement("tr");
     var tdNome=el("td",null,"padding:6px 4px;border-bottom:1px solid var(--bd)");
-    tdNome.appendChild(el("b",nome));
+    var cabNome=el("div",null,"display:flex;align-items:center;gap:6px");
+    if(window.arkItemIcone)cabNome.appendChild(arkItemIcone(nome));
+    cabNome.appendChild(el("b",nome));tdNome.appendChild(cabNome);
     var farm=farmDe(nome);if(farm){var sm=el("small",farm,"display:block;color:var(--mut)");tdNome.appendChild(sm)}
     row.appendChild(tdNome);
     var tdQ=el("td",null,"padding:6px 4px;border-bottom:1px solid var(--bd)");
@@ -279,7 +281,10 @@ function render(){
     var h=el("div",bb.nome,"font-weight:700;margin-top:8px");rota.appendChild(h);
     textoRota.push(bb.nome+":");
     ff.forEach(function(x){
-      rota.appendChild(el("div","• "+x.item+": farmar "+fmtN(x.falta)+" (tem "+fmtN(x.q)+" de "+fmtN(x.min)+")"+(x.farm?" — "+x.farm:""),"margin:2px 0 2px 8px"));
+      var liRota=el("div",null,"margin:2px 0 2px 8px;display:flex;align-items:center;gap:6px");
+      if(window.arkItemIcone)liRota.appendChild(arkItemIcone(x.item));
+      liRota.appendChild(el("span",x.item+": farmar "+fmtN(x.falta)+" (tem "+fmtN(x.q)+" de "+fmtN(x.min)+")"+(x.farm?" — "+x.farm:"")));
+      rota.appendChild(liRota);
       textoRota.push("- "+x.item+": farmar "+fmtN(x.falta)+" (tem "+fmtN(x.q)+" de "+fmtN(x.min)+")");
     });
   });
@@ -307,7 +312,7 @@ function render(){
     DB.sel=DB.bases[0].id;save();render()};
   perigo.appendChild(zerar);
   host.appendChild(perigo);
-  host.appendChild(el("small","Teste: se não gostar, é só zerar aqui que o resto do site continua igual. Os mínimos são sugestões para ajustar por base; item sem número fica “não conferido” e não entra na rota.","display:block;margin-top:8px;color:var(--mut)"));
+  host.appendChild(el("small","Teste: se não gostar, é só zerar aqui que o resto do site continua igual. Os mínimos são sugestões para ajustar por base; item sem número fica “não conferido” e não entra na rota. Ícones dos itens: ARK Wiki (ark.wiki.gg), imagens do jogo © Studio Wildcard.","display:block;margin-top:8px;color:var(--mut)"));
 }
 window.arkEstoqueBasesRender=render;
 window.addEventListener("storage",function(e){if(e.key===KEY){try{DB=JSON.parse(e.newValue||"null")||DB}catch(x){}render()}});
