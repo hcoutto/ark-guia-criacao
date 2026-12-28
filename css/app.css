@@ -373,3 +373,16 @@ html{scroll-padding:84px 0 120px}
 .ss-feito{opacity:.55}.ss-feito b{text-decoration:line-through}
 .ss-prox{padding:4px 2px;color:var(--mut);font-size:.9rem;overflow-wrap:break-word}
 .ss-fim{width:100%;margin-top:12px}
+
+/* Ferramentas solo nº 3 a 10 */
+.ft-nota{display:block;margin-bottom:8px;color:var(--mut)}
+.ft-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0}
+.ft-campo label{display:block;font-size:.82rem;color:var(--mut)}
+.ft-campo input,.ft-campo select{width:100%;margin-top:4px;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+.ft-check{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);margin-bottom:7px;cursor:pointer}
+.ft-check input{width:24px;height:24px;flex:none;accent-color:var(--ac)}
+.ft-tit{display:block;margin:14px 0 8px;font-size:1rem}
+.ft-msg{margin:8px 0;font-size:.92rem}
+.ft-out{margin-top:10px;display:grid;gap:7px}
+.ft-destaque{font-weight:800;font-size:1.02rem;padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
+.ft-box{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg)}

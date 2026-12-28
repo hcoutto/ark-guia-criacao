@@ -700,13 +700,14 @@ g("radd").onclick=function(){
 /* Configurações: mostrar/esconder cada parte do site (um sistema só).
    Antes havia três jeitos para a mesma coisa (botões "Mostrar na tela",
    olhinho em cada cartão e arkOcultos); ficou só este, na engrenagem. */
-var SEC=[["resumo","Resumo no topo","Hoje"],["hoje","Hoje","Hoje"],
+var SEC=[["resumo","Resumo no topo","Hoje"],["hoje","Hoje","Hoje"],["saida","Saída segura e recuperação","Hoje"],
 ["bib","Meus dinos","Dinos"],["buscar","Buscar dino","Dinos"],["adicionar","Adicionar dino novo","Dinos"],["criacao","Criação em andamento","Dinos"],["calcCriacao","Calculadora de criação","Dinos"],
+["receber","Receber filhote comprado","Dinos"],["cor","Juntar e passar cor","Dinos"],["doma","Planejador de doma solo","Dinos"],
 ["estoque","Estoque","Estoque"],
-["cofres","Cofres-espelho","Bases"],["bases","Minhas bases e decay","Bases"],["vigia","Vigia de bases","Bases"],["vencimentos","Vencimentos e calendário","Bases"],
+["cofres","Cofres-espelho","Bases"],["bases","Minhas bases e decay","Bases"],["volta","Volta dos três cofres","Bases"],["vigia","Vigia de bases","Bases"],["vencimentos","Vencimentos e calendário","Bases"],
 ["itens","Itens e receitas","Fabricar"],["calcBase","Calculadora de base","Fabricar"],["calcReceitas","Calculadora de receitas","Fabricar"],
-["lojas","Lojas","Lojas"],["resgates","Meus resgates","Lojas"],
-["mapa","Mapa","Mundo"],["noticias","Notícias do ARK","Mundo"],["status","Status dos servidores","Mundo"],
+["lojas","Lojas","Lojas"],["comprar","Vale comprar?","Lojas"],["resgates","Meus resgates","Lojas"],
+["mapa","Mapa","Mundo"],["chefe","Planejador de chefe/cave","Mundo"],["frases","Frases prontas de chat","Mundo"],["noticias","Notícias do ARK","Mundo"],["status","Status dos servidores","Mundo"],
 ["dados","Meus dados e sincronização","Config"],["discord","Aviso no Discord e WhatsApp","Config"],["usuarios","Usuários (admin)","Config"],
 ["tidepup","Tidepup","Tela"]];
 var MOSTRAR={};try{MOSTRAR=JSON.parse(localStorage.getItem("arkMostrar")||"null")||null}catch(e){}
@@ -714,7 +715,7 @@ if(!MOSTRAR){MOSTRAR={};try{var _v=JSON.parse(localStorage.getItem("arkView")||"
 window.arkSecOn=function(k){return MOSTRAR[k]!==false};
 (function(){
   var cs=[].slice.call(document.querySelectorAll("main > .card:not(#vw)")),F=function(t){return cs.filter(function(c){var h=c.querySelector(":scope > h2, :scope > b");return h&&h.textContent.trim().indexOf(t)===0})};
-  var map={resumo:[document.getElementById("dash2")],hoje:[document.getElementById("hoje")],bib:[document.getElementById("bib")],buscar:F("Buscar dino").concat([document.getElementById("out")]),adicionar:F("Adicionar dino"),criacao:F("Criação em andamento"),calcCriacao:F("Calculadora de criação"),estoque:F("Estoque de recursos"),cofres:F("Cofres"),bases:F("Minhas bases"),vigia:F("Vigia de bases"),vencimentos:F("Vencimentos"),itens:F("Itens e receitas"),calcBase:F("Calculadora de base"),calcReceitas:F("Calculadora de receitas"),lojas:F("Lojas"),resgates:F("Meus resgates"),mapa:F("Mapa"),noticias:F("Notícias do ARK"),status:F("Status dos servidores"),dados:F("Meus dados"),discord:F("Aviso no Discord"),usuarios:F("Usuários")};
+  var map={resumo:[document.getElementById("dash2")],hoje:[document.getElementById("hoje")],saida:F("Saída segura"),receber:F("Receber filhote"),cor:F("Juntar e passar cor"),doma:F("Planejador de doma"),comprar:F("Vale comprar"),volta:F("Volta dos três cofres"),chefe:F("Planejador de chefe"),frases:F("Frases prontas"),bib:[document.getElementById("bib")],buscar:F("Buscar dino").concat([document.getElementById("out")]),adicionar:F("Adicionar dino"),criacao:F("Criação em andamento"),calcCriacao:F("Calculadora de criação"),estoque:F("Estoque de recursos"),cofres:F("Cofres"),bases:F("Minhas bases"),vigia:F("Vigia de bases"),vencimentos:F("Vencimentos"),itens:F("Itens e receitas"),calcBase:F("Calculadora de base"),calcReceitas:F("Calculadora de receitas"),lojas:F("Lojas"),resgates:F("Meus resgates"),mapa:F("Mapa"),noticias:F("Notícias do ARK"),status:F("Status dos servidores"),dados:F("Meus dados"),discord:F("Aviso no Discord"),usuarios:F("Usuários")};
   var bar=document.getElementById("vwc"),btn={};
   function apply(){SEC.forEach(function(s){var on=MOSTRAR[s[0]]!==false;
     if(s[0]==="tidepup"){["tpBtn","tpBox"].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle("vh",!on)})}
@@ -725,7 +726,7 @@ window.arkSecOn=function(k){return MOSTRAR[k]!==false};
   var grupo="";
   SEC.forEach(function(s){if(s[2]!==grupo){grupo=s[2];var h=mk("small",grupo);h.style.cssText="flex:1 1 100%;font-weight:700;color:var(--mut);margin-top:6px";bar.appendChild(h)}
     var b=mk("button",s[1],"vp");b.type="button";b.onclick=function(){MOSTRAR[s[0]]=MOSTRAR[s[0]]===false;apply()};btn[s[0]]=b;bar.appendChild(b)});
-  var PRE={"Mostrar tudo":null,"Do meu jeito":["resumo","hoje","bib","criacao","calcCriacao","estoque","cofres","bases","vigia","lojas","mapa","tidepup"],"Só timers":["hoje","criacao","bases","vigia","vencimentos"],"Mínimo":["hoje","criacao"]};
+  var PRE={"Mostrar tudo":null,"Do meu jeito":["resumo","hoje","saida","bib","criacao","calcCriacao","receber","cor","estoque","cofres","bases","volta","vigia","lojas","comprar","mapa","frases","tidepup"],"Só timers":["hoje","criacao","bases","vigia","vencimentos"],"Mínimo":["hoje","criacao"]};
   var pre=mk("div",null,"");pre.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center";pre.appendChild(mk("small","Atalhos:"));
   Object.keys(PRE).forEach(function(k){var b=mk("button",k);b.type="button";b.style.cssText="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;font-size:.85rem;cursor:pointer";
     b.onclick=function(){MOSTRAR={};if(PRE[k])SEC.forEach(function(s){MOSTRAR[s[0]]=PRE[k].indexOf(s[0])>=0});apply()};pre.appendChild(b)});
@@ -1396,12 +1397,12 @@ xinit();
   var out=g("out");
   var tp=[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)});
   /* 5 abas: Hoje, Dinos, Lojas, Mundo, Bases. A engrenagem guarda ajustes e dados. Nada foi apagado, só mudou de lugar. */
-  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),F("Calculadora de criação"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["est","Estoque",F("Estoque de recursos")],["srv","Bases",F("Cofres").concat(F("Minhas bases"),F("Vigia de bases"),F("Vencimentos"))],["fab","Fabricar",F("Itens e receitas").concat(F("Calculadora de base"),F("Calculadora de receitas"))],["cfg","Config",F("Taxas do servidor").concat(F("Configurações"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
+  var TB=[["hoje","Hoje",[g("hoje")].concat(F("Saída segura"))],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),F("Calculadora de criação"),F("Receber filhote"),F("Juntar e passar cor"),F("Planejador de doma"),tp)],["loja","Lojas",F("Lojas").concat(F("Vale comprar"),F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Planejador de chefe"),F("Frases prontas"),F("Notícias do ARK"),F("Status dos servidores"))],["est","Estoque",F("Estoque de recursos")],["srv","Bases",F("Cofres").concat(F("Minhas bases"),F("Volta dos três cofres"),F("Vigia de bases"),F("Vencimentos"))],["fab","Fabricar",F("Itens e receitas").concat(F("Calculadora de base"),F("Calculadora de receitas"))],["cfg","Config",F("Taxas do servidor").concat(F("Configurações"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
   var ALIAS={dino:"dinos",bib:"dinos",cores:"dinos",vig:"srv",res:"loja",news:"mundo",mapa:"mundo"};
   var tab="hoje";try{tab=localStorage.getItem("arkTab")||"hoje"}catch(e){}tab=ALIAS[tab]||tab;
   if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="hoje";var prev=tab;
   var nav=g("tabs"),btn={};
-  var TABSEC={hoje:["hoje"],dinos:["bib","buscar","adicionar","criacao","calcCriacao"],loja:["lojas","resgates"],mundo:["mapa","noticias","status"],est:["estoque"],srv:["cofres","bases","vigia","vencimentos"],fab:["itens","calcBase","calcReceitas"]};
+  var TABSEC={hoje:["hoje","saida"],dinos:["bib","buscar","adicionar","criacao","calcCriacao","receber","cor","doma"],loja:["lojas","comprar","resgates"],mundo:["mapa","chefe","frases","noticias","status"],est:["estoque"],srv:["cofres","bases","volta","vigia","vencimentos"],fab:["itens","calcBase","calcReceitas"]};
   function apply(){TB.forEach(function(t){var on=tab==="tudo"||tab===t[0];(t[2]||[]).forEach(function(e){if(e)e.classList.toggle("th",!on)});btn[t[0]].classList.toggle("on",tab===t[0]);if(TABSEC[t[0]])btn[t[0]].style.display=TABSEC[t[0]].some(function(k){return window.arkSecOn(k)})?"":"none";if(tab===t[0])btn[t[0]].setAttribute("aria-current","page");else btn[t[0]].removeAttribute("aria-current")});}
   function go(k,noScroll){k=ALIAS[k]||k;if(k!=="cfg"&&k!=="tudo")prev=k;else if(k==="tudo")prev="tudo";tab=k;cg.classList.toggle("on",k==="cfg");try{localStorage.setItem("arkTab",k)}catch(e){}apply();if(!noScroll)window.scrollTo(0,0);try{if(k!=="cfg")btn[k].scrollIntoView({inline:"center",block:"nearest"})}catch(e){}}
   TB.forEach(function(t){var b=mk("button",t[1],"tbn");b.onclick=function(){go(t[0])};btn[t[0]]=b;if(t[0]!=="cfg"&&t[0]!=="tudo")nav.appendChild(b)});
@@ -1420,7 +1421,7 @@ xinit();
     c.appendChild(b)}
   new MutationObserver(addBtn).observe(out,{childList:true});addBtn();
 })();
-var BK=["arkTab","arkCalc","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkMostrar","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde","arkFav","arkRec","arkObra","arkCofres","arkProntos","arkEstoqueRec","arkEstoqueBases","arkSessao","arkMapa","arkRecSalvas","arkOcultos","arkUi","arkImpHist","arkRes","arkCmF","arkCmReg","arkBibAuto","arkBibUni","arkLcs"];
+var BK=["arkTab","arkCalc","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkMostrar","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde","arkFav","arkRec","arkObra","arkCofres","arkProntos","arkEstoqueRec","arkEstoqueBases","arkSessao","arkFerramentas","arkMapa","arkRecSalvas","arkOcultos","arkUi","arkImpHist","arkRes","arkCmF","arkCmReg","arkBibAuto","arkBibUni","arkLcs"];
 document.getElementById("bkg").onclick=function(){var o={};BK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});var t=document.getElementById("bk");t.value=JSON.stringify(o);t.select()};
 document.getElementById("bkr").onclick=function(){try{var o=JSON.parse(document.getElementById("bk").value);BK.forEach(function(k){if(typeof o[k]==="string")localStorage.setItem(k,o[k])});ring("Backup","restaurado. Recarregue a página (F5) para ver tudo.",true)}catch(e){ring("Backup","texto inválido, cole o backup completo.",true)}};
 try{var bs=JSON.parse(localStorage.getItem("arkBase")||"null");if(bs){g("mat").value=bs.m;g("hat").value=bs.h;g("cud").value=bs.c}}catch(e){}
