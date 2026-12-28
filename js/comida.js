@@ -3,7 +3,7 @@
 (function(){
   var CD=null,LD=null,PN={};
   function load(){if(CD)return Promise.resolve(CD);if(LD)return LD;
-    LD=fetch("js/comida.json?v=2.7.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
+    LD=fetch("js/comida.json?v=2.8.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
   function n(x){return String(x||"").toLowerCase().replace(/[^a-z]/g,"")}
   var AL={compy:"Compsognathus",dilophosaur:"Dilophosaurus",pachy:"Pachycephalosaurus",quetzal:"Quetzalcoatlus",sarco:"Sarcosuchus",spino:"Spinosaurus",therizinosaur:"Therizinosaurus",gasbags:"Gasbag",plesiosaur:"Plesiosaurus",reaperking:"Reaper"};
   function sp(name){if(!CD)return null;var K={};Object.keys(CD.c).forEach(function(k){K[n(k)]=k});
@@ -11,7 +11,7 @@
     if(K[k])return K[k];if(AL[k])return AL[k];if(/crystalwyvern$/.test(k))return"Crystal Wyvern";if(/wyvern$/.test(k))return"Wyvern";return null}
   function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
   function nf(v){return Math.round(v).toLocaleString("pt-BR")}
-  function dur(s){s=Math.max(0,Math.round(s));var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+"d "+h+"h":h?h+"h "+m+"min":m?m+"min":s+"s"}
+  function dur(s){s=Math.max(0,Math.round(s));var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+"d "+h+"h"+(m?" "+m+"min":""):h?h+"h"+(m?" "+m+"min":""):m?m+"min"+(s%60?" "+(s%60)+"s":""):s+"s"}
   function hora(t){var d=new Date(t),hj=new Date(),am=new Date(Date.now()+864e5),hm=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
     return d.toDateString()===hj.toDateString()?hm+" de hoje":d.toDateString()===am.toDateString()?hm+" de amanhã":d.toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
   /* conta tudo em segundos reais, do nascimento (0) até adulto (T) */
@@ -31,6 +31,44 @@
     /* última alimentação na mão: primeiro ponto em que o inventário cheio aguenta até virar juvenil (10%) */
     var hf=null;if(m.p<0.1){var q=m.p;while(q<0.1){var cq=Math.floor(wt*q/F[3]);if(cq>0&&lasts(m,q*m.T,cq,F,mu,1)>=(0.1-q)*m.T){hf=q;break}q+=0.0005}if(hf==null)hf=0.1}
     return{key:key,f:f,ls:ls,F:F,wt:wt,c:c,m:m,rest:rest,sp:spl,cap:cap,capL:capL,hf:hf}}
+
+  /* Onde a comida fica: multiplicador do tempo de estragar e capacidade em pilhas.
+     Conferido na wiki oficial (Spoilage): dino domesticado e cocho comum 4x, cocho Tek ligado 100x.
+     A Maeguana é a principal do Flávio: alimenta desde bebê e o estrago nela é o de inventário de dino (4x). */
+  var PLACES=[["Maeguana ★ principal",4,300,"300 pilhas · alimenta desde bebê",0],
+              ["Cocho comum",4,60,"60 pilhas · só do juvenil (10%) em diante",0.1],
+              ["Cocho Tek (ligado)",100,100,"100 pilhas · só do juvenil (10%) em diante",0.1]];
+  /* Total que precisa pôr até virar adulto, contando o que estraga, repondo 1 vez por dia
+     (se a capacidade não couber o dia, repõe de novo quando acabar). Simula comer + estragar:
+     a cada tempo de estragar some 1 item de cada pilha. */
+  function needCalc(pts,T,t0,per,F,mult,slots){var cap=slots*F[1],t=t0,total=0,spoiled=0,loads=0,maxSt=0;
+    function sim(load,ts,tend){var I=load,tt=ts,sp=0,step=Math.max(15,Math.min(300,(tend-ts)/3000));
+      while(tt<tend&&I>0.001){var dt=Math.min(step,tend-tt),eat=Math.min(I,pts(tt,tt+dt)/per),
+        spoil=Math.min(I-eat,Math.ceil(I/F[1])*dt/(F[2]*mult));I-=eat+spoil;sp+=spoil;tt+=dt}
+      return{end:tt,sp:sp,fin:tt>=tend-1}}
+    while(t<T-1&&loads<2000){var pend=Math.min(T,t+86400);
+      while(t<pend-1&&loads<2000){var rem=pts(t,pend)/per;if(rem<=0){t=pend;break}
+        var load=Math.min(cap,rem),o=null;
+        for(var i=0;i<6;i++){o=sim(load,t,pend);if(o.fin||load>=cap)break;
+          var nl=Math.min(cap,rem+o.sp+1);if(nl<=load)break;load=nl}
+        loads++;total+=load;spoiled+=o.sp;maxSt=Math.max(maxSt,Math.ceil(load/F[1]));t=o.end;
+        if(!o.fin&&load<cap)break}}
+    return{total:Math.ceil(total),spoiled:Math.round(spoiled),loads:loads,maxSt:maxSt}}
+  function spoilTable(m,tNow,per,F,food){var w=el("div",null,"rcwrap"),tb=el("table",null,"rctb"),hr=el("tr");
+    ["Onde fica","Dura 1 item / pilha cheia de "+F[1],"Total até adulto","Estraga","Enchidas"].forEach(function(h){hr.appendChild(el("th",h))});
+    tb.appendChild(hr);
+    PLACES.forEach(function(pl,i){var t0=Math.max(tNow,pl[4]*m.T),tr=el("tr");if(i===0)tr.className="rctot";
+      var c0=el("td");c0.appendChild(el("b",pl[0]));c0.appendChild(el("br"));c0.appendChild(el("small",pl[3]));tr.appendChild(c0);
+      tr.appendChild(el("td",F[2]>2592000?"não estraga na prática":dur(F[2]*pl[1])+" / "+dur(F[2]*pl[1]*F[1])));
+      if(t0>=m.T){tr.appendChild(el("td","—"));tr.appendChild(el("td","—"));tr.appendChild(el("td","—"))}
+      else{var r=needCalc(m.pts,m.T,t0,per,F,pl[1],pl[2]);
+        var c2=el("td");c2.appendChild(el("b",nf(r.total)));c2.appendChild(el("br"));
+        c2.appendChild(el("small",food.toLowerCase()+(pl[4]>0&&tNow<pl[4]*m.T?" (do juvenil em diante)":"")));tr.appendChild(c2);
+        tr.appendChild(el("td",nf(r.spoiled)));
+        var c4=el("td",String(r.loads));c4.appendChild(el("br"));c4.appendChild(el("small","maior: "+nf(r.maxSt)+" pilhas"));tr.appendChild(c4)}
+      tb.appendChild(tr)});
+    w.appendChild(tb);return w}
+  function spoilNote(){return el("small","Total contando o que estraga, repondo 1 vez por dia e só este dino comendo (com mais filhotes junto, estraga menos por dino). Cocho comum e Maeguana seguram o estrago 4x; cocho Tek ligado, 100x — desligado, estraga como no seu inventário. Não conta o bônus de comida da Maeguana (depende dos pontos dela em comida) nem sal conservante, que dobra o tempo de estragar.","cmnote")}
   function row(lb,val,sub,cls){var d=el("div",null,"cmr"+(cls?" "+cls:""));d.appendChild(el("span",lb,"cml"));var v=el("span",null,"cmv");v.appendChild(el("b",val));if(sub)v.appendChild(el("small",sub));d.appendChild(v);return d}
   function draw(o){var r=o.r,box=o.el,x;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando dados de comida…"));return}
     x=calc(r);var hd=el("div",null,"cmh");hd.appendChild(el("b","🍖 Comida do filhote"));box.appendChild(hd);
@@ -39,7 +77,10 @@
     if(x.m.p>=1){box.appendChild(el("small","Já é adulto: não precisa mais de comida de filhote."));return}
     var w=el("input");w.type="number";w.setAttribute("aria-label","Peso do dino adulto");w.inputMode="decimal";w.min="1";w.value=Math.round(x.wt);w.className="cmw";w.title="Peso do dino adulto (aparece no inventário dele)";w.onchange=function(){var v=+w.value;r.wt=v>0?v:0;try{sr()}catch(e){}draw(o)};
     var wr=row("Peso de adulto","","");wr.lastChild.innerHTML="";wr.lastChild.appendChild(w);box.appendChild(wr);
-    box.appendChild(row("Comida até virar adulto",nf(Math.ceil(x.rest))+" "+x.f.toLowerCase(),"~"+nf(x.sp)+" estragam no cocho comum","big"));
+    box.appendChild(row("Comida até virar adulto",nf(Math.ceil(x.rest))+" "+x.f.toLowerCase(),"só o que ele come, sem contar o que estraga","big"));
+    box.appendChild(el("b","Estrago e total com estrago — "+x.f.toLowerCase()));
+    box.appendChild(spoilTable(x.m,x.m.t,x.F[0]*fmult(x.c,x.f),x.F,x.f));
+    box.appendChild(spoilNote());
     box.appendChild(row("Cabe no inventário dele agora",x.cap?nf(x.cap):"quase nada",x.cap?"dura "+(x.capL===Infinity?"até virar adulto":dur(x.capL))+"":"",""));
     var hl;if(x.m.p>=0.1)hl=row("Alimentar na mão","não precisa mais","já é juvenil, o cocho resolve","ok");
     else if(x.hf<=x.m.p)hl=row("Alimentar na mão","pode parar agora","um inventário cheio já aguenta até juvenil","ok");
@@ -53,9 +94,10 @@
   /* ===== Calculadora de criação: qualquer dino, com as taxas do servidor, comida por dia e simulação do cocho.
      Mesmas fórmulas do ARK Breeding Calculator (Crumplecorn, MIT), refeitas aqui. ===== */
   var ORD=["Peixe cru","Peixe cru (carniceiro)","Peixe cozido","Carne crua","Frutinhas","Carne cozida","Mejoberry","Vegetais","Ração","Flor rara","Quitina","Carne estragada","Leite de wyvern","Mutagênico","Cristal primordial","Âmbar-gris","Veneno de Nameless","Carne crua (carniceiro)","Bolsa de sangue","Enxofre","Vegetais (Archelon)","Biotoxina","Frutinhas (Archelon)"];
-  var TT={n:["Cocho comum",4],t:["Cocho Tek",100],s:["Sem redução",1]};
+  var TT={g:["Maeguana ★ principal",4],n:["Cocho comum",4],t:["Cocho Tek (ligado)",100],s:["Sem redução (seu inventário)",1]};
   var CC=null;try{CC=JSON.parse(localStorage.getItem("arkCalc")||"null")}catch(e){}
-  if(!CC||typeof CC!=="object")CC={n:"Rex",p:0,fd:"",wt:0,auto:true,mat:1,hat:1,co:1,loss:0,tt:"n",cl:[],st:{}};
+  if(!CC||typeof CC!=="object")CC={n:"Rex",p:0,fd:"",wt:0,auto:true,mat:1,hat:1,co:1,loss:0,tt:"g",cl:[],st:{}};
+  if(!CC.mg){CC.tt="g";CC.mg=1} /* Maeguana é a principal do Flávio */
   function ccSv(){try{localStorage.setItem("arkCalc",JSON.stringify(CC))}catch(e){}}
   function rates(){if(CC.auto){try{var e=eff(Date.now());return{mat:e.mat||1,hat:e.hat||1,co:+CC.co||1}}catch(x){}}return{mat:+CC.mat||1,hat:+CC.hat||1,co:+CC.co||1}}
   function lib(name){var k=n(name);if(typeof L==="undefined")return null;for(var i=0;i<L.length;i++)if(!L[i].u&&n(L[i].n)===k)return L[i];return null}
@@ -105,6 +147,8 @@
     if(p<0.1){var q=p,hf=null;while(q<0.1){var cq=Math.floor(wt*q/F[3]);if(cq>0&&lasts(m,q*T,cq,F,mu,1)>=(0.1-q)*T){hf=q;break}q+=0.0005}if(hf==null)hf=0.1;
       res.appendChild(hf<=p?row("Alimentar na mão","pode parar agora","um inventário cheio já aguenta até juvenil","ok"):row("Alimentar na mão até",(Math.round(hf*1000)/10).toLocaleString("pt-BR")+"%","daqui a "+dur((hf-p)*T)+"; depois disso um inventário cheio aguenta até juvenil","warn"))}
     box.appendChild(res);
+    if(p<1){var sh=el("div",null,"rctop");sh.appendChild(el("b","Estrago e total com estrago — "+CC.fd.toLowerCase()));box.appendChild(sh);
+      box.appendChild(spoilTable(m,t,per,F,CC.fd));box.appendChild(spoilNote())}
     /* comida por dia, a partir do nascimento */
     var dw=el("div",null,"rcwrap"),tb=el("table",null,"rctb"),hr=el("tr");["Dia","Comida (itens)","Pilhas de "+F[1]].forEach(function(h){hr.appendChild(el("th",h))});tb.appendChild(hr);
     var day=1,cd=Math.floor(t/86400)+1,lf=1+(+CC.loss||0)/100,cum=0;while(day<=30){var a=(day-1)*86400,fp=m.pts(a,day*86400);if(fp<=0)break;var tr=el("tr");if(day===cd&&p<1)tr.className="rctot";
@@ -112,7 +156,7 @@
     dw.appendChild(tb);var dh=el("div",null,"rctop");dh.appendChild(el("b","Comida por dia (desde o nascimento)"));dh.appendChild(fld("Perda extra (%)",nin(CC.loss||0,1,0,500,function(x){CC.loss=x;ccSv();ccDraw()})));box.appendChild(dh);box.appendChild(dw);
     ccTrough(box,R)}
   function ccTrough(box,R){var w=el("div",null,"cmp");w.appendChild(el("b","🪣 Cocho: quanto tempo dura"));
-    var tr=el("div",null,"rctop"),ts=el("select");Object.keys(TT).forEach(function(k){var o=el("option",TT[k][0]+(TT[k][1]>1?" (estraga "+TT[k][1]+"x mais devagar)":" (estraga no ritmo normal)"));o.value=k;ts.appendChild(o)});ts.value=TT[CC.tt]?CC.tt:"n";ts.onchange=function(){CC.tt=ts.value;ccSv();ccDraw()};tr.appendChild(fld("Tipo",ts));
+    var tr=el("div",null,"rctop"),ts=el("select");Object.keys(TT).forEach(function(k){var o=el("option",TT[k][0]+(TT[k][1]>1?" (estraga "+TT[k][1]+"x mais devagar)":" (estraga no ritmo normal)"));o.value=k;ts.appendChild(o)});ts.value=TT[CC.tt]?CC.tt:"g";ts.onchange=function(){CC.tt=ts.value;ccSv();ccDraw()};tr.appendChild(fld("Tipo",ts));
     var ab=el("button","+ Pôr "+(CC.n||"este dino")+" ("+(Math.round(CC.p*10)/10)+"%)");ab.type="button";ab.className="rcadd";ab.onclick=function(){if(!crt(CC.n,R))return;CC.cl.push({n:CC.n,p:CC.p,q:1});ccSv();ccDraw()};tr.appendChild(ab);w.appendChild(tr);
     if(!CC.cl.length){w.appendChild(el("small","Ponha os filhotes que comem do cocho e as pilhas de comida para ver quanto tempo dura."));box.appendChild(w);return}
     var diet={};CC.cl.forEach(function(e,i){var m=crt(e.n,R),r=el("div",null,"obxr");r.appendChild(el("span",e.n+(m?"":" (sem dados)")));
@@ -126,7 +170,7 @@
       w.appendChild(row("Comido / estragado",nf(o.eat)+" / "+nf(o.spo),"itens"));
       var lt=Object.keys(o.last);if(CC.cl.length>1)lt.forEach(function(k){w.appendChild(row(k+" come até",dur(o.last[k]),""))});
       CC.cl.forEach(function(e){if(!o.last[e.n])w.appendChild(row(e.n,"não comeu","nada do cocho serve para ele","warn"))})}
-    w.appendChild(el("small","Conta aproximada, segundo a segundo, como na calculadora do Crumplecorn (ARK Breeding Calculator, licença MIT). Não conta Maewing nem itens que aumentam a comida.","cmnote"));box.appendChild(w)}
+    w.appendChild(el("small","Conta aproximada, segundo a segundo, como na calculadora do Crumplecorn (ARK Breeding Calculator, licença MIT). A Maeguana alimenta desde bebê; cocho comum e Tek, só do juvenil (10%) em diante. Não conta o bônus de comida da Maeguana nem itens que aumentam a comida.","cmnote"));box.appendChild(w)}
   window.ccDraw=ccDraw;
   load().then(function(){ccDraw()});
 })();
