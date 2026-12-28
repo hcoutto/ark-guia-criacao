@@ -697,19 +697,40 @@ g("radd").onclick=function(){
 };
 
 
-var VP=[["hoje","Hoje"],["bib","Meus dinos"],["dino","Buscar dino"],["cri","Criação (imprint)"],["est","Estoque"],["cof","Cofres"],["srv","Bases e decay"],["vig","Vigia de bases"],["ven","Vencimentos"],["fab","Itens e receitas"],["mapa","Mapa"],["news","Notícias"],["loja","Lojas"],["ssv","Status servidores"]];
-var VIEW={};try{VIEW=JSON.parse(localStorage.getItem("arkView")||"{}")||{}}catch(e){}
-var VPRE={"Tudo":null,"Só criação":["hoje","cri"],"Só timers":["hoje","srv","vig","ven"],"Só dino":["bib","dino","cri"]};
+/* Configurações: mostrar/esconder cada parte do site (um sistema só).
+   Antes havia três jeitos para a mesma coisa (botões "Mostrar na tela",
+   olhinho em cada cartão e arkOcultos); ficou só este, na engrenagem. */
+var SEC=[["resumo","Resumo no topo","Hoje"],["hoje","Hoje","Hoje"],
+["bib","Meus dinos","Dinos"],["buscar","Buscar dino","Dinos"],["adicionar","Adicionar dino novo","Dinos"],["criacao","Criação em andamento","Dinos"],["calcCriacao","Calculadora de criação","Dinos"],
+["estoque","Estoque","Estoque"],
+["cofres","Cofres-espelho","Bases"],["bases","Minhas bases e decay","Bases"],["vigia","Vigia de bases","Bases"],["vencimentos","Vencimentos e calendário","Bases"],
+["itens","Itens e receitas","Fabricar"],["calcBase","Calculadora de base","Fabricar"],["calcReceitas","Calculadora de receitas","Fabricar"],
+["lojas","Lojas","Lojas"],["resgates","Meus resgates","Lojas"],
+["mapa","Mapa","Mundo"],["noticias","Notícias do ARK","Mundo"],["status","Status dos servidores","Mundo"],
+["dados","Meus dados e sincronização","Config"],["discord","Aviso no Discord e WhatsApp","Config"],["usuarios","Usuários (admin)","Config"],
+["tidepup","Tidepup","Tela"]];
+var MOSTRAR={};try{MOSTRAR=JSON.parse(localStorage.getItem("arkMostrar")||"null")||null}catch(e){}
+if(!MOSTRAR){MOSTRAR={};try{var _v=JSON.parse(localStorage.getItem("arkView")||"{}"),_m={hoje:"hoje",bib:"bib",dino:"buscar",cri:"criacao",est:"estoque",cof:"cofres",srv:"bases",vig:"vigia",ven:"vencimentos",fab:"itens",mapa:"mapa",news:"noticias",loja:"lojas",ssv:"status"};Object.keys(_m).forEach(function(k){if(_v[k]===false)MOSTRAR[_m[k]]=false})}catch(e){}}
+window.arkSecOn=function(k){return MOSTRAR[k]!==false};
 (function(){
-  var cs=[].slice.call(document.querySelectorAll("main > .card:not(#vw)")),F=function(t){return cs.filter(function(c){var h=c.querySelector(":scope > h2, :scope > b");return h&&h.textContent.trim().indexOf(t)===0})},map={hoje:[document.getElementById("hoje")],bib:[document.getElementById("bib")],dino:F("Buscar dino").concat([document.getElementById("out")]),cri:F("Criação em andamento"),est:F("Estoque de recursos"),cof:F("Cofres"),srv:F("Minhas bases"),vig:F("Vigia de bases"),ven:F("Vencimentos"),fab:F("Itens e receitas"),mapa:F("Mapa"),news:F("Notícias do ARK"),loja:F("Lojas"),ssv:F("Status dos servidores")};
+  var cs=[].slice.call(document.querySelectorAll("main > .card:not(#vw)")),F=function(t){return cs.filter(function(c){var h=c.querySelector(":scope > h2, :scope > b");return h&&h.textContent.trim().indexOf(t)===0})};
+  var map={resumo:[document.getElementById("dash2")],hoje:[document.getElementById("hoje")],bib:[document.getElementById("bib")],buscar:F("Buscar dino").concat([document.getElementById("out")]),adicionar:F("Adicionar dino"),criacao:F("Criação em andamento"),calcCriacao:F("Calculadora de criação"),estoque:F("Estoque de recursos"),cofres:F("Cofres"),bases:F("Minhas bases"),vigia:F("Vigia de bases"),vencimentos:F("Vencimentos"),itens:F("Itens e receitas"),calcBase:F("Calculadora de base"),calcReceitas:F("Calculadora de receitas"),lojas:F("Lojas"),resgates:F("Meus resgates"),mapa:F("Mapa"),noticias:F("Notícias do ARK"),status:F("Status dos servidores"),dados:F("Meus dados"),discord:F("Aviso no Discord"),usuarios:F("Usuários")};
   var bar=document.getElementById("vwc"),btn={};
-  function apply(){VP.forEach(function(v){var on=VIEW[v[0]]!==false;(map[v[0]]||[]).forEach(function(e){if(e)e.classList.toggle("vh",!on)});btn[v[0]].classList.toggle("on",on);btn[v[0]].setAttribute("aria-pressed",on?"true":"false")});try{localStorage.setItem("arkView",JSON.stringify(VIEW))}catch(e){}}
-  VP.forEach(function(v){var b=mk("button",v[1],"vp");b.onclick=function(){VIEW[v[0]]=VIEW[v[0]]===false;apply()};btn[v[0]]=b;bar.appendChild(b)});
-  var pre=mk("div",null,"");pre.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px";pre.appendChild(mk("small","Atalhos:"));
-  Object.keys(VPRE).forEach(function(k){var b=mk("button",k);b.style.cssText="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:4px 10px;font-size:.8rem;cursor:pointer";
-    b.onclick=function(){VIEW={};if(VPRE[k])VP.forEach(function(v){VIEW[v[0]]=VPRE[k].indexOf(v[0])>=0});apply()};pre.appendChild(b)});
+  function apply(){SEC.forEach(function(s){var on=MOSTRAR[s[0]]!==false;
+    if(s[0]==="tidepup"){["tpBtn","tpBox"].forEach(function(id){var e=document.getElementById(id);if(e)e.classList.toggle("vh",!on)})}
+    else (map[s[0]]||[]).forEach(function(e){if(e)e.classList.toggle("vh",!on)});
+    if(btn[s[0]]){btn[s[0]].classList.toggle("on",on);btn[s[0]].setAttribute("aria-pressed",on?"true":"false")}});
+    try{localStorage.setItem("arkMostrar",JSON.stringify(MOSTRAR))}catch(e){}
+    try{document.dispatchEvent(new CustomEvent("arkMostrar"))}catch(e){}}
+  var grupo="";
+  SEC.forEach(function(s){if(s[2]!==grupo){grupo=s[2];var h=mk("small",grupo);h.style.cssText="flex:1 1 100%;font-weight:700;color:var(--mut);margin-top:6px";bar.appendChild(h)}
+    var b=mk("button",s[1],"vp");b.type="button";b.onclick=function(){MOSTRAR[s[0]]=MOSTRAR[s[0]]===false;apply()};btn[s[0]]=b;bar.appendChild(b)});
+  var PRE={"Mostrar tudo":null,"Do meu jeito":["resumo","hoje","bib","criacao","calcCriacao","estoque","cofres","bases","vigia","lojas","mapa","tidepup"],"Só timers":["hoje","criacao","bases","vigia","vencimentos"],"Mínimo":["hoje","criacao"]};
+  var pre=mk("div",null,"");pre.style.cssText="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center";pre.appendChild(mk("small","Atalhos:"));
+  Object.keys(PRE).forEach(function(k){var b=mk("button",k);b.type="button";b.style.cssText="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px;font-size:.85rem;cursor:pointer";
+    b.onclick=function(){MOSTRAR={};if(PRE[k])SEC.forEach(function(s){MOSTRAR[s[0]]=PRE[k].indexOf(s[0])>=0});apply()};pre.appendChild(b)});
   document.getElementById("vw").appendChild(pre);
-  apply();
+  apply();setTimeout(apply,1500); /* Tidepup entra depois */
 })();
 
 (function(){
@@ -719,7 +740,7 @@ var VPRE={"Tudo":null,"Só criação":["hoje","cri"],"Só timers":["hoje","srv",
   cards.forEach(function(o){
     o.h.classList.add("ch");o.h.setAttribute("role","button");o.h.tabIndex=0;
     o.c.classList.toggle("co",!!CO[o.k]);o.h.setAttribute("aria-expanded",CO[o.k]?"false":"true");
-    function tg(){var v=!o.c.classList.contains("co");o.c.classList.toggle("co",v);o.h.setAttribute("aria-expanded",v?"false":"true");CO[o.k]=v;save();var ol=o.h.querySelector(".olho");if(ol){ol.textContent=v?"👀":"🙈";ol.setAttribute("aria-pressed",v?"true":"false")}try{var oc=JSON.parse(localStorage.getItem("arkOcultos")||"{}");var kk=o.c.id||null;if(kk){if(v)oc[kk]=1;else delete oc[kk];localStorage.setItem("arkOcultos",JSON.stringify(oc))}}catch(e){}}
+    function tg(){var v=!o.c.classList.contains("co");o.c.classList.toggle("co",v);o.h.setAttribute("aria-expanded",v?"false":"true");CO[o.k]=v;save()}
     o.h.addEventListener("click",tg);
     o.h.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tg()}});
   });
@@ -1375,16 +1396,17 @@ xinit();
   var out=g("out");
   var tp=[].slice.call(document.querySelectorAll("main > p")).filter(function(e){return /Dados de tempo/.test(e.textContent)});
   /* 5 abas: Hoje, Dinos, Lojas, Mundo, Bases. A engrenagem guarda ajustes e dados. Nada foi apagado, só mudou de lugar. */
-  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),F("Calculadora de criação"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["est","Estoque",F("Estoque de recursos")],["srv","Bases",F("Cofres").concat(F("Minhas bases"),F("Vigia de bases"),F("Vencimentos"))],["fab","Fabricar",F("Itens e receitas").concat(F("Calculadora de base"),F("Calculadora de receitas"))],["cfg","Config",F("Taxas do servidor").concat(F("Mostrar na tela"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
+  var TB=[["hoje","Hoje",[g("hoje")]],["dinos","Dinos",[g("bib")].concat(F("Buscar dino"),[out],F("Adicionar dino"),F("Criação em andamento"),F("Calculadora de criação"),tp)],["loja","Lojas",F("Lojas").concat(F("Meus resgates"))],["mundo","Mundo",F("Mapa").concat(F("Notícias do ARK"),F("Status dos servidores"))],["est","Estoque",F("Estoque de recursos")],["srv","Bases",F("Cofres").concat(F("Minhas bases"),F("Vigia de bases"),F("Vencimentos"))],["fab","Fabricar",F("Itens e receitas").concat(F("Calculadora de base"),F("Calculadora de receitas"))],["cfg","Config",F("Taxas do servidor").concat(F("Configurações"),F("Meus dados"),F("Aviso no Discord"),F("Usuários"))],["tudo","Tudo",null]];
   var ALIAS={dino:"dinos",bib:"dinos",cores:"dinos",vig:"srv",res:"loja",news:"mundo",mapa:"mundo"};
   var tab="hoje";try{tab=localStorage.getItem("arkTab")||"hoje"}catch(e){}tab=ALIAS[tab]||tab;
   if(!TB.some(function(t){return t[0]===tab})||tab==="cfg")tab="hoje";var prev=tab;
   var nav=g("tabs"),btn={};
-  function apply(){TB.forEach(function(t){var on=tab==="tudo"||tab===t[0];(t[2]||[]).forEach(function(e){if(e)e.classList.toggle("th",!on)});btn[t[0]].classList.toggle("on",tab===t[0]);if(tab===t[0])btn[t[0]].setAttribute("aria-current","page");else btn[t[0]].removeAttribute("aria-current")});}
+  var TABSEC={hoje:["hoje"],dinos:["bib","buscar","adicionar","criacao","calcCriacao"],loja:["lojas","resgates"],mundo:["mapa","noticias","status"],est:["estoque"],srv:["cofres","bases","vigia","vencimentos"],fab:["itens","calcBase","calcReceitas"]};
+  function apply(){TB.forEach(function(t){var on=tab==="tudo"||tab===t[0];(t[2]||[]).forEach(function(e){if(e)e.classList.toggle("th",!on)});btn[t[0]].classList.toggle("on",tab===t[0]);if(TABSEC[t[0]])btn[t[0]].style.display=TABSEC[t[0]].some(function(k){return window.arkSecOn(k)})?"":"none";if(tab===t[0])btn[t[0]].setAttribute("aria-current","page");else btn[t[0]].removeAttribute("aria-current")});}
   function go(k,noScroll){k=ALIAS[k]||k;if(k!=="cfg"&&k!=="tudo")prev=k;else if(k==="tudo")prev="tudo";tab=k;cg.classList.toggle("on",k==="cfg");try{localStorage.setItem("arkTab",k)}catch(e){}apply();if(!noScroll)window.scrollTo(0,0);try{if(k!=="cfg")btn[k].scrollIntoView({inline:"center",block:"nearest"})}catch(e){}}
   TB.forEach(function(t){var b=mk("button",t[1],"tbn");b.onclick=function(){go(t[0])};btn[t[0]]=b;if(t[0]!=="cfg"&&t[0]!=="tudo")nav.appendChild(b)});
   var cg=g("cfg");cg.onclick=function(){if(tab==="cfg")go(prev);else go("cfg")};
-  window.goTab=go;apply();
+  window.goTab=go;apply();document.addEventListener("arkMostrar",function(){apply();if(TABSEC[tab]&&!TABSEC[tab].some(function(k){return window.arkSecOn(k)}))go(window.arkSecOn("hoje")?"hoje":"cfg",true)});
   // dot de atenção
   function dots(){var now=Date.now();
     var due=R.some(function(r){return r.run&&r.rem<=0&&r.accM<r.T1*60000});
@@ -1398,7 +1420,7 @@ xinit();
     c.appendChild(b)}
   new MutationObserver(addBtn).observe(out,{childList:true});addBtn();
 })();
-var BK=["arkTab","arkCalc","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde","arkFav","arkRec","arkObra","arkCofres","arkProntos","arkEstoqueRec","arkEstoqueBases","arkSessao","arkMapa","arkRecSalvas","arkOcultos","arkUi","arkImpHist","arkRes","arkCmF","arkCmReg","arkBibAuto","arkBibUni","arkLcs"];
+var BK=["arkTab","arkCalc","arkRecent","arkSom","arkAsb","arkAsbSel","arkLoja","arkSrvSt","arkSrvH","arkNews","arkCollapse2","arkCollapse","arkView","arkMostrar","arkBases2","arkBases","arkDecay","arkVigia","arkSave","arkRates","arkCustom","arkRaise","arkSaveAlert","arkSched","arkBase","arkBibSb","arkOnde","arkFav","arkRec","arkObra","arkCofres","arkProntos","arkEstoqueRec","arkEstoqueBases","arkSessao","arkMapa","arkRecSalvas","arkOcultos","arkUi","arkImpHist","arkRes","arkCmF","arkCmReg","arkBibAuto","arkBibUni","arkLcs"];
 document.getElementById("bkg").onclick=function(){var o={};BK.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)o[k]=v}catch(e){}});var t=document.getElementById("bk");t.value=JSON.stringify(o);t.select()};
 document.getElementById("bkr").onclick=function(){try{var o=JSON.parse(document.getElementById("bk").value);BK.forEach(function(k){if(typeof o[k]==="string")localStorage.setItem(k,o[k])});ring("Backup","restaurado. Recarregue a página (F5) para ver tudo.",true)}catch(e){ring("Backup","texto inválido, cole o backup completo.",true)}};
 try{var bs=JSON.parse(localStorage.getItem("arkBase")||"null");if(bs){g("mat").value=bs.m;g("hat").value=bs.h;g("cud").value=bs.c}}catch(e){}
@@ -1934,7 +1956,7 @@ rsRender();
   function hx(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
   function derive(sec){var E=new TextEncoder();return Promise.all([crypto.subtle.digest("SHA-256",E.encode("id:"+sec)).then(hx),crypto.subtle.digest("SHA-256",E.encode("alarm:"+sec)).then(hx),crypto.subtle.importKey("raw",E.encode(sec),"PBKDF2",false,["deriveKey"]).then(function(m){return crypto.subtle.deriveKey({name:"PBKDF2",salt:E.encode("ark-sync-v1"),iterations:100000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},true,["encrypt","decrypt"])}).then(function(k){return crypto.subtle.exportKey("raw",k)}).then(function(b){return b64(new Uint8Array(b))})]).then(function(a){return{h:a[0],a:a[1],kr:a[2]}})}
   function lock(sec){cfg.c=sec;cfg.d=null;if(!Object.keys(gB()).length)cfg.nf=1;sc();return derive(sec).then(function(d){if(cfg.c!==sec)return;cfg.d=d;cfg.c=MARK;cfg.lp=cfg.l;delete cfg.p;sc();var e=g("spp");if(e){e.value="";e.placeholder="Senha salva com segurança (digite só para trocar)"}run()})}
-  var SKIP={arkTab:1,arkSom:1,arkCollapse:1,arkCollapse2:1,arkView:1,arkRecent:1};
+  var SKIP={arkTab:1,arkSom:1,arkCollapse:1,arkCollapse2:1,arkView:1,arkMostrar:1,arkRecent:1};
   function SK(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return !SKIP[k]&&a.indexOf(k)===i})}
   function gT(){try{return JSON.parse(localStorage.getItem("arkSyncT")||"{}")}catch(e){return{}}}
   function sT(t){window.__rawSet("arkSyncT",JSON.stringify(t))}
