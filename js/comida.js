@@ -3,12 +3,14 @@
 (function(){
   var CD=null,LD=null,PN={};
   function load(){if(CD)return Promise.resolve(CD);if(LD)return LD;
-    LD=fetch("js/comida.json?v=2.9.0").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
+    LD=fetch("js/comida.json?v=2.9.1").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){CD=d;return d}).catch(function(){LD=null;return null});return LD}
   function n(x){return String(x||"").toLowerCase().replace(/[^a-z]/g,"")}
   var AL={compy:"Compsognathus",dilophosaur:"Dilophosaurus",pachy:"Pachycephalosaurus",quetzal:"Quetzalcoatlus",sarco:"Sarcosuchus",spino:"Spinosaurus",therizinosaur:"Therizinosaurus",gasbags:"Gasbag",plesiosaur:"Plesiosaurus",reaperking:"Reaper"};
   function sp(name){if(!CD)return null;var K={};Object.keys(CD.c).forEach(function(k){K[n(k)]=k});
     var s=String(name||"").replace(/\s*\(.*\)$/,"").replace(/^(Tek |R-|Aberrant |X-)/,""),k=n(s);
     if(K[k])return K[k];if(AL[k])return AL[k];if(/crystalwyvern$/.test(k))return"Crystal Wyvern";if(/wyvern$/.test(k))return"Wyvern";return null}
+  var EN={"Carne crua":"Raw Meat","Carne cozida":"Cooked Meat","Carne seca cozida":"Cooked Meat Jerky","Carne prime crua":"Raw Prime Meat","Carne prime cozida":"Cooked Prime Meat","Carne seca prime":"Prime Meat Jerky","Peixe cru":"Raw Fish Meat","Peixe cozido":"Cooked Fish Meat","Peixe prime cru":"Raw Prime Fish Meat","Peixe prime cozido":"Cooked Prime Fish Meat","Carne de cordeiro crua":"Raw Mutton","Carne de cordeiro cozida":"Cooked Lamb Chop","Carne estragada":"Spoiled Meat","Ração":"Kibble"};
+  function flab(f){return EN[f]?f+" ("+EN[f]+")":f}
   function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
   function nf(v){return Math.round(v).toLocaleString("pt-BR")}
   function dur(s){s=Math.max(0,Math.round(s));var d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+"d "+h+"h"+(m?" "+m+"min":""):h?h+"h"+(m?" "+m+"min":""):m?m+"min"+(s%60?" "+(s%60)+"s":""):s+"s"}
@@ -58,7 +60,7 @@
   function draw(o){var r=o.r,box=o.el,x;box.innerHTML="";if(!CD){box.appendChild(el("small","Carregando dados de comida…"));return}
     x=calc(r);var hd=el("div",null,"cmh");hd.appendChild(el("b","🍖 Comida do filhote"));box.appendChild(hd);
     if(!x){box.appendChild(el("small","Ainda não tenho dados de comida para "+r.n+". Em breve."));return}
-    var s=el("select","","cmsel");s.setAttribute("aria-label","Comida do filhote");x.ls.forEach(function(f){var op=el("option",f);op.value=f;s.appendChild(op)});s.value=x.f;s.onchange=function(){r.fd=s.value;try{sr()}catch(e){}draw(o)};hd.appendChild(s);
+    var s=el("select","","cmsel");s.setAttribute("aria-label","Comida do filhote");x.ls.forEach(function(f){var op=el("option",flab(f));op.value=f;s.appendChild(op)});s.value=x.f;s.onchange=function(){r.fd=s.value;try{sr()}catch(e){}draw(o)};hd.appendChild(s);
     if(x.m.p>=1){box.appendChild(el("small","Já é adulto: não precisa mais de comida de filhote."));return}
     var w=el("input");w.type="number";w.setAttribute("aria-label","Peso do dino adulto");w.inputMode="decimal";w.min="1";w.value=Math.round(x.wt);w.className="cmw";w.title="Peso do dino adulto (aparece no inventário dele)";w.onchange=function(){var v=+w.value;r.wt=v>0?v:0;try{sr()}catch(e){}draw(o)};
     var wr=row("Peso de adulto","","");wr.lastChild.innerHTML="";wr.lastChild.appendChild(w);box.appendChild(wr);
@@ -77,7 +79,7 @@
   load().then(function(){try{if(typeof rb==="function"){rb();rt()}}catch(e){}});
   /* ===== Calculadora de criação: qualquer dino, com as taxas do servidor, comida por dia e simulação da Maeguana.
      Mesmas fórmulas do ARK Breeding Calculator (Crumplecorn, MIT), refeitas aqui. ===== */
-  var ORD=["Peixe cru","Peixe cru (carniceiro)","Peixe cozido","Carne crua","Frutinhas","Carne cozida","Mejoberry","Vegetais","Ração","Flor rara","Quitina","Carne estragada","Leite de wyvern","Mutagênico","Cristal primordial","Âmbar-gris","Veneno de Nameless","Carne crua (carniceiro)","Bolsa de sangue","Enxofre","Vegetais (Archelon)","Biotoxina","Frutinhas (Archelon)"];
+  var ORD=["Peixe prime cru","Peixe cru","Peixe cru (carniceiro)","Carne prime crua","Carne de cordeiro crua","Carne crua","Carne crua (carniceiro)","Peixe prime cozido","Peixe cozido","Carne prime cozida","Carne de cordeiro cozida","Carne cozida","Carne seca prime","Carne seca cozida","Frutinhas","Mejoberry","Vegetais","Flor rara","Quitina","Carne estragada","Leite de wyvern","Mutagênico","Cristal primordial","Âmbar-gris","Veneno de Nameless","Bolsa de sangue","Enxofre","Vegetais (Archelon)","Biotoxina","Frutinhas (Archelon)","Ração"];
   var CC=null;try{CC=JSON.parse(localStorage.getItem("arkCalc")||"null")}catch(e){}
   if(!CC||typeof CC!=="object")CC={n:"Rex",p:0,q:1,fd:"",wt:0,auto:true,mat:1,hat:1,co:1,loss:0,cl:[],st:{}};
   CC.q=Math.max(1,Math.min(50,Math.round(+CC.q||1)));delete CC.tt;delete CC.mg; /* quantidade padrão 1; Maeguana é a principal do Flávio, sem escolha de cocho */
@@ -110,7 +112,7 @@
     var di=el("input");di.type="search";di.setAttribute("aria-label","Dino da calculadora");di.value=CC.n;di.placeholder="Digite o nome do dino";di.autocomplete="off";
     di.onchange=function(){CC.n=di.value;CC.fd="";CC.wt=0;ccSv();ccDraw()};top.appendChild(fld("Dino",di));
     if(window.arkDinoBusca)arkDinoBusca(di,NM);
-    if(m){var ls=CD.l[m.c[0]]||["Carne crua"];if(ls.indexOf(CC.fd)<0)CC.fd=ls[0];var fsel=el("select");ls.forEach(function(f){var o=el("option",f);o.value=f;fsel.appendChild(o)});fsel.value=CC.fd;fsel.onchange=function(){CC.fd=fsel.value;ccSv();ccDraw()};top.appendChild(fld("Comida",fsel))}
+    if(m){var ls=CD.l[m.c[0]]||["Carne crua"];if(ls.indexOf(CC.fd)<0)CC.fd=ls[0];var fsel=el("select");ls.forEach(function(f){var o=el("option",flab(f));o.value=f;fsel.appendChild(o)});fsel.value=CC.fd;fsel.onchange=function(){CC.fd=fsel.value;ccSv();ccDraw()};top.appendChild(fld("Comida",fsel))}
     top.appendChild(fld("Maturação agora (%)",nin(CC.p,0.1,0,100,function(x){CC.p=x;ccSv();ccDraw()})));
     top.appendChild(fld("Quantidade de dinos",nin(CC.q,1,1,50,function(x){CC.q=Math.max(1,Math.min(50,Math.round(x||1)));ccSv();ccDraw()})));
     if(m)top.appendChild(fld("Peso de adulto",nin(Math.round(+CC.wt||m.c[3]),1,1,null,function(x){CC.wt=x;ccSv();ccDraw()})));

@@ -91,7 +91,7 @@ var TP_FOOD=null,TP_FOOD_P=null;
 function tpFoodData(){
   if(TP_FOOD)return Promise.resolve(TP_FOOD);
   if(TP_FOOD_P)return TP_FOOD_P;
-  TP_FOOD_P=fetch("js/comida.json?v=2.6.1").then(function(r){if(!r.ok)throw 0;return r.json()})
+  TP_FOOD_P=fetch("js/comida.json?v=2.9.1").then(function(r){if(!r.ok)throw 0;return r.json()})
     .then(function(d){TP_FOOD=d;return d}).catch(function(){TP_FOOD_P=null;return null});
   return TP_FOOD_P;
 }
