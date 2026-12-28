@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.8.0">
-<script src="js/core.js?v=2.8.0"></script>
+<link rel="stylesheet" href="css/app.css?v=2.9.0">
+<script src="js/core.js?v=2.9.0"></script>
 </head>
 <body>
 <main>
@@ -144,6 +144,7 @@ window.addEventListener("load",function(){conta();setInterval(function(){if(!doc
   <p class="note" id="stt2" style="margin:0 0 8px"></p>
   <input id="rn" type="search" enterkeyhint="search" placeholder="Digite o nome do dino (ex.: Giga, Rex)" autocomplete="off" aria-label="Nome do dino em criação">
   <datalist id="rdl"></datalist>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap"><label for="rq">Quantidade de dinos</label><input id="rq" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" style="width:90px" aria-label="Quantidade de dinos criando de uma vez"><small>Ex.: 10 para começar 10 Rex de uma vez.</small></div>
   <div style="margin-top:8px"><small>Tempo até o próximo imprint (opcional): toque no relógio e digite o “Wants Care In” do jogo. Vazio = começa cheio (5h no 2x, 8h no 1x).</small>
   <div id="clk" style="margin:4px 0"></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" id="clk5" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">5h (2x)</button><button type="button" id="clk8" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">8h (1x)</button><button type="button" id="clkx" style="border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:4px 12px;cursor:pointer">Limpar</button></div></div>
@@ -389,17 +390,17 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.8.0"></script>
-<script src="js/app.js?v=2.8.0"></script>
-<script src="js/ficha.js?v=2.8.0"></script>
-<script src="js/busca-dino.js?v=2.8.0"></script>
-<script src="js/comida.js?v=2.8.0"></script>
-<script src="js/taxas.js?v=2.8.0"></script>
-<script src="js/receitas.js?v=2.8.0"></script>
-<script src="js/itens.js?v=2.8.0"></script>
-<script src="js/obra.js?v=2.8.0"></script>
-<script src="js/mapa.js?v=2.8.0"></script>
-<script src="js/tidepup.js?v=2.8.0"></script>
+<script src="js/data.js?v=2.9.0"></script>
+<script src="js/app.js?v=2.9.0"></script>
+<script src="js/ficha.js?v=2.9.0"></script>
+<script src="js/busca-dino.js?v=2.9.0"></script>
+<script src="js/comida.js?v=2.9.0"></script>
+<script src="js/taxas.js?v=2.9.0"></script>
+<script src="js/receitas.js?v=2.9.0"></script>
+<script src="js/itens.js?v=2.9.0"></script>
+<script src="js/obra.js?v=2.9.0"></script>
+<script src="js/mapa.js?v=2.9.0"></script>
+<script src="js/tidepup.js?v=2.9.0"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}

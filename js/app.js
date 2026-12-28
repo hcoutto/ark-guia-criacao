@@ -671,8 +671,10 @@ g("radd").onclick=function(){
   if(!l){ring("Dino não encontrado","escolha um nome da lista (ou cadastre em “Adicionar dino novo”)",true);return}
   if(l.u){ring(l.n+": tempo ainda não publicado","cadastre o tempo de maturação em “Adicionar dino novo” para acompanhar a criação",true);return}
   var iv=ccvMin()>0?ccvMin():null;
-  R.push({v:2,id:Date.now(),n:l.n,l:"",T1:l.t,accM:0,rem:(iv>0?iv:eff(Date.now()).iv)*60000,last:Date.now(),run:true,done:0,ip:0,ivc:null});
-  g("rn").value="";CCV=[0,0,0];CCK.render(CCV);sr();rb();rt();
+  var qty=Math.max(1,Math.min(50,Math.round(+((g("rq")||{}).value)||1))),baseId=Date.now();
+  for(var qi=0;qi<qty;qi++)R.push({v:2,id:baseId+qi,n:l.n,l:qty>1?(qi+1)+"/"+qty:"",T1:l.t,accM:0,rem:(iv>0?iv:eff(Date.now()).iv)*60000,last:baseId,run:true,done:0,ip:0,ivc:null});
+  g("rn").value="";if(g("rq"))g("rq").value="1";CCV=[0,0,0];CCK.render(CCV);sr();rb();rt();
+  if(qty>1)ring("Criação",qty+" "+l.n+" entraram em Criação em andamento de uma vez",true);
 };
 
 
