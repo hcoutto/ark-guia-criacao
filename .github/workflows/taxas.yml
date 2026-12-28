@@ -1,0 +1,37 @@
+name: Atualizar taxas oficiais
+
+# O navegador não consegue ler o arquivo oficial da Wildcard nem o
+# arkstatus direto (CORS) e os proxies públicos gratuitos caíram.
+# Este robô lê as fontes a cada 30 min e publica taxas.json na branch
+# "dados"; o site lê esse JSON pelo raw.githubusercontent.com.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: taxas
+  cancel-in-progress: true
+
+jobs:
+  taxas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ler taxas oficiais
+        run: python3 scripts/atualizar-taxas.py
+      - name: Publicar taxas.json na branch dados
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp taxas.json /tmp/taxas.json
+          git checkout --orphan dados-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          cp /tmp/taxas.json taxas.json
+          git add taxas.json
+          git commit -m "taxas oficiais $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push --force origin HEAD:dados
