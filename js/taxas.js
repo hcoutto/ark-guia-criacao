@@ -32,10 +32,22 @@
     h+='<div class="txhs"><small>Histórico de 14 dias (domesticação)</small><div class="txbars">'+D.map(function(x,i){var v=x[1],hh=v?Math.round(10+v/mx*46):6;
       return '<div class="txbc"><span>'+(v?f(v):"")+'</span><i style="height:'+hh+'px" class="'+(v&&v>(k[0]==="std"?1:base)+.01?"on":"")+(i===13?" hj":"")+'"></i><em>'+(i===13?"hoje":x[0].toLocaleDateString("pt-BR",{weekday:"short"}).replace(".",""))+'</em></div>'}).join("")+'</div></div>';
     c.innerHTML=h;return c}
-  function draw(){box.innerHTML="";TY.forEach(function(k){box.appendChild(card(k))});var s=document.createElement("small");s.className="txsrc";s.textContent="Fonte: arkstatus.com/rates, que lê o arquivo oficial da Wildcard. Atualiza a cada 30 minutos.";box.appendChild(s)}
+  function draw(){box.innerHTML="";TY.forEach(function(k){box.appendChild(card(k))});var s=document.createElement("small");s.className="txsrc";
+    var o=ST.std,idade=o&&o.t?Math.round((Date.now()-o.t)/60000):null;
+    s.textContent="Fonte: arquivo oficial da Wildcard (espelho no repositório do site, a cada 30 min; arkstatus.com/rates de reserva)."+
+      (idade==null?"":idade<2?" Lido agora.":idade<90?" Lido há "+idade+" min.":" ⚠️ Última leitura há "+Math.round(idade/60)+"h — pode estar velho, tentando de novo.");
+    box.appendChild(s)}
   var busy=false;
   function load(){if(busy)return;busy=true;
-    Promise.all(TY.map(function(k){return nwTxt(k[2]).then(function(h){var t=txt(h),r=prs(t);if(!r)throw new Error("formato mudou");ST[k[0]]={v:r,L:hist(t),t:Date.now()}}).catch(function(e){ST[k[0]]=Object.assign(ST[k[0]]||{},{err:/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou o acesso":e.message})})}))
-      .then(function(){save();draw();busy=false},function(){busy=false})}
+    /* espelho no proprio repositorio primeiro: o robo le o arquivo
+       oficial da Wildcard a cada 30 min e o navegador le o JSON sem
+       bloqueio. Se o espelho falhar, tenta o arkstatus pelos proxies. */
+    fetch("https://raw.githubusercontent.com/hcoutto/ark-guia-criacao/dados/taxas.json?_="+Date.now())
+      .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+      .then(function(j){if(!j||!j.v||!(j.v.mat>0))throw new Error("espelho vazio");
+        ST.std={v:j.v,L:j.L||[],t:j.t||Date.now()};save();draw();busy=false})
+      .catch(function(){
+        Promise.all(TY.map(function(k){return nwTxt(k[2]).then(function(h){var t=txt(h),r=prs(t);if(!r)throw new Error("formato mudou");ST[k[0]]={v:r,L:hist(t),t:Date.now()}}).catch(function(e){ST[k[0]]=Object.assign(ST[k[0]]||{},{err:/Failed to fetch|NetworkError|Load failed|AbortError/i.test(e.message)?"não consegui ler agora":e.message});setTimeout(load,120000)})}))
+          .then(function(){save();draw();busy=false},function(){busy=false})})}
   draw();var fresh=TY.every(function(k){return ST[k[0]]&&ST[k[0]].t>Date.now()-18e5});if(!fresh)setTimeout(load,2500);setInterval(load,18e5);
 })();

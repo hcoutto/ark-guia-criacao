@@ -340,6 +340,10 @@ function eff(t){
   if(!SCH)return base();
   for(var i=0;i<SCH.ev.length;i++){var e=SCH.ev[i];if(t>=e.s&&t<e.e)return{mat:e.mat,hat:e.hat,iv:e.iv,name:e.n||"Evento"}}
   if(typeof OF!=="undefined"&&OF.on&&OF.v&&OF.t&&Date.now()-OF.t<3*36e5){var r=OF.v,hh=new Date(OF.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});return{mat:r.mat,hat:r.hat,iv:Math.abs(r.cud-0.6)<.02?300:480*r.cud,name:"Taxas oficiais"+(r.src==="arkstatus"?" (arkstatus)":"")+", lidas às "+hh}}
+  /* reserva: evento oficial com data conhecida (Winter Wonderland
+     22/12/2026 a 11/01/2027, PvE 2x). So entra se a leitura oficial
+     falhar ou estiver velha; leitura fresca sempre manda. */
+  if(t>=Date.UTC(2026,11,22)&&t<Date.UTC(2027,0,12))return{mat:2,hat:2,iv:300,name:"Winter Wonderland 2x (até 11/01)"};
   if(SCH.wk.on&&inWk(t)){var b=base();return{mat:b.mat*WK.mat,hat:b.hat*WK.hat,iv:b.iv*WK.ivf,name:"Fim de semana 2x"}}
   return base();
 }
@@ -441,10 +445,16 @@ function ofRender(){
 }
 function ofCheck(manual){
   if(OFB||(!OF.on&&!manual))return;OFB=true;OF.err="";
-  nwTxt(OF_INI).then(function(t){var r=ofIni(t);if(!r)throw new Error("x");return r}).catch(function(){return nwTxt("https://arkstatus.com/rates").then(function(h){var r=ofParse(h);if(r)r.src="arkstatus";return r})}).then(function(r){
+  /* espelho no proprio repositorio (robo a cada 30 min le o arquivo
+     oficial; o navegador le o JSON sem bloqueio de CORS) */
+  fetch("https://raw.githubusercontent.com/hcoutto/ark-guia-criacao/dados/taxas.json?_="+Date.now()).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+    if(!j||!j.v||!(j.v.mat>0))throw new Error("espelho vazio");
+    if(Date.now()-j.t>3*36e5)throw new Error("espelho velho");
+    return j.v
+  }).catch(function(){return nwTxt(OF_INI).then(function(t){var r=ofIni(t);if(!r)throw new Error("x");return r})}).catch(function(){return nwTxt("https://arkstatus.com/rates").then(function(h){var r=ofParse(h);if(r)r.src="arkstatus";return r})}).then(function(r){
     if(!r)throw new Error("não consegui ler as taxas oficiais");
     var bo=Math.abs(r.mat-1)>.01||Math.abs(r.hat-1)>.01||Math.abs(r.cud-1)>.01||(r.tam&&r.tam>1.01),pb=OF.v&&(Math.abs(OF.v.mat-1)>.01||Math.abs(OF.v.hat-1)>.01||Math.abs(OF.v.cud-1)>.01||(OF.v.tam&&OF.v.tam>1.01));if(!OF.v||bo!==pb||!OF.since)OF.since=Date.now();OF.v=r;OF.t=Date.now();sof();ofHist(r,OF.t);ofApply(r,OF.t);ofRender()
-  }).catch(function(e){OF.err=/Failed to fetch|NetworkError|Load failed/i.test(e.message)?"o navegador bloqueou o acesso (use o arquivo baixado)":e.message;ofRender()}).then(function(){OFB=false})
+  }).catch(function(e){OF.err=/Failed to fetch|NetworkError|Load failed|AbortError/i.test(e.message)?"não consegui ler agora (tentando de novo em 2 min)":e.message;ofRender();setTimeout(function(){ofCheck()},120000)}).then(function(){OFB=false})
 }
 g("oon").checked=OF.on;g("oon").onchange=function(){OF.on=this.checked;sof();if(OF.on)ofCheck();else{SCH.ev=SCH.ev.filter(function(e){return !e.auto});ssch();revl();show();stt()}};
 g("ogo").onclick=function(){ofCheck(true)};ofRender();setTimeout(ofCheck,4000);setInterval(function(){ofCheck()},600000);
@@ -1194,13 +1204,19 @@ function nwRender(){
   g("nwst").textContent=NWE?"Erro: "+NWE:(NW.t?"Última verificação: "+ssFmt(NW.t):"")
 }
 function nwTxt(u){
-  var E=encodeURIComponent(u);
+  /* direto primeiro; depois proxies publicos (os gratuitos caem sem aviso,
+     por isso varios, com tempo limite e sem cache velho). corsproxy.io
+     saiu: passou a exigir chave. */
+  var bust=u+(u.indexOf("?")>=0?"&_=":"?_=")+Date.now(),E=encodeURIComponent(bust);
   function ok(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()}
   function md(t){return "<html><body>"+t.replace(/\[([^\]]{3,200})\]\((https?:[^)\s]+)[^)]*\)/g,'<a href="$2">$1</a>')+"</body></html>"}
-  return fetch(u).then(ok)
-    .catch(function(){return fetch("https://api.allorigins.win/raw?url="+E).then(ok)})
-    .catch(function(){return fetch("https://corsproxy.io/?url="+E).then(ok)})
-    .catch(function(){return fetch("https://r.jina.ai/"+u).then(ok).then(md)})
+  function go(url,ms){var c=("AbortController" in window)?new AbortController():null;
+    var tm=c?setTimeout(function(){c.abort()},ms||12000):0;
+    return fetch(url,c?{signal:c.signal}:undefined).then(ok).then(function(t){clearTimeout(tm);return t},function(e){clearTimeout(tm);throw e})}
+  return go(bust,8000)
+    .catch(function(){return go("https://api.allorigins.win/raw?url="+E)})
+    .catch(function(){return go("https://api.cors.lol/?url="+E)})
+    .catch(function(){return go("https://r.jina.ai/"+bust).then(md)})
 }
 function nwDoc(h){return new DOMParser().parseFromString(h,"text/html")}
 function nwList(h){
