@@ -386,3 +386,18 @@ html{scroll-padding:84px 0 120px}
 .ft-out{margin-top:10px;display:grid;gap:7px}
 .ft-destaque{font-weight:800;font-size:1.02rem;padding:11px;border:1px solid var(--bd);border-radius:12px;background:var(--bg)}
 .ft-box{border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;background:var(--bg)}
+
+/* Modos por tarefa + favoritas + busca de ferramenta (v2.18.0) */
+.mh{display:none !important}
+#modos{margin:4px 0 12px}
+#modos .mdt{display:block;font-size:1.02rem;margin-bottom:8px;color:var(--ac)}
+.mdrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+@media(min-width:560px){.mdrow{grid-template-columns:repeat(3,1fr)}}
+.mdb{min-height:52px;border:2px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 8px;font-size:1rem;font-weight:700;cursor:pointer}
+.mdb.on{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+#mdbusca{width:100%;padding:13px;font-size:1rem}
+#mdres{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mdr{min-height:48px;text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:10px 12px;font-size:.98rem;font-weight:600;cursor:pointer}
+#modos .mdn{display:block;margin-top:6px;color:var(--mut);font-size:.82rem}
+.favb{flex:none;border:0;background:none;color:var(--mut);font-size:1.45rem;line-height:1;padding:4px 6px;cursor:pointer;min-width:40px;min-height:40px}
+.favb.on{color:#d9a21b}
