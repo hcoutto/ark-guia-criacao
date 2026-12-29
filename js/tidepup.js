@@ -159,6 +159,11 @@ function tpFallback(q,local){
 }
 function perguntar(q){
   var wait=add("Pensando...","tp");
+  /* vigia de uso: responde com a contagem deste aparelho, sem chave */
+  if(/nunca uso|nao uso|menos uso|mais uso|o que eu uso|sem uso|ferramentas? (que|para) (tirar|esconder|remover)|tirar (alguma|ferramenta)|uso (do site|das ferramentas)/.test(tpNorm(q))){
+    if(window.arkUsoResumo){setTxt(wait,window.arkUsoResumo().texto());return}
+    setTxt(wait,"Ainda estou começando a vigiar o uso neste aparelho. Usa o site uns dias e me pergunta de novo: “o que eu nunca uso?”");return;
+  }
   tpLocalAnswer(q).then(function(local){
     var nq=tpNorm(q);
     var soSite=local&&local.text&&!/alem|outra coisa|tambem|transform|domestic|tame|onde|mapa|spawn|habilidade|ataque|selvagem/.test(nq);

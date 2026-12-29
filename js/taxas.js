@@ -19,6 +19,9 @@
     [["tam","Taming Speed"],["har","Harvest Amount"],["xp","XP Gain"],["mat","Baby Mature Speed"],["hat","Egg Hatch Speed"],["mi","Mating Interval"],["cud","Baby Cuddle Interval"],["imp","Baby Imprint Amount"]].forEach(function(k){
       var m=new RegExp(k[1]+"[\\s\\S]{0,240}?(\\d+(?:\\.\\d+)?)\\s*x\\s*[\\d.]+\\s*x\\s*base","i").exec(main);r[k[0]]=m?+m[1]:null;if(m)ok=true});
     return ok&&r.mat?r:null}
+  function ini(t){t=String(t||"");if(!/Multiplier\s*=/i.test(t))return null;
+    function v(k){var m=new RegExp("^\\s*"+k+"\\s*=\\s*([\\d.]+)","im").exec(t);return m?parseFloat(m[1]):1}
+    return{tam:v("TamingSpeedMultiplier"),har:v("HarvestAmountMultiplier"),xp:v("XPMultiplier"),mat:v("BabyMatureSpeedMultiplier"),hat:v("EggHatchSpeedMultiplier"),mi:v("MatingIntervalMultiplier"),cud:v("BabyCuddleIntervalMultiplier"),imp:v("BabyImprintAmountMultiplier"),src:"oficial"}}
   function f(x){return x==null?"–":String(Math.round(x*100)/100).replace(".",",")+"×"}
   function since(L){var last=L.length?L[L.length-1].d:0;if(!last)return"";var d=Math.floor((Date.now()-last)/864e5);return d<=0?"desde hoje":d===1?"desde ontem":"desde "+d+" dias atrás"}
   function card(k){var o=ST[k[0]],c=document.createElement("div");c.className="txc";
@@ -34,7 +37,7 @@
     c.innerHTML=h;return c}
   function draw(){box.innerHTML="";TY.forEach(function(k){box.appendChild(card(k))});var s=document.createElement("small");s.className="txsrc";
     var o=ST.std,idade=o&&o.t?Math.round((Date.now()-o.t)/60000):null;
-    s.textContent="Fonte: arquivo oficial da Wildcard (espelho no repositório do site, a cada 30 min; arkstatus.com/rates de reserva)."+
+    s.textContent="Fonte: arquivo oficial da Wildcard (espelho no repositório do site; se ele atrasar, leio o arquivo oficial na hora)."+
       (idade==null?"":idade<2?" Lido agora.":idade<90?" Lido há "+idade+" min.":" ⚠️ Última leitura há "+Math.round(idade/60)+"h — pode estar velho, tentando de novo.");
     box.appendChild(s)}
   var busy=false;
@@ -42,12 +45,27 @@
     /* espelho no proprio repositorio primeiro: o robo le o arquivo
        oficial da Wildcard a cada 30 min e o navegador le o JSON sem
        bloqueio. Se o espelho falhar, tenta o arkstatus pelos proxies. */
+    var esp=null;
     fetch("https://raw.githubusercontent.com/hcoutto/ark-guia-criacao/dados/taxas.json?_="+Date.now())
       .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
       .then(function(j){if(!j||!j.v||!(j.v.mat>0))throw new Error("espelho vazio");
-        ST.std={v:j.v,L:j.L||[],t:j.t||Date.now()};save();draw();busy=false})
-      .catch(function(){
-        Promise.all(TY.map(function(k){return nwTxt(k[2]).then(function(h){var t=txt(h),r=prs(t);if(!r)throw new Error("formato mudou");ST[k[0]]={v:r,L:hist(t),t:Date.now()}}).catch(function(e){ST[k[0]]=Object.assign(ST[k[0]]||{},{err:/Failed to fetch|NetworkError|Load failed|AbortError/i.test(e.message)?"não consegui ler agora":e.message});setTimeout(load,120000)})}))
-          .then(function(){save();draw();busy=false},function(){busy=false})})}
+        esp={v:j.v,L:j.L||[],t:j.t||0};
+        if(Date.now()-esp.t<9e5)throw{ok:esp}; /* fresco: usa direto */
+        throw new Error("espelho velho")})
+      /* espelho velho (o agendador do GitHub pula rodadas): tenta o
+         arquivo oficial na hora; se nao der, fica a ultima leitura
+         conhecida com a idade mostrada no cartao. */
+      .catch(function(e){if(e&&e.ok)throw e;
+        return nwTxt("https://cdn2.arkdedicated.com/asa/dynamicconfig.ini").then(function(t){
+          var r=ini(t);if(!r||!(r.mat>0))throw new Error("ini vazio");
+          throw{ok:{v:r,L:(esp&&esp.L)||(ST.std&&ST.std.L)||[],t:Date.now()}}})})
+      .catch(function(e){if(e&&e.ok)throw e;
+        return Promise.all(TY.map(function(k){return nwTxt(k[2]).then(function(h){var t=txt(h),r=prs(t);if(!r)throw new Error("formato mudou");ST[k[0]]={v:r,L:hist(t),t:Date.now()}})}))
+          .then(function(){throw{ok:null}})})
+      .catch(function(e){
+        if(e&&"ok" in e){if(e.ok)ST.std=e.ok;save();draw();busy=false;
+          if(ST.std&&Date.now()-ST.std.t>9e5)setTimeout(load,300000);return}
+        if(esp){ST.std=esp;save();draw();busy=false;setTimeout(load,300000);return}
+        ST.std=Object.assign(ST.std||{},{err:"não consegui ler agora"});save();draw();busy=false;setTimeout(load,120000)})}
   draw();var fresh=TY.every(function(k){return ST[k[0]]&&ST[k[0]].t>Date.now()-18e5});if(!fresh)setTimeout(load,2500);setInterval(load,18e5);
 })();

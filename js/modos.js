@@ -1,4 +1,6 @@
-/* Modos por tarefa + favoritas + busca de ferramenta (v2.18.0).
+/* Modos por tarefa + favoritas + busca de ferramenta (v2.18.0) +
+   vigia de uso do Tidepup (v2.19.0): conta so neste aparelho. */
+/*
    Camada por cima das abas e das Configurações mostrar/esconder:
    nada é apagado, timers e sincronização continuam rodando. */
 (function(){
@@ -62,6 +64,71 @@ var fav=null;try{fav=JSON.parse(localStorage.getItem("arkFavFerramentas")||"null
 if(!Array.isArray(fav)){fav=["calcCriacao","hoje","bases"];try{localStorage.setItem("arkFavFerramentas",JSON.stringify(fav))}catch(e){}}
 var modo="tudo";try{modo=localStorage.getItem("arkModo")||"tudo"}catch(e){}
 if(!MODOS.some(function(m){return m[0]===modo}))modo="tudo";
+
+/* ===== Vigia de uso (pedido do Flavio em 29/12/2026) =====
+   Conta quantas vezes cada ferramenta/modo e usado e quando foi a
+   ultima vez, SO neste aparelho (localStorage; nao entra no backup
+   nem na sincronizacao). Nada e removido sozinho: o Tidepup so
+   responde "o que eu nunca uso?" para ele decidir depois. */
+var USO={desde:Date.now(),sec:{},modos:{}};
+try{var u0=JSON.parse(localStorage.getItem("arkUsoFerramentas")||"null");if(u0&&u0.sec)USO=u0}catch(e){}
+function usoSave(){try{localStorage.setItem("arkUsoFerramentas",JSON.stringify(USO))}catch(e){}}
+var usoUltimo={};
+function usoConta(grupo,k){
+ var agora=Date.now(),ch=grupo+":"+k;
+ if(usoUltimo[ch]&&agora-usoUltimo[ch]<300000)return; /* 1x a cada 5 min */
+ usoUltimo[ch]=agora;
+ var o=USO[grupo][k]||{n:0,last:0};o.n++;o.last=agora;USO[grupo][k]=o;usoSave();usoPinta()}
+function usoLista(){
+ return SEC.map(function(s){var o=USO.sec[s[0]]||{n:0,last:0};
+  return{k:s[0],nome:s[1],n:o.n,last:o.last}})}
+function usoData(t){if(!t)return"nunca";
+ var d=Math.floor((Date.now()-t)/864e5);
+ return d<=0?"hoje":d===1?"ontem":"há "+d+" dias"}
+window.arkUsoResumo=function(){
+ var L=usoLista(),usadas=L.filter(function(x){return x.n>0}).sort(function(a,b){return b.n-a.n}),
+     nunca=L.filter(function(x){return !x.n}),
+     modos=MODOS.map(function(m){var o=USO.modos[m[0]]||{n:0,last:0};return{nome:m[1],n:o.n,last:o.last}})
+       .filter(function(x){return x.n>0}).sort(function(a,b){return b.n-a.n});
+ return{desde:USO.desde,usadas:usadas,nunca:nunca,modos:modos,total:L.length,
+  texto:function(){
+   var dias=Math.max(1,Math.round((Date.now()-USO.desde)/864e5));
+   var t="Estou vigiando o uso aqui neste aparelho há "+dias+(dias===1?" dia":" dias")+" (fica só aqui, não mando para fora).\n";
+   t+="Você mais usa: "+(usadas.length?usadas.slice(0,5).map(function(x){return x.nome+" ("+x.n+"x, "+usoData(x.last)+")"}).join("; "):"ainda nada registrado")+".\n";
+   t+="Nunca usadas desde que comecei a vigiar ("+nunca.length+" de "+L.length+"): "+
+     (nunca.length?nunca.map(function(x){return x.nome}).join("; "):"nenhuma, você usa tudo!")+".\n";
+   if(modos.length)t+="Modos: "+modos.map(function(x){return x.nome+" "+x.n+"x"}).join(", ")+".\n";
+   t+="Não tiro nada sozinho. Se quiser esconder alguma, me fala ou usa a engrenagem ⚙️ Configurações — dá para voltar quando quiser.";
+   return t}}};
+/* cartaozinho discreto nas Configuracoes */
+var usoBox=null;
+function usoPinta(){
+ if(!usoBox)return;
+ var r=window.arkUsoResumo();
+ usoBox.innerHTML="";
+ var h=document.createElement("b");h.textContent="👀 O que você mais usa / nunca usa";usoBox.appendChild(h);
+ var sm=document.createElement("small");sm.style.cssText="display:block;color:var(--mut);margin:2px 0 6px";
+ sm.textContent="O Tidepup conta o uso só neste aparelho, para você decidir depois o que esconder. Nada sai sozinho. Pergunta para ele: “o que eu nunca uso?”";
+ usoBox.appendChild(sm);
+ var ul=document.createElement("div");ul.style.cssText="font-size:.85rem;line-height:1.5";
+ ul.textContent="Mais usadas: "+(r.usadas.length?r.usadas.slice(0,5).map(function(x){return x.nome+" ("+x.n+"x)"}).join(" · "):"ainda nada")+
+  "  |  Nunca usadas: "+(r.nunca.length?r.nunca.map(function(x){return x.nome}).join(" · "):"nenhuma");
+ usoBox.appendChild(ul);
+ var b=document.createElement("button");b.type="button";b.textContent="Zerar contagem de uso";
+ b.style.cssText="margin-top:8px;padding:7px 12px;border-radius:8px";
+ b.onclick=function(){USO={desde:Date.now(),sec:{},modos:{}};usoUltimo={};usoSave();usoPinta()};
+ usoBox.appendChild(b)}
+(function(){var vw=document.getElementById("vw");if(!vw)return;
+ usoBox=document.createElement("div");
+ usoBox.style.cssText="margin-top:12px;padding-top:10px;border-top:1px solid var(--bd)";
+ vw.appendChild(usoBox);usoPinta()})();
+/* tocar/usar dentro do cartao conta como uso da ferramenta */
+SEC.forEach(function(s){(els[s[0]]||[]).forEach(function(c){
+ if(!c||!c.addEventListener)return;
+ ["pointerdown","input","change"].forEach(function(ev){
+  c.addEventListener(ev,function(e){
+   if(e.target&&e.target.classList&&e.target.classList.contains("favb"))return;
+   usoConta("sec",s[0])},true)})})});
 /* barra de modos + busca, logo abaixo do topo */
 var bar=document.createElement("div");bar.id="modos";bar.setAttribute("role","region");bar.setAttribute("aria-label","O que você vai fazer agora");
 bar.innerHTML='<b class="mdt">O que você vai fazer agora?</b><div class="mdrow"></div>'+
@@ -70,7 +137,7 @@ bar.innerHTML='<b class="mdt">O que você vai fazer agora?</b><div class="mdrow"
 var tabs=document.getElementById("tabs");tabs.parentNode.insertBefore(bar,tabs);
 var row=bar.querySelector(".mdrow"),btns={},note=bar.querySelector(".mdn");
 MODOS.forEach(function(m){var b=document.createElement("button");b.type="button";b.className="mdb";b.textContent=m[1];
-b.onclick=function(){setModo(m[0],true)};btns[m[0]]=b;row.appendChild(b)});
+b.onclick=function(){usoConta("modos",m[0]);setModo(m[0],true)};btns[m[0]]=b;row.appendChild(b)});
 function visibleKeys(){
  if(modo==="tudo")return null;
  if(modo==="favoritas")return fav.slice();
@@ -114,7 +181,7 @@ inp.addEventListener("input",function(){
  var hits=SEC.filter(function(s){return norm(s[1]+" "+s[2]).indexOf(q)>=0}).slice(0,8);
  if(!hits.length){res.innerHTML='<small class="mdn">Não achei. Tente: comida, decay, estoque, frases, mapa.</small>';return}
  hits.forEach(function(s){var b=document.createElement("button");b.type="button";b.className="mdr";b.textContent=s[1];
-  b.onclick=function(){setModo("tudo",false);inp.value="";res.innerHTML="";
+  b.onclick=function(){usoConta("sec",s[0]);setModo("tudo",false);inp.value="";res.innerHTML="";
    var c=(els[s[0]]||[]).filter(function(e){return e&&e.classList&&e.classList.contains("card")})[0];
    if(c){c.classList.remove("co");setTimeout(function(){c.scrollIntoView({behavior:"smooth",block:"start"})},60)}};
   res.appendChild(b)})});

@@ -435,27 +435,38 @@ function ofCard(){
   for(var d=13;d>=0;d--){var dt=new Date(now-d*864e5),o=OH[dkey(dt)];days.push([dt,o]);if(o&&o.tam>mx)mx=o.tam}
   h+='<div style="margin-top:12px"><small style="font-weight:700">Histórico (14 dias, visto por este app)</small><div style="display:flex;gap:3px;align-items:flex-end;height:78px;margin-top:4px">'+days.map(function(x,i){
     var o=x[1],hh=o?Math.round(14+Math.min(o.tam,4)/Math.min(Math.max(mx,2),4)*34):10,on=o&&o.tam>1.01;
-    return '<div style="flex:1;text-align:center;font-size:.6rem"><div style="color:var(--mut)">'+(o?(Math.round(o.tam*10)/10)+"×":"")+'</div><div title="'+x[0].toLocaleDateString("pt-BR")+'" style="height:'+hh+'px;border-radius:4px;background:'+(on?"var(--ac)":"var(--bd)")+';opacity:'+(o?1:.45)+';'+(i===13?"outline:1px solid var(--tx);":"")+'"></div><div style="color:var(--mut)">'+x[0].getDate()+'</div></div>'}).join("")+'</div><small style="display:block;margin-top:4px">Dias em cinza claro: o app não estava aberto para ler. Atualizado às '+new Date(OF.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+'.</small></div>';
+    return '<div style="flex:1;text-align:center;font-size:.6rem"><div style="color:var(--mut)">'+(o?(Math.round(o.tam*10)/10)+"×":"")+'</div><div title="'+x[0].toLocaleDateString("pt-BR")+'" style="height:'+hh+'px;border-radius:4px;background:'+(on?"var(--ac)":"var(--bd)")+';opacity:'+(o?1:.45)+';'+(i===13?"outline:1px solid var(--tx);":"")+'"></div><div style="color:var(--mut)">'+x[0].getDate()+'</div></div>'}).join("")+'</div><small style="display:block;margin-top:4px">Dias em cinza claro: o app não estava aberto para ler. Taxa '+ofIdade()+'.</small></div>';
   el.innerHTML=h
 }
 function ofRender(){
   ofCard();
   var el=g("ost");if(!el)return;
-  el.textContent=OF.err?"Taxas oficiais: "+OF.err:(OF.v?"Oficial agora: maturação "+OF.v.mat+"x · chocar "+OF.v.hat+"x · intervalo de imprint "+OF.v.cud+"x"+(OF.v.imp?" · imprint amount "+OF.v.imp+"x":"")+" (lido às "+new Date(OF.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+")":"")
+  el.textContent=OF.err?"Taxas oficiais: "+OF.err:(OF.v?"Oficial agora: maturação "+OF.v.mat+"x · chocar "+OF.v.hat+"x · intervalo de imprint "+OF.v.cud+"x"+(OF.v.imp?" · imprint amount "+OF.v.imp+"x":"")+" ("+ofIdade()+")":"")
 }
 function ofCheck(manual){
   if(OFB||(!OF.on&&!manual))return;OFB=true;OF.err="";
-  /* espelho no proprio repositorio (robo a cada 30 min le o arquivo
-     oficial; o navegador le o JSON sem bloqueio de CORS) */
+  /* O agendador do GitHub atrasa/pula rodadas do robo do espelho (em
+     29/12 rodou so 3x no dia), entao espelho velho NAO e descartado:
+     tenta ler o arquivo oficial na hora pelos proxies e, se nao der,
+     usa a ultima leitura conhecida mostrando a idade dela. */
+  var espelho=null;
   fetch("https://raw.githubusercontent.com/hcoutto/ark-guia-criacao/dados/taxas.json?_="+Date.now()).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
     if(!j||!j.v||!(j.v.mat>0))throw new Error("espelho vazio");
-    if(Date.now()-j.t>3*36e5)throw new Error("espelho velho");
-    return j.v
-  }).catch(function(){return nwTxt(OF_INI).then(function(t){var r=ofIni(t);if(!r)throw new Error("x");return r})}).catch(function(){return nwTxt("https://arkstatus.com/rates").then(function(h){var r=ofParse(h);if(r)r.src="arkstatus";return r})}).then(function(r){
-    if(!r)throw new Error("não consegui ler as taxas oficiais");
-    var bo=Math.abs(r.mat-1)>.01||Math.abs(r.hat-1)>.01||Math.abs(r.cud-1)>.01||(r.tam&&r.tam>1.01),pb=OF.v&&(Math.abs(OF.v.mat-1)>.01||Math.abs(OF.v.hat-1)>.01||Math.abs(OF.v.cud-1)>.01||(OF.v.tam&&OF.v.tam>1.01));if(!OF.v||bo!==pb||!OF.since)OF.since=Date.now();OF.v=r;OF.t=Date.now();sof();ofHist(r,OF.t);ofApply(r,OF.t);ofRender()
+    espelho={v:j.v,t:j.t||0};
+    if(Date.now()-espelho.t<9e5)return espelho; /* leitura de ate 15 min: fresca */
+    throw new Error("espelho velho");
+  }).catch(function(){return nwTxt(OF_INI).then(function(t){var r=ofIni(t);if(!r)throw new Error("x");return{v:r,t:Date.now()}})})
+  .catch(function(){return nwTxt("https://arkstatus.com/rates").then(function(h){var r=ofParse(h);if(!r)throw new Error("x");r.src="arkstatus";return{v:r,t:Date.now()}})})
+  .catch(function(){if(espelho)return espelho;throw new Error("não consegui ler as taxas oficiais")})
+  .then(function(o){
+    var r=o.v,now=Date.now();
+    var bo=Math.abs(r.mat-1)>.01||Math.abs(r.hat-1)>.01||Math.abs(r.cud-1)>.01||(r.tam&&r.tam>1.01),pb=OF.v&&(Math.abs(OF.v.mat-1)>.01||Math.abs(OF.v.hat-1)>.01||Math.abs(OF.v.cud-1)>.01||(OF.v.tam&&OF.v.tam>1.01));if(!OF.v||bo!==pb||!OF.since)OF.since=o.t||now;
+    OF.v=r;OF.t=o.t||now;OF.velho=now-OF.t>9e5;sof();ofHist(r,now);ofApply(r,now);ofRender();
+    if(OF.velho)setTimeout(function(){ofCheck()},300000);
   }).catch(function(e){OF.err=/Failed to fetch|NetworkError|Load failed|AbortError/i.test(e.message)?"não consegui ler agora (tentando de novo em 2 min)":e.message;ofRender();setTimeout(function(){ofCheck()},120000)}).then(function(){OFB=false})
 }
+function ofIdade(){if(!OF.t)return"";var m=Math.round((Date.now()-OF.t)/60000);
+  return m<2?"lido agora":m<90?"lido há "+m+" min":"⚠️ última leitura há "+Math.round(m/60)+"h — pode ter mudado, tentando de novo"}
 g("oon").checked=OF.on;g("oon").onchange=function(){OF.on=this.checked;sof();if(OF.on)ofCheck();else{SCH.ev=SCH.ev.filter(function(e){return !e.auto});ssch();revl();show();stt()}};
 g("ogo").onclick=function(){ofCheck(true)};ofRender();setTimeout(ofCheck,4000);setInterval(function(){ofCheck()},600000);
 
@@ -1237,7 +1248,7 @@ function nwTxt(u){
     return fetch(url,c?{signal:c.signal}:undefined).then(ok).then(function(t){clearTimeout(tm);return t},function(e){clearTimeout(tm);throw e})}
   return go(bust,8000)
     .catch(function(){return go("https://api.allorigins.win/raw?url="+E)})
-    .catch(function(){return go("https://api.cors.lol/?url="+E)})
+    .catch(function(){return go("https://proxy.corsfix.com/?"+bust)})
     .catch(function(){return go("https://r.jina.ai/"+bust).then(md)})
 }
 function nwDoc(h){return new DOMParser().parseFromString(h,"text/html")}
