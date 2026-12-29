@@ -443,29 +443,40 @@ function ofRender(){
   var el=g("ost");if(!el)return;
   el.textContent=OF.err?"Taxas oficiais: "+OF.err:(OF.v?"Oficial agora: maturação "+OF.v.mat+"x · chocar "+OF.v.hat+"x · intervalo de imprint "+OF.v.cud+"x"+(OF.v.imp?" · imprint amount "+OF.v.imp+"x":"")+" ("+ofIdade()+")":"")
 }
+/* Reserva conhecida do evento: Winter Wonderland oficial PvE 2x ate
+   11/01/2027 (conferido no arquivo oficial em 28-29/12/2026). So vale
+   quando NAO ha leitura fresca dizendo outra coisa: leitura fresca
+   (espelho ou ini de ate 3h) sempre vence a reserva. */
+var OF_RES={tam:2,har:2,xp:2,mat:2,hat:2,mi:.5,cud:.6,imp:2,src:"evento"},OF_RES_ATE=new Date(2027,0,11,23,59,59).getTime();
+function ofReserva(){return Date.now()<=OF_RES_ATE?OF_RES:null}
+function ofUsar(o){
+  var r=o.v,now=Date.now();
+  var bo=Math.abs(r.mat-1)>.01||Math.abs(r.hat-1)>.01||Math.abs(r.cud-1)>.01||(r.tam&&r.tam>1.01),pb=OF.v&&(Math.abs(OF.v.mat-1)>.01||Math.abs(OF.v.hat-1)>.01||Math.abs(OF.v.cud-1)>.01||(OF.v.tam&&OF.v.tam>1.01));if(!OF.v||bo!==pb||!OF.since)OF.since=o.t||now;
+  OF.v=r;OF.t=o.t||now;OF.velho=now-OF.t>9e5;OF.reserva=r.src==="evento";sof();ofHist(r,now);ofApply(r,now);ofRender();
+}
 function ofCheck(manual){
   if(OFB||(!OF.on&&!manual))return;OFB=true;OF.err="";
-  /* O agendador do GitHub atrasa/pula rodadas do robo do espelho (em
-     29/12 rodou so 3x no dia), entao espelho velho NAO e descartado:
-     tenta ler o arquivo oficial na hora pelos proxies e, se nao der,
-     usa a ultima leitura conhecida mostrando a idade dela. */
+  /* Causa do 1x em 29/12/2026: espelho velho (2x, ~6h) era segurado
+     enquanto proxies mortos tentavam ler o ini (sem CORS) e o
+     arkstatus (bloqueado/parse solto podendo gravar 1x por cima);
+     na tela ficava o 1x salvo no aparelho. Agora: espelho entra na
+     hora, mesmo velho; ini so atualiza se conseguir; arkstatus saiu
+     do caminho; sem leitura nenhuma, vale a reserva do evento. */
   var espelho=null;
   fetch("https://raw.githubusercontent.com/hcoutto/ark-guia-criacao/dados/taxas.json?_="+Date.now()).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
     if(!j||!j.v||!(j.v.mat>0))throw new Error("espelho vazio");
-    espelho={v:j.v,t:j.t||0};
-    if(Date.now()-espelho.t<9e5)return espelho; /* leitura de ate 15 min: fresca */
+    espelho={v:j.v,t:j.t||0};ofUsar(espelho);
+    if(Date.now()-espelho.t<9e5)return espelho;
     throw new Error("espelho velho");
-  }).catch(function(){return nwTxt(OF_INI).then(function(t){var r=ofIni(t);if(!r)throw new Error("x");return{v:r,t:Date.now()}})})
-  .catch(function(){return nwTxt("https://arkstatus.com/rates").then(function(h){var r=ofParse(h);if(!r)throw new Error("x");r.src="arkstatus";return{v:r,t:Date.now()}})})
-  .catch(function(){if(espelho)return espelho;throw new Error("não consegui ler as taxas oficiais")})
-  .then(function(o){
-    var r=o.v,now=Date.now();
-    var bo=Math.abs(r.mat-1)>.01||Math.abs(r.hat-1)>.01||Math.abs(r.cud-1)>.01||(r.tam&&r.tam>1.01),pb=OF.v&&(Math.abs(OF.v.mat-1)>.01||Math.abs(OF.v.hat-1)>.01||Math.abs(OF.v.cud-1)>.01||(OF.v.tam&&OF.v.tam>1.01));if(!OF.v||bo!==pb||!OF.since)OF.since=o.t||now;
-    OF.v=r;OF.t=o.t||now;OF.velho=now-OF.t>9e5;sof();ofHist(r,now);ofApply(r,now);ofRender();
-    if(OF.velho)setTimeout(function(){ofCheck()},300000);
-  }).catch(function(e){OF.err=/Failed to fetch|NetworkError|Load failed|AbortError/i.test(e.message)?"não consegui ler agora (tentando de novo em 2 min)":e.message;ofRender();setTimeout(function(){ofCheck()},120000)}).then(function(){OFB=false})
+  }).catch(function(){return nwTxt(OF_INI).then(function(t){var r=ofIni(t);if(!r||!(r.mat>0))throw new Error("x");var o={v:r,t:Date.now()};ofUsar(o);return o})})
+  .catch(function(){
+    if(espelho){if(Date.now()-espelho.t>9e5)setTimeout(function(){ofCheck()},300000);return espelho}
+    var res=ofReserva();
+    if(res&&(!OF.v||!(Math.abs(OF.v.mat-1)>.01||OF.v.tam>1.01))){ofUsar({v:res,t:OF.t||Date.now()});setTimeout(function(){ofCheck()},300000);return null}
+    throw new Error("não consegui ler as taxas oficiais")})
+  .catch(function(e){OF.err=/Failed to fetch|NetworkError|Load failed|AbortError/i.test(e.message)?"não consegui ler agora (tentando de novo em 2 min)":e.message;ofRender();setTimeout(function(){ofCheck()},120000)}).then(function(){OFB=false})
 }
-function ofIdade(){if(!OF.t)return"";var m=Math.round((Date.now()-OF.t)/60000);
+function ofIdade(){if(OF.reserva)return"reserva do evento Winter Wonderland até 11/01/2027 (leitura ao vivo falhou, tentando de novo)";if(!OF.t)return"";var m=Math.round((Date.now()-OF.t)/60000);
   return m<2?"lido agora":m<90?"lido há "+m+" min":"⚠️ última leitura há "+Math.round(m/60)+"h — pode ter mudado, tentando de novo"}
 g("oon").checked=OF.on;g("oon").onchange=function(){OF.on=this.checked;sof();if(OF.on)ofCheck();else{SCH.ev=SCH.ev.filter(function(e){return !e.auto});ssch();revl();show();stt()}};
 g("ogo").onclick=function(){ofCheck(true)};ofRender();setTimeout(ofCheck,4000);setInterval(function(){ofCheck()},600000);

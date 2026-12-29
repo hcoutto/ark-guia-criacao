@@ -37,35 +37,33 @@
     c.innerHTML=h;return c}
   function draw(){box.innerHTML="";TY.forEach(function(k){box.appendChild(card(k))});var s=document.createElement("small");s.className="txsrc";
     var o=ST.std,idade=o&&o.t?Math.round((Date.now()-o.t)/60000):null;
-    s.textContent="Fonte: arquivo oficial da Wildcard (espelho no repositório do site; se ele atrasar, leio o arquivo oficial na hora)."+
+    s.textContent=(o&&o.v&&o.v.src==="evento"?"Reserva do evento Winter Wonderland até 11/01/2027 (leitura ao vivo falhou, tentando de novo).":"Fonte: arquivo oficial da Wildcard (espelho no repositório do site; se ele atrasar, leio o arquivo oficial na hora).")+
       (idade==null?"":idade<2?" Lido agora.":idade<90?" Lido há "+idade+" min.":" ⚠️ Última leitura há "+Math.round(idade/60)+"h — pode estar velho, tentando de novo.");
     box.appendChild(s)}
   var busy=false;
+  /* Mesmo conserto do app.js (1x em 29/12/2026): espelho entra na
+     hora mesmo velho, arkstatus fora do caminho, e sem leitura vale
+     a reserva do Winter Wonderland 2x ate 11/01/2027. */
+  var RES={tam:2,har:2,xp:2,mat:2,hat:2,mi:.5,cud:.6,imp:2,src:"evento"},RES_ATE=new Date(2027,0,11,23,59,59).getTime();
   function load(){if(busy)return;busy=true;
-    /* espelho no proprio repositorio primeiro: o robo le o arquivo
-       oficial da Wildcard a cada 30 min e o navegador le o JSON sem
-       bloqueio. Se o espelho falhar, tenta o arkstatus pelos proxies. */
     var esp=null;
     fetch("https://raw.githubusercontent.com/hcoutto/ark-guia-criacao/dados/taxas.json?_="+Date.now())
       .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
       .then(function(j){if(!j||!j.v||!(j.v.mat>0))throw new Error("espelho vazio");
-        esp={v:j.v,L:j.L||[],t:j.t||0};
-        if(Date.now()-esp.t<9e5)throw{ok:esp}; /* fresco: usa direto */
+        esp={v:j.v,L:j.L||[],t:j.t||0};ST.std=esp;save();draw();
+        if(Date.now()-esp.t<9e5)throw{ok:esp};
         throw new Error("espelho velho")})
-      /* espelho velho (o agendador do GitHub pula rodadas): tenta o
-         arquivo oficial na hora; se nao der, fica a ultima leitura
-         conhecida com a idade mostrada no cartao. */
       .catch(function(e){if(e&&e.ok)throw e;
         return nwTxt("https://cdn2.arkdedicated.com/asa/dynamicconfig.ini").then(function(t){
           var r=ini(t);if(!r||!(r.mat>0))throw new Error("ini vazio");
           throw{ok:{v:r,L:(esp&&esp.L)||(ST.std&&ST.std.L)||[],t:Date.now()}}})})
-      .catch(function(e){if(e&&e.ok)throw e;
-        return Promise.all(TY.map(function(k){return nwTxt(k[2]).then(function(h){var t=txt(h),r=prs(t);if(!r)throw new Error("formato mudou");ST[k[0]]={v:r,L:hist(t),t:Date.now()}})}))
-          .then(function(){throw{ok:null}})})
       .catch(function(e){
         if(e&&"ok" in e){if(e.ok)ST.std=e.ok;save();draw();busy=false;
           if(ST.std&&Date.now()-ST.std.t>9e5)setTimeout(load,300000);return}
-        if(esp){ST.std=esp;save();draw();busy=false;setTimeout(load,300000);return}
+        if(esp){busy=false;setTimeout(load,300000);return}
+        var cur=ST.std&&ST.std.v;
+        if(Date.now()<=RES_ATE&&(!cur||!(Math.abs(cur.mat-1)>.01||cur.tam>1.01))){
+          ST.std={v:RES,L:(ST.std&&ST.std.L)||[],t:(ST.std&&ST.std.t)||Date.now()};save();draw();busy=false;setTimeout(load,300000);return}
         ST.std=Object.assign(ST.std||{},{err:"não consegui ler agora"});save();draw();busy=false;setTimeout(load,120000)})}
-  draw();var fresh=TY.every(function(k){return ST[k[0]]&&ST[k[0]].t>Date.now()-18e5});if(!fresh)setTimeout(load,2500);setInterval(load,18e5);
+  draw();var fresh=TY.every(function(k){return ST[k[0]]&&ST[k[0]].t>Date.now()-18e5});setTimeout(load,fresh?2500:300);setInterval(load,18e5);
 })();
