@@ -1938,7 +1938,7 @@ rsRender();
 
 /* Cópias automáticas dos dados (ficam só neste aparelho, no IndexedDB): antes de cada sincronização que muda algo e a cada versão nova do site */
 (function(){
-  var APPV="2.1.67",MAX=20,DBP=null;
+  var APPV="2.19.2",MAX=2,DBP=null; /* Flavio 29/12/2026: so a ultima copia automatica e a anterior */
   var KL={arkAsb:"biblioteca",arkAsbSel:"seleção de espécies",arkLoja:"lojas",arkBases2:"bases",arkBases:"bases",arkSched:"agenda",arkSave:"saves",arkRaise:"criação",arkCustom:"personalizações",arkRates:"taxas",arkDecay:"decay",arkVigia:"vigia de bases",arkSrvSt:"servidores",arkSrvH:"histórico dos servidores",arkRes:"recursos",arkOnde:"onde estão os dinos",arkCofres:"cofres-espelho",arkProntos:"prontos por espécie",arkImpHist:"histórico de importação"};window.arkKL=function(ks){var o=[];ks.forEach(function(k){var l=KL[k]||"outros dados";if(o.indexOf(l)<0)o.push(l)});return o.join(", ")};
   function db(){return DBP||(DBP=new Promise(function(ok,no){var r=indexedDB.open("arkBackups",1);r.onupgradeneeded=function(){r.result.createObjectStore("b",{keyPath:"t"})};r.onsuccess=function(){ok(r.result)};r.onerror=function(){no(r.error)}}))}
   function keys(){var a=(typeof BK!=="undefined"?BK:[]).concat(["arkRes","arkImpHist"]);return a.filter(function(k,i){return a.indexOf(k)===i})}
@@ -1962,6 +1962,11 @@ rsRender();
     put({t:u.t||Date.now()-1,why:"dados deste aparelho antes da última sincronização (trocou: "+window.arkKL(Object.keys(u.v))+")",v:v}).then(function(){window.__rawSet("arkBkUndoDone","1");render()})}}catch(e){}
   /* versão nova do site: guarda uma cópia antes de qualquer coisa */
   try{var pv=localStorage.getItem("arkAppV");if(pv!==APPV){window.arkBkSave(pv?"versão do site mudou de "+pv+" para "+APPV:"primeira abertura com cópias automáticas").then(render);window.__rawSet("arkAppV",APPV)}}catch(e){}
+  /* apaga ja as excedentes antigas (ficam so as 2 mais recentes);
+     copia manual do campo de backup acima nao e tocada */
+  db().then(function(d){return new Promise(function(ok){var tx=d.transaction("b","readwrite"),st=tx.objectStore("b"),q=st.getAllKeys();
+    q.onsuccess=function(){var ks=q.result.sort(function(a,b){return a-b});while(ks.length>MAX)st.delete(ks.shift())};
+    tx.oncomplete=function(){ok()};tx.onerror=function(){ok()}})}).then(render).catch(function(){});
   render();
 })();
 
