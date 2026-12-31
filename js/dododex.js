@@ -1,4 +1,4 @@
-/* Ajuda ARK v2.21.0 — grade de dinos + ficha em abas + calculadora de doma,
+/* Ajuda ARK v2.21.1 — grade de dinos + ficha em abas + calculadora de doma,
    no jeito Dododex, melhorando o nosso (pedido do Flavio em 31/12/2026).
    Dados: lista L (261 dinos), js/spdata.json (status base, Smart Breeding),
    js/mapas.json (onde nasce, por mapa), js/comida.json (dieta do filhote).
@@ -43,9 +43,9 @@ var EMOJI={C:"🦖",H:"🦕",O:"🐗",B:"🦇",S:"🥚","?":"🦎","":"🦎"};
 /* ---------- dados externos (status, mapas, comida, imagens) ---------- */
 var SPD=null,MAPS=null,FOOD=null,MAN=null;
 function jget(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
-jget("js/spdata.json?v=2.21.0").then(function(d){SPD=d;if(sel)paintFicha()});
-jget("js/mapas.json?v=2.21.0").then(function(d){MAPS=d;fillMaps();paintGrid();if(sel)paintFicha()});
-jget("js/comida.json?v=2.21.0").then(function(d){FOOD=d;if(sel)paintFicha()});
+jget("js/spdata.json?v=2.21.1").then(function(d){SPD=d;if(sel)paintFicha()});
+jget("js/mapas.json?v=2.21.1").then(function(d){MAPS=d;fillMaps();paintGrid();if(sel)paintFicha()});
+jget("js/comida.json?v=2.21.1").then(function(d){FOOD=d;if(sel)paintFicha()});
 var IMG="https://raw.githubusercontent.com/arkutils/species-images/main/images/";
 jget(IMG+"_manifest.json").then(function(d){if(d&&d.files){MAN={};Object.keys(d.files).forEach(function(n){MAN[n]=1});paintGrid();if(sel)paintFicha()}});
 var PFX=/^(Aberrant|Tek|R-|X-|Lost|Corrupted|Brute|Alpha|Enraged|Polar|Volcanic|Toxic|Bog|Snow|Lunar|Ocean|Desert|Primal|Elemental|Malfunctioned)\s+/i;

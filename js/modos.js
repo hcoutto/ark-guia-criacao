@@ -147,6 +147,12 @@ function apply(){
  var vis=visibleKeys();
  SEC.forEach(function(s){var on=!vis||vis.indexOf(s[0])>=0||(cfgOpen&&SEMPRE.indexOf(s[0])>=0);
   (els[s[0]]||[]).forEach(function(e){if(e)e.classList.toggle("mh",!on)})});
+ /* v2.21.1 (bug 31/12/2026): o cartão Configurações (#vw) não está em
+    nenhuma seção dos modos, então nunca era escondido: ao tocar em
+    Criando filhote ele aparecia no topo, como se o modo abrisse as
+    Configurações. Ele só aparece com a engrenagem aberta. */
+ var vw=document.getElementById("vw");
+ if(vw)vw.classList.toggle("mh",!cfgOpen&&modo!=="tudo");
  MODOS.forEach(function(m){btns[m[0]].classList.toggle("on",modo===m[0]);
   btns[m[0]].setAttribute("aria-pressed",modo===m[0]?"true":"false")});
  tabs.style.display=modo==="tudo"?"":"none";
@@ -155,7 +161,7 @@ function apply(){
   modo==="favoritas"?(fav.length?"Só as suas favoritas. Toque na estrela de um cartão para tirar ou pôr.":"Nenhuma favorita ainda: toque na estrela ☆ de um cartão para marcar."):
   "Só as ferramentas deste modo. Nada foi apagado e os timers continuam. Toque em Tudo para ver o site inteiro.";
  try{localStorage.setItem("arkModo",modo)}catch(e){}}
-function setModo(m,scroll){modo=m;
+function setModo(m,scroll){modo=m;cfgOpen=false;
  if(m!=="tudo"&&window.goTab)window.goTab("tudo",true);
  apply();if(scroll)window.scrollTo(0,0)}
 /* estrela de favorita em cada cartão */
@@ -182,7 +188,7 @@ inp.addEventListener("input",function(){
  var hits=SEC.filter(function(s){return norm(s[1]+" "+s[2]).indexOf(q)>=0}).slice(0,8);
  if(!hits.length){res.innerHTML='<small class="mdn">Não achei. Tente: comida, decay, estoque, frases, mapa.</small>';return}
  hits.forEach(function(s){var b=document.createElement("button");b.type="button";b.className="mdr";b.textContent=s[1];
-  b.onclick=function(){usoConta("sec",s[0]);setModo("tudo",false);inp.value="";res.innerHTML="";
+  b.onclick=function(){usoConta("sec",s[0]);setModo("tudo",false);if(window.goTab)window.goTab("tudo",true);inp.value="";res.innerHTML="";
    var c=(els[s[0]]||[]).filter(function(e){return e&&e.classList&&e.classList.contains("card")})[0];
    if(c){c.classList.remove("co");setTimeout(function(){c.scrollIntoView({behavior:"smooth",block:"start"})},60)}};
   res.appendChild(b)})});
