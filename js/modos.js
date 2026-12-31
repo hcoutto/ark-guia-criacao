@@ -10,6 +10,7 @@ var SEC=[
 ["saida","Saída segura e recuperação","saida loot morrer kit reserva"],
 ["bib","Meus dinos","meus dinos biblioteca smart breeding status cor"],
 ["buscar","Buscar dino","buscar dino tempo maturacao chocar"],
+["dinos","Dinos — grade, ficha e doma","dino grade ficha doma kibble narcotico status comida dododex mapa nasce"],
 ["adicionar","Adicionar dino novo","adicionar dino novo cadastrar"],
 ["criacao","Criação em andamento (imprint)","criacao imprint filhote timer bebe matriz adulto"],
 ["calcCriacao","Calculadora de criação — comida na Maeguana","comida maeguana jerky reserva carne filhote calculadora criacao estrago"],
@@ -39,9 +40,9 @@ var SEC=[
 ["discord","Aviso no Discord e WhatsApp","discord whatsapp aviso"],
 ["usuarios","Usuários (admin)","usuario admin"]];
 var MODOS=[
-["criando","🐣 Criando filhote",["hoje","criacao","calcCriacao","receber","buscar","adicionar"]],
+["criando","🐣 Criando filhote",["hoje","criacao","calcCriacao","receber","dinos","buscar","adicionar"]],
 ["farm","🌾 Farm e bases",["hoje","estoque","bases","vigia","vencimentos","volta","saida"]],
-["comprar","🛒 Comprar e vender",["comprar","lojas","cor","cruzamentos","frases","cofres","bib","resgates"]],
+["comprar","🛒 Comprar e vender",["comprar","lojas","dinos","cor","cruzamentos","frases","cofres","bib","resgates"]],
 ["favoritas","⭐ Minhas favoritas",null],
 ["tudo","☰ Tudo",null]];
 var SEMPRE=["taxas","dados","discord","usuarios"],cfgOpen=false; /* só com a engrenagem aberta */
@@ -50,7 +51,7 @@ var cards=[].slice.call(document.querySelectorAll("main > .card"));
 function byTitle(t){return cards.filter(function(c){var h=c.querySelector(":scope > h2, :scope > b");return h&&norm(h.textContent).indexOf(norm(t))===0})}
 var els={
 hoje:[document.getElementById("hoje")],saida:byTitle("Saída segura"),bib:[document.getElementById("bib")],
-buscar:byTitle("Buscar dino").concat([document.getElementById("out")]),adicionar:byTitle("Adicionar dino"),
+buscar:byTitle("Buscar dino").concat([document.getElementById("out")]),dinos:byTitle("Dinos —"),adicionar:byTitle("Adicionar dino"),
 criacao:byTitle("Criação em andamento"),calcCriacao:byTitle("Calculadora de criação"),
 receber:byTitle("Receber filhote"),cor:byTitle("Juntar e passar cor"),doma:byTitle("Planejador de doma"),cruzamentos:byTitle("Cruzamentos"),
 estoque:byTitle("Estoque de recursos"),cofres:byTitle("Cofres"),bases:byTitle("Minhas bases"),

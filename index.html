@@ -16,8 +16,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/favicon-32.png">
-<link rel="stylesheet" href="css/app.css?v=2.19.2">
-<script src="js/core.js?v=2.19.2"></script>
+<link rel="stylesheet" href="css/app.css?v=2.20.0">
+<script src="js/core.js?v=2.20.0"></script>
 </head>
 <body>
 <main>
@@ -98,6 +98,11 @@ window.addEventListener("load",function(){conta();setInterval(function(){if(!doc
   <h2>Buscar dino</h2>
   <input id="q" type="search" enterkeyhint="search" style="margin-top:8px" placeholder="Digite o nome do dino (ex.: Rex, Argentavis)" autocomplete="off" aria-label="Buscar dino pelo nome">
   <div id="list"></div>
+</div>
+<div class="card" id="dxc">
+  <h2>Dinos — grade, ficha e doma</h2>
+  <small style="display:block;margin-bottom:6px;color:var(--mut)">Todos os dinos com imagem, busca e filtros. Toque num dino: doma, criação, status e comida numa ficha só.</small>
+  <div id="dxw"></div>
 </div>
 <div class="card">
   <h2>Taxas do servidor, fim de semana e eventos</h2>
@@ -433,25 +438,26 @@ grant execute on function ark_get(text), ark_put(text,text) to anon;</textarea>
   <div id="mpw"></div>
 </div>
 </main>
-<script src="js/data.js?v=2.19.2"></script>
-<script src="js/app.js?v=2.19.2"></script>
-<script src="js/ficha.js?v=2.19.2"></script>
-<script src="js/busca-dino.js?v=2.19.2"></script>
-<script src="js/icones-itens.js?v=2.19.2">
-<script src="js/comida.js?v=2.19.2"></script>
-<script src="js/taxas.js?v=2.19.2"></script>
-<script src="js/receitas.js?v=2.19.2"></script>
-<script src="js/itens.js?v=2.19.2"></script>
-<script src="js/obra.js?v=2.19.2"></script>
-<script src="js/mapa.js?v=2.19.2"></script>
-<script src="js/estoque-bases.js?v=2.19.2"></script>
-<script src="js/sessao.js?v=2.19.2"></script>
-<script src="js/ferramentas.js?v=2.19.2"></script>
-<script src="js/tidepup.js?v=2.19.2"></script>
-<script src="js/modos.js?v=2.19.2"></script>
+<script src="js/data.js?v=2.20.0"></script>
+<script src="js/app.js?v=2.20.0"></script>
+<script src="js/ficha.js?v=2.20.0"></script>
+<script src="js/busca-dino.js?v=2.20.0"></script>
+<script src="js/icones-itens.js?v=2.20.0">
+<script src="js/comida.js?v=2.20.0"></script>
+<script src="js/taxas.js?v=2.20.0"></script>
+<script src="js/receitas.js?v=2.20.0"></script>
+<script src="js/itens.js?v=2.20.0"></script>
+<script src="js/obra.js?v=2.20.0"></script>
+<script src="js/mapa.js?v=2.20.0"></script>
+<script src="js/estoque-bases.js?v=2.20.0"></script>
+<script src="js/sessao.js?v=2.20.0"></script>
+<script src="js/ferramentas.js?v=2.20.0"></script>
+<script src="js/tidepup.js?v=2.20.0"></script>
+<script src="js/dododex.js?v=2.20.0"></script>
+<script src="js/modos.js?v=2.20.0"></script>
 <script>
 /* App instalável e funcionando sem internet (só no site https) */
-if("serviceWorker" in navigator&&location.protocol==="https:"){var tinhaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tinhaSW&&!window.__swRecarregou){window.__swRecarregou=1;location.reload()}});window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=2.19.2").then(function(r){return r.update()}).catch(function(){})})}
+if("serviceWorker" in navigator&&location.protocol==="https:"){var tinhaSW=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener("controllerchange",function(){if(tinhaSW&&!window.__swRecarregou){window.__swRecarregou=1;location.reload()}});window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=2.20.0").then(function(r){return r.update()}).catch(function(){})})}
 </script>
 </body>
 </html>
