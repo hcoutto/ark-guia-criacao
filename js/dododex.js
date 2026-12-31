@@ -1,4 +1,4 @@
-/* Ajuda ARK v2.20.0 — grade de dinos + ficha em abas + calculadora de doma,
+/* Ajuda ARK v2.21.0 — grade de dinos + ficha em abas + calculadora de doma,
    no jeito Dododex, melhorando o nosso (pedido do Flavio em 31/12/2026).
    Dados: lista L (261 dinos), js/spdata.json (status base, Smart Breeding),
    js/mapas.json (onde nasce, por mapa), js/comida.json (dieta do filhote).
@@ -7,26 +7,32 @@
 (function(){
 "use strict";
 var root=document.getElementById("dxw");if(!root||typeof L==="undefined")return;
-var css=".dxf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}"
-+".dxf select{flex:1 1 30%;min-width:100px}"
-+".dxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-top:8px}"
-+".dxc{border:1px solid var(--bd);border-radius:14px;background:var(--bg);color:var(--tx);padding:8px 6px;cursor:pointer;text-align:center;font:inherit}"
-+".dxc:hover,.dxc.on{border-color:var(--ac)}"
-+".dxc .im{height:64px;display:flex;align-items:center;justify-content:center;font-size:2rem}"
-+".dxc img{max-height:64px;max-width:100%;object-fit:contain}"
-+".dxc b{display:block;font-size:.82rem;line-height:1.15;margin-top:4px;overflow-wrap:anywhere}"
-+".dxc small{display:block;color:var(--mut);font-size:.7rem;margin-top:2px}"
-+".dxt{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 6px}"
-+".dxt button{flex:1 1 22%;border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:10px;padding:10px 4px;font-weight:700;cursor:pointer}"
+var css=".dxbar{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:15;background:var(--card);padding:8px 0 6px;margin:-4px 0 2px}"
++".dxbar input{width:100%;min-height:52px;font-size:16px}"
++".dxf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}"
++".dxf select{min-width:0;width:100%;min-height:50px;font-size:16px}"
++"@media(min-width:640px){.dxf{grid-template-columns:repeat(4,1fr)}}"
++".dxg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}"
++"@media(min-width:640px){.dxg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}"
++".dxc{border:1px solid var(--bd);border-radius:16px;background:var(--bg);color:var(--tx);padding:12px 8px;cursor:pointer;text-align:center;font:inherit;min-height:150px;content-visibility:auto;contain-intrinsic-size:auto 160px}"
++".dxc:hover,.dxc.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}"
++".dxc .im{height:84px;display:flex;align-items:center;justify-content:center;font-size:2.6rem}"
++".dxc img{max-height:84px;max-width:100%;object-fit:contain}"
++".dxc b{display:block;font-size:.98rem;line-height:1.2;margin-top:6px;overflow-wrap:anywhere}"
++".dxc small{display:block;color:var(--mut);font-size:.8rem;margin-top:3px;line-height:1.3}"
++".dxt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0 8px;position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:14;background:var(--card);padding:6px 0}"
++".dxt button{border:1px solid var(--bd);background:var(--bg);color:var(--tx);border-radius:12px;padding:12px 2px;font-weight:700;cursor:pointer;min-height:54px;font-size:.92rem}"
 +".dxt button.on{background:var(--ac);color:var(--acx,#fff);border-color:var(--ac)}"
-+".dxbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0}"
-+".dxbig div{border:1px solid var(--bd);border-radius:12px;padding:10px;background:var(--bg);text-align:center}"
-+".dxbig .n{font-size:1.45rem;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums}"
-+".dxbig .l{font-size:.75rem;color:var(--mut)}"
-+".dxhd{display:flex;gap:12px;align-items:center;margin-top:6px}"
-+".dxhd .im{flex:none;width:110px;height:78px;display:flex;align-items:center;justify-content:center;font-size:2.6rem;border:1px solid var(--bd);border-radius:14px;background:var(--bg)}"
-+".dxhd img{max-height:74px;max-width:106px;object-fit:contain}"
-+".dxhd h3{margin:0;font-size:1.25rem}";
++".dxbig{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin:8px 0}"
++".dxbig div{border:1px solid var(--bd);border-radius:12px;padding:12px 8px;background:var(--bg);text-align:center}"
++".dxbig .n{font-size:1.6rem;font-weight:800;color:var(--ac);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}"
++".dxbig .l{font-size:.82rem;color:var(--mut)}"
++".dxhd{display:flex;gap:12px;align-items:center;margin-top:10px;scroll-margin-top:130px}"
++".dxhd .im{flex:none;width:118px;height:88px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;border:1px solid var(--bd);border-radius:14px;background:var(--bg)}"
++".dxhd img{max-height:84px;max-width:114px;object-fit:contain}"
++".dxhd h3{margin:0;font-size:1.35rem}"
++".dxback{display:block;width:100%;margin-top:16px;padding:15px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font-weight:700;cursor:pointer;min-height:54px}"
++"@media(max-width:420px){.dxhd .im{width:96px;height:76px}.dxt button{font-size:.84rem}}";
 var st=document.createElement("style");st.textContent=css;document.head.appendChild(st);
 function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e}
 function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").trim()}
@@ -37,9 +43,9 @@ var EMOJI={C:"🦖",H:"🦕",O:"🐗",B:"🦇",S:"🥚","?":"🦎","":"🦎"};
 /* ---------- dados externos (status, mapas, comida, imagens) ---------- */
 var SPD=null,MAPS=null,FOOD=null,MAN=null;
 function jget(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
-jget("js/spdata.json?v=2.20.0").then(function(d){SPD=d;if(sel)paintFicha()});
-jget("js/mapas.json?v=2.20.0").then(function(d){MAPS=d;fillMaps();paintGrid();if(sel)paintFicha()});
-jget("js/comida.json?v=2.20.0").then(function(d){FOOD=d;if(sel)paintFicha()});
+jget("js/spdata.json?v=2.21.0").then(function(d){SPD=d;if(sel)paintFicha()});
+jget("js/mapas.json?v=2.21.0").then(function(d){MAPS=d;fillMaps();paintGrid();if(sel)paintFicha()});
+jget("js/comida.json?v=2.21.0").then(function(d){FOOD=d;if(sel)paintFicha()});
 var IMG="https://raw.githubusercontent.com/arkutils/species-images/main/images/";
 jget(IMG+"_manifest.json").then(function(d){if(d&&d.files){MAN={};Object.keys(d.files).forEach(function(n){MAN[n]=1});paintGrid();if(sel)paintFicha()}});
 var PFX=/^(Aberrant|Tek|R-|X-|Lost|Corrupted|Brute|Alpha|Enraged|Polar|Volcanic|Toxic|Bog|Snow|Lunar|Ocean|Desert|Primal|Elemental|Malfunctioned)\s+/i;
@@ -56,8 +62,8 @@ function mapsOf(name){if(!MAPS||!MAPS.m)return[];var out=[];
 
 /* ---------- grade ---------- */
 var q=el("input");q.type="search";q.placeholder="🔎 Buscar dino (ex.: Rex, Argentavis, Maeguana)";
-q.setAttribute("aria-label","Buscar dino na grade");q.style.width="100%";
-root.appendChild(q);
+q.setAttribute("aria-label","Buscar dino na grade");q.enterKeyHint="search";q.autocomplete="off";
+var bar=el("div",null,"dxbar");bar.appendChild(q);root.appendChild(bar);
 var filt=el("div",null,"dxf");
 function mkSel(label,opts){var s=el("select");s.setAttribute("aria-label",label);
   opts.forEach(function(o){var op=el("option",o[1]);op.value=o[0];s.appendChild(op)});filt.appendChild(s);return s}
@@ -65,7 +71,7 @@ var fDieta=mkSel("Filtrar por dieta",[["","Toda dieta"],["C","🦖 Carnívoro"],
 var fTipo=mkSel("Filtrar por tipo",[["","Ovo ou gestação"],["e","🥚 Ovo"],["m","🤰 Gestação"]]);
 var fMapa=mkSel("Filtrar por mapa",[["","Todos os mapas"]]);
 var fOrd=mkSel("Ordenar",[["n","Ordem: nome"],["t","Ordem: cria mais rápido"],["T","Ordem: cria mais devagar"]]);
-root.appendChild(filt);
+bar.appendChild(filt);
 var cnt=el("small");root.appendChild(cnt);
 var grid=el("div",null,"dxg");root.appendChild(grid);
 var ficha=el("div");root.appendChild(ficha);
@@ -88,7 +94,7 @@ function paintGrid(){var list=filtered();grid.innerHTML="";
   list.slice(0,120).forEach(function(l){
     var b=el("button",null,"dxc"+(sel&&sel.n===l.n?" on":""));b.type="button";
     var im=el("div",null,"im"),u=imgUrl(l.n);
-    if(u){var img=el("img");img.loading="lazy";img.alt=l.n;img.src=u;
+    if(u){var img=el("img");img.loading="lazy";img.decoding="async";img.alt=l.n;img.src=u;
       img.onerror=function(){im.textContent=EMOJI[l.d]||"🦎"};im.appendChild(img)}
     else im.textContent=EMOJI[l.d]||"🦎";
     b.appendChild(im);b.appendChild(el("b",l.n));
@@ -108,7 +114,7 @@ function note(t){var p=el("p",t,"note");return p}
 var SNM=["Vida","Estamina","Entorpecimento","Oxigênio","Comida","Água","Temperatura","Peso","Dano","Velocidade","Fortitude","Artesanato"];
 function paintFicha(){ficha.innerHTML="";if(!sel)return;var l=sel,sp=spInfo(l.n);
   var hd=el("div",null,"dxhd"),im=el("div",null,"im"),u=imgUrl(l.n);
-  if(u){var img=el("img");img.alt=l.n;img.src=u;img.onerror=function(){im.textContent=EMOJI[l.d]||"🦎"};im.appendChild(img)}
+  if(u){var img=el("img");img.decoding="async";img.alt=l.n;img.src=u;img.onerror=function(){im.textContent=EMOJI[l.d]||"🦎"};im.appendChild(img)}
   else im.textContent=EMOJI[l.d]||"🦎";
   hd.appendChild(im);
   var tt=el("div");tt.appendChild(el("h3",l.n));
@@ -126,7 +132,9 @@ function paintFicha(){ficha.innerHTML="";if(!sel)return;var l=sel,sp=spInfo(l.n)
   if(tab==="criacao")tabCriacao(body,l);
   else if(tab==="status")tabStatus(body,l,sp);
   else if(tab==="comida")tabComida(body,l);
-  else tabDoma(body,l,sp)}
+  else tabDoma(body,l,sp);
+  var bk=el("button","⬆ Voltar para a grade de dinos","dxback");bk.type="button";
+  bk.onclick=function(){bar.scrollIntoView({behavior:"smooth",block:"start"})};ficha.appendChild(bk)}
 function tabCriacao(body,l){
   if(!l.t){body.appendChild(note("Tempo de incubação/maturação ainda não publicado para esta espécie — conferir no jogo. Se souber, cadastre em “Adicionar dino novo”."));return}
   var E=(typeof effNow==="function")?effNow():{mat:1,hat:1,iv:480};

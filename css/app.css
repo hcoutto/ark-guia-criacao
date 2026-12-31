@@ -401,3 +401,50 @@ html{scroll-padding:84px 0 120px}
 #modos .mdn{display:block;margin-top:6px;color:var(--mut);font-size:.82rem}
 .favb{flex:none;border:0;background:none;color:var(--mut);font-size:1.45rem;line-height:1;padding:4px 6px;cursor:pointer;min-width:40px;min-height:40px}
 .favb.on{color:#d9a21b}
+
+/* ===== v2.21.0: celular primeiro (pedido do Flavio 31/12/2026) ===== */
+html{scroll-behavior:smooth}
+body{font-size:16px}
+img{height:auto}
+@media(max-width:760px){
+  body{font-size:16.5px;line-height:1.5}
+  main{padding:12px 10px calc(112px + env(safe-area-inset-bottom,0px))}
+  .card{padding:14px 12px;margin-bottom:12px}
+  h2{font-size:1.12rem}
+  small,.note{font-size:.86rem}
+  /* sem zoom automatico no iPhone e toque confortavel */
+  input,select,textarea{font-size:16px!important;min-height:50px;padding:12px}
+  input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:0;padding:0}
+  button,summary,.vp,.tbn{min-height:48px}
+  button.pri{padding:15px;font-size:1.02rem}
+  #cfg,#som,#upall{width:46px;height:46px;min-height:46px}
+  h2 .ico,.favb,.fccl{width:46px;height:46px;min-width:46px;min-height:46px}
+  .dl .a button,.sy button,#list button,#hjl .hc button,#hjl .hc a{min-height:44px;padding:9px 13px}
+  .mdb{min-height:60px;font-size:1.02rem;padding:12px 8px}
+  .mdr{min-height:54px}
+  #mdbusca{min-height:54px}
+  /* barra de abas embaixo, no dedao */
+  #tabs{padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));border-radius:20px}
+  .tbn{min-height:58px;font-size:.72rem}
+  .tbn .ti{font-size:1.35rem}
+  /* nada estoura a largura; tabela rola so dentro dela */
+  .card table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .card table tbody,.card table tr{max-width:100%}
+  td,th{padding:7px 6px}
+  .row{flex-wrap:wrap;gap:2px 12px}
+  .row b{overflow-wrap:anywhere}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rates{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ft-grade{grid-template-columns:1fr 1fr}
+  .hj-atalhos{grid-template-columns:1fr 1fr}
+  #al{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  /* ficha (overlay) ocupando a tela do celular */
+  .fcov{padding:0}
+  .fcbx{border-radius:0;min-height:100%;padding:16px 12px calc(96px + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:420px){
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rates{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ft-grade{grid-template-columns:1fr}
+  #dash2 .n{font-size:1.55rem}
+}
